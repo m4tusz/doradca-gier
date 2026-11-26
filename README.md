@@ -36,7 +36,8 @@ Droga jednej wiadomości (architektura hybrydowa):
 5. **Dobór gier** (kod, bez modelu): filtr po platformie i trybie gry, ranking według czasu, zmęczenia, nastroju i gustu. Gry, które rozmówca już ma, są na pierwszym miejscu.
 6. **Odpowiedź** (model, `prompty/prompt_A2.md`, a do porównań `prompt_A.md` albo `prompt_B.md`; wersję wybiera się w oknie czatu): model dostaje tylko wybrane gry jako „Zatwierdzone informacje”.
 7. **Walidator**: każdy polecany tytuł musi pochodzić z wybranych gier. Przy błędzie model dostaje jedną szansę na poprawkę, a potem program odpowiada sam, bez modelu.
-8. **Strażnik wyjścia**: odpowiedź nie może zawierać fragmentów instrukcji.
+8. **Półka z grami** (tylko w pamięci sesji): gry odłożone przyciskiem „Na półkę” nie wracają w propozycjach, a dobór szuka gier do nich podobnych, tak jak dla gier lubianych. Listę można pobrać jako plik .txt.
+9. **Strażnik wyjścia**: odpowiedź nie może zawierać fragmentów instrukcji.
 
 Jedna wiadomość to zwykle 2 wywołania modelu.
 
