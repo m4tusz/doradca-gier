@@ -30,7 +30,8 @@ WERSJE_OPIS = {"A2": "A2: poprawiona (domyślna)", "A": "A: pierwsza", "B": "B: 
 MAX_ZNAKOW = 1500
 MAX_MAILTO = 1200  # dłuższe linki mailto nie otwierają się w części programów pocztowych
 
-st.set_page_config(page_title="Doradca gier", page_icon=":material/sports_esports:", layout="wide")
+st.set_page_config(page_title="Doradca gier", page_icon=":material/sports_esports:", layout="wide",
+                   initial_sidebar_state="collapsed")  # panel ustawień schowany, otwiera się przyciskiem »
 
 
 @st.cache_resource(ttl=24 * 3600)
@@ -255,8 +256,8 @@ st.html(wyglad.styl(st.context.theme.type or "dark"))
 st.html(wyglad.naglowek(maly=not start_widoczny))
 
 if not klucz:
-    st.info("Żeby zacząć rozmowę, wpisz swój klucz API w panelu bocznym (na telefonie otwórz go strzałką "
-            "w lewym górnym rogu). Darmowy klucz Groq dostaniesz na "
+    st.info("Żeby zacząć rozmowę, otwórz ustawienia przyciskiem » w lewym górnym rogu i wpisz swój klucz API. "
+            "Darmowy klucz Groq dostaniesz na "
             f"[console.groq.com/keys]({DOSTAWCY['groq']['klucz_url']}): zaloguj się kontem Google albo GitHub, "
             "kliknij „Create API Key” i skopiuj klucz.", icon=":material/key:")
 AVATAR = {"assistant": ":material/sports_esports:", "user": ":material/person:"}
@@ -298,7 +299,7 @@ if start_widoczny:
         st.button("Pokaż propozycje", type="primary", icon=":material/arrow_forward:", on_click=szybki_start,
                   disabled=bool(brakuje) or not gotowy, use_container_width=True)
         if not gotowy:
-            st.caption("Najpierw wpisz klucz API w panelu bocznym.")
+            st.caption("Najpierw wpisz klucz API w ustawieniach (przycisk » w lewym górnym rogu).")
         elif brakuje:
             st.caption("Wybierz jeszcze " + " i ".join(brakuje) + ".")
 
