@@ -21,7 +21,7 @@
   100% { background-position: 4% 16%, 96% 4%, 60% 96%, 0 0, 0 0, 0 0; }
 }
 [data-testid="stHeader"] { background: transparent; }
-[data-testid="stMainBlockContainer"] { max-width: 1020px; padding-top: 2.2rem; }
+[data-testid="stMainBlockContainer"] { max-width: 1020px; padding-top: 4.6rem; }  /* miejsce na pasek przycisków */
 [data-testid="stBottom"] > div { background: transparent; }
 [data-testid="stBottomBlockContainer"] { max-width: 1020px; }
 
@@ -262,19 +262,66 @@
 }
 [data-testid="stChatInput"]:focus-within { border-color: var(--dg-fiolet); box-shadow: 0 0 0 3px var(--dg-zaznaczenie), 0 10px 30px var(--dg-poswiata); }
 
+
+/* ---------- pływający pasek przycisków (Ustawienia, Nowa rozmowa, Człowiek) ---------- */
+.st-key-pasek {
+  position: fixed; top: 12px; right: 64px; z-index: 999991; width: auto !important;
+  padding: 6px; border-radius: 99px; background: var(--dg-szklo-mocne); border: 1px solid var(--dg-ramka);
+  backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: 0 10px 30px var(--dg-cien); animation: dg-wjazd .5s cubic-bezier(.2,.8,.2,1) both;
+}
+.st-key-pasek [data-testid="stElementContainer"] { width: auto !important; }
+.st-key-pasek button {
+  min-height: 38px; padding: 6px 14px; border-radius: 99px; border: 1px solid transparent;
+  background: transparent; color: var(--dg-tekst); white-space: nowrap; font-weight: 600;
+  transition: background .2s ease, border-color .2s ease, transform .15s ease;
+}
+.st-key-pasek button:hover { background: var(--dg-zaznaczenie); border-color: var(--dg-fiolet); color: var(--dg-tekst); }
+.st-key-pasek button:active { transform: scale(.96); }
+.st-key-p_ustawienia button [data-testid="stIconMaterial"] { transition: transform .5s ease; }
+.st-key-p_ustawienia button:hover [data-testid="stIconMaterial"] { transform: rotate(90deg); }
+
+/* ---------- „Zacznij od klucza” ---------- */
+.st-key-bez_klucza {
+  padding: 14px 16px 14px 20px; border-radius: 20px; margin-bottom: 6px;
+  background: linear-gradient(135deg, var(--dg-zaznaczenie), rgba(255,95,168,.10));
+  border: 1px solid var(--dg-fiolet); box-shadow: 0 10px 30px var(--dg-poswiata);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+}
+.st-key-bez_klucza [data-testid="stMarkdownContainer"] p { margin: 0; }
+.st-key-bez_klucza .st-key-wpisz_klucz { flex: none; width: auto !important; }
+
+/* ---------- okno ustawień i formularz ze szkła ---------- */
+[data-testid="stDialog"] div[role="dialog"] {
+  background: var(--dg-szklo-dymek); border: 1px solid var(--dg-ramka); border-radius: 26px;
+  backdrop-filter: blur(26px) saturate(160%); -webkit-backdrop-filter: blur(26px) saturate(160%);
+  box-shadow: 0 30px 80px var(--dg-cien), 0 0 0 1px var(--dg-ramka);
+  animation: dg-okno .3s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes dg-okno { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+[data-testid="stDialog"] h2 { font-family: "Space Grotesk", sans-serif; }
+[data-testid="stDialog"] [data-baseweb="tab-list"] { gap: 4px; }
+[data-testid="stDialog"] [data-baseweb="tab"] { border-radius: 99px; padding: 6px 12px; }
+[data-testid="stDialog"] [aria-selected="true"][data-baseweb="tab"] { background: var(--dg-zaznaczenie); color: var(--dg-tekst); }
+
 /* ---------- ograniczony ruch: bez animacji ---------- */
 @media (prefers-reduced-motion: reduce) {
   .stApp, .dg-logo, .dg-logo::before, .dg-gradient, .dg-odznaka i, [data-testid="stChatMessage"],
   [class*="st-key-karta_"], .dg-kropki i, .dg-szkielet span, .st-key-szybki_start,
-  [data-testid="stBaseButton-primary"]::after { animation: none !important; }
+  [data-testid="stBaseButton-primary"]::after, .st-key-pasek, [data-testid="stDialog"] div[role="dialog"] { animation: none !important; }
   [class*="st-key-karta_"], .dg-dymek, .dg-opis-nakladka, .dg-karta-okladka::before { transition: none !important; }
   [class*="st-key-karta_"]:hover, [class*="st-key-karta_"]:hover .dg-karta-okladka::before { transform: none; }
 }
 
 /* ---------- telefon ---------- */
 @media (max-width: 640px) {
-  [data-testid="stMainBlockContainer"] { padding-top: 3.4rem; }
+  [data-testid="stMainBlockContainer"] { padding-top: 4.4rem; }
   .dg-chipy { display: none; }
+  .st-key-pasek { right: 56px; top: 10px; }
+  .st-key-pasek button { padding: 6px 10px; }
+  .st-key-pasek button [data-testid="stMarkdownContainer"] {  /* na telefonie same ikony; napis zostaje dla czytnika ekranu */
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .st-key-bez_klucza { flex-direction: column; align-items: stretch; }
   .dg-pod { font-size: .92rem; margin-top: 6px; }
   .dg-hero { gap: 14px; align-items: flex-start; }
   .dg-logo { width: 56px; height: 56px; border-radius: 17px; }

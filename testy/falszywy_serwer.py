@@ -93,6 +93,13 @@ class Obsluga(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(b)
 
+    def do_GET(self):  # lista modeli: używana do sprawdzenia klucza w oknie ustawień
+        if not self.path.endswith("/models"):
+            return self._wyslij(404, {"error": {"message": "not found"}})
+        if self.headers.get("Authorization", "") == "Bearer zly":
+            return self._wyslij(401, {"error": {"message": "Invalid API Key"}})
+        self._wyslij(200, {"data": [{"id": "openai/gpt-oss-120b"}, {"id": "openai/gpt-oss-20b"}]})
+
     def do_POST(self):
         if not self.path.endswith("/chat/completions"):
             return self._wyslij(404, {"error": {"message": "not found"}})

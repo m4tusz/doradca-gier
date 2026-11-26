@@ -2,7 +2,7 @@
 
     streamlit run app.py
 
-Silnikiem są chatbot.py i llm.py (bez zmian w logice). Klucz API wpisuje użytkownik w panelu bocznym.
+Silnikiem są chatbot.py i llm.py (bez zmian w logice). Klucz API wpisuje użytkownik w oknie „Ustawienia”.
 Klucz jest tylko w pamięci sesji (st.session_state): nie trafia do plików, logów ani repozytorium.
 """
 import hashlib
@@ -18,6 +18,7 @@ from urllib.parse import quote
 import streamlit as st
 
 import chatbot
+import llm
 import wyglad
 from dziennik import maskuj, teraz, wyczysc_stare_logi, zapisz_log
 
@@ -31,7 +32,7 @@ MAX_ZNAKOW = 1500
 MAX_MAILTO = 1200  # dłuższe linki mailto nie otwierają się w części programów pocztowych
 
 st.set_page_config(page_title="Doradca gier", page_icon=":material/sports_esports:", layout="wide",
-                   initial_sidebar_state="collapsed")  # panel ustawień schowany, otwiera się przyciskiem »
+                   initial_sidebar_state="collapsed")
 
 
 @st.cache_resource(ttl=24 * 3600)
@@ -63,6 +64,11 @@ def nowa_rozmowa():
 if "stan" not in st.session_state:
     nowa_rozmowa()
 ss = st.session_state
+# ustawienia trzymamy poza widżetami, bo Streamlit kasuje stan widżetów z zamkniętego okna
+USTAWIENIA_DOMYSLNE = {"klucz": "", "dostawca": KONFIG["domyslny_dostawca"],
+                       "model": DOSTAWCY[KONFIG["domyslny_dostawca"]].get("model", ""), "wersja": "A2"}
+for _k, _v in USTAWIENIA_DOMYSLNE.items():
+    ss.setdefault(f"ust_{_k}", _v)
 
 
 # ---------------------------------------------------------------- pomocnicze
@@ -212,31 +218,63 @@ def formularz_czlowiek():
             "Twoja sprawa jest gotowa do wysłania zespołowi. Po wysłaniu e-maila odpowiedź przyjdzie w ciągu 2 dni roboczych."))
 
 
-# ---------------------------------------------------------------- panel boczny
-with st.sidebar:
-    st.header("Ustawienia")
-    nazwy = list(DOSTAWCY)
-    dostawca_id = st.selectbox("Dostawca modelu", nazwy, index=nazwy.index(KONFIG["domyslny_dostawca"]),
-                               format_func=lambda k: DOSTAWCY[k]["nazwa"])
-    dostawca = DOSTAWCY[dostawca_id]
-    klucz = st.text_input("Klucz API", type="password", key="klucz", placeholder="wklej swój klucz",
-                          autocomplete="off",
-                          help="Klucz jest tylko w pamięci tej sesji. Nie trafia do plików ani do logów.").strip()
-    if dostawca.get("klucz_url"):
-        st.markdown(f"[Skąd wziąć klucz?]({dostawca['klucz_url']}) Darmowy, bez karty płatniczej.")
-    model = st.text_input("Model", value=dostawca.get("model", ""), key=f"model_{dostawca_id}").strip()
-    if not model:
-        st.warning("Wpisz nazwę modelu tego dostawcy.")
-    wersja = st.radio("Wersja promptu", list(WERSJE_OPIS), format_func=WERSJE_OPIS.get, key="wersja")
-    k1, k2 = st.columns(2)
-    if k1.button("Nowa rozmowa", use_container_width=True):
-        nowa_rozmowa()
-        st.rerun()
-    k2.button("Porozmawiaj z człowiekiem", use_container_width=True, on_click=otworz_formularz)
-    with st.expander("Co chatbot o mnie wie"):
-        st.write(chatbot.opis_profilu(ss.stan))
-        st.caption("Te informacje są tylko w tej rozmowie. Przycisk „Nowa rozmowa” je usuwa.")
-    with st.expander("Prywatność"):
+# ---------------------------------------------------------------- okno ustawień
+def otworz_ustawienia():
+    ss.pokaz_ustawienia = True
+
+
+def _zapamietaj(nazwa):
+    """Kopiuje wartość z widżetu okna do trwałego ustawienia (od razu, bez osobnego „Zapisz”)."""
+    wartosc = ss.get(f"_ust_{nazwa}")
+    if nazwa == "klucz":
+        wartosc = "".join(str(wartosc or "").split())
+        ss.pop("klucz_status", None)
+    if nazwa == "wersja" and not wartosc:
+        wartosc = "A2"
+    ss[f"ust_{nazwa}"] = wartosc
+    if nazwa == "dostawca":  # inny dostawca: jego domyślny model
+        ss.ust_model = ss[f"_ust_model"] = DOSTAWCY[wartosc].get("model", "")
+
+
+def _url_dostawcy():
+    return os.environ.get("DORADCA_API_URL", DOSTAWCY[ss.ust_dostawca]["url"])
+
+
+@st.dialog("Ustawienia", width="medium")
+def okno_ustawien():
+    dostawca = DOSTAWCY[ss.ust_dostawca]
+    polaczenie, rozmowa, prywatnosc = st.tabs([":material/key: Połączenie", ":material/forum: Rozmowa",
+                                               ":material/shield_lock: Prywatność"])
+    with polaczenie:
+        st.text_input("Klucz API", type="password", key="_ust_klucz", placeholder="wklej swój klucz, np. gsk_…",
+                      autocomplete="off", on_change=_zapamietaj, args=("klucz",))
+        st.caption(f"Nie masz klucza? [Weź darmowy klucz {dostawca['nazwa'].split(' ')[0]}]({dostawca.get('klucz_url', '#')}): "
+                   "logowanie kontem Google albo GitHub, bez karty. Klucz jest tylko w pamięci tej sesji "
+                   "i nie trafia do plików ani logów.")
+        status = ss.get("klucz_status")
+        if status == "ok":
+            st.success("Klucz działa. Możesz zamknąć okno i pisać.", icon=":material/check_circle:")
+        elif status == "zly":
+            st.error("Dostawca odrzucił ten klucz. Sprawdź, czy skopiowano go w całości.", icon=":material/error:")
+        elif status == "siec":
+            st.warning("Nie udało się sprawdzić klucza (brak połączenia). Zapisaliśmy go i spróbujemy przy pierwszej wiadomości.",
+                       icon=":material/wifi_off:")
+        with st.expander("Zaawansowane: dostawca i model", icon=":material/tune:"):
+            k1, k2 = st.columns(2)
+            nazwy = list(DOSTAWCY)
+            k1.selectbox("Dostawca", nazwy, key="_ust_dostawca", format_func=lambda k: DOSTAWCY[k]["nazwa"],
+                         on_change=_zapamietaj, args=("dostawca",))
+            k2.text_input("Model", key="_ust_model", on_change=_zapamietaj, args=("model",))
+            if not ss.ust_model:
+                st.warning("Wpisz nazwę modelu tego dostawcy.")
+    with rozmowa:
+        st.segmented_control("Wersja promptu", list(WERSJE_OPIS), key="_ust_wersja", on_change=_zapamietaj,
+                             args=("wersja",), format_func=lambda w: {"A2": "A2 (domyślna)", "A": "A", "B": "B"}[w])
+        st.caption("A2 to poprawiona wersja z testów. A i B służą do porównań: B ma swobodniejszy ton.")
+        st.markdown("**Co chatbot o Tobie wie**")
+        st.info(chatbot.opis_profilu(ss.stan), icon=":material/person_search:")
+        st.caption("Te informacje są tylko w tej rozmowie. „Nowa rozmowa” je usuwa.")
+    with prywatnosc:
         st.markdown(
             "- Rozmawiasz z programem opartym na sztucznej inteligencji.\n"
             "- Nie podawaj danych osobowych (imienia i nazwiska, adresu, telefonu).\n"
@@ -247,7 +285,41 @@ with st.sidebar:
             f"- Logi rozmów są anonimowe, z ukrytymi e-mailami i numerami telefonów. Usuwamy je po {DNI_LOGOW} dniach.\n"
             "- Na darmowym serwerze (Streamlit Community Cloud) dysk nie jest trwały, "
             "więc logi znikają przy każdym ponownym uruchomieniu aplikacji.")
-    st.caption("Projekt zaliczeniowy zespołu Jakuby. Kod przygotowano z pomocą asystenta AI (Claude).")
+        st.caption("Projekt zaliczeniowy zespołu Jakuby. Kod przygotowano z pomocą asystenta AI (Claude).")
+    if st.button("Gotowe", type="primary", icon=":material/check:", use_container_width=True):
+        if ss.ust_klucz and ss.get("klucz_status") != "ok":
+            try:
+                llm.sprawdz_klucz(_url_dostawcy(), ss.ust_klucz)
+                ss.klucz_status = "ok"
+            except llm.LLMError as e:
+                ss.klucz_status = "zly" if e.rodzaj == "klucz" else "siec"
+            if ss.klucz_status == "zly":
+                st.rerun(scope="fragment")  # okno zostaje otwarte z komunikatem o złym kluczu
+        st.rerun()
+
+
+def pokaz_okno_ustawien():
+    for nazwa in USTAWIENIA_DOMYSLNE:  # widżety okna zaczynają od zapisanych wartości
+        ss[f"_ust_{nazwa}"] = ss[f"ust_{nazwa}"]
+    okno_ustawien()
+
+
+dostawca = DOSTAWCY[ss.ust_dostawca]
+klucz, model, wersja = ss.ust_klucz, ss.ust_model.strip(), ss.ust_wersja
+
+
+def nowa_rozmowa_klik():
+    nowa_rozmowa()
+
+
+# pływający pasek przycisków w prawym górnym rogu
+with st.container(key="pasek", horizontal=True, gap="small"):
+    st.button("Ustawienia", icon=":material/settings:", on_click=otworz_ustawienia, key="p_ustawienia",
+              help="Klucz API, model, wersja promptu, prywatność")
+    st.button("Nowa rozmowa", icon=":material/refresh:", on_click=nowa_rozmowa_klik, key="p_nowa",
+              help="Zacznij od nowa i usuń to, co chatbot o Tobie wie")
+    st.button("Porozmawiaj z człowiekiem", icon=":material/support_agent:", on_click=otworz_formularz, key="p_czlowiek",
+              help="Napisz do zespołu projektu (odpowiedź e-mailem w ciągu 2 dni roboczych)")
 
 
 # ---------------------------------------------------------------- czat
@@ -256,10 +328,11 @@ st.html(wyglad.styl(st.context.theme.type or "dark"))
 st.html(wyglad.naglowek(maly=not start_widoczny))
 
 if not klucz:
-    st.info("Żeby zacząć rozmowę, otwórz ustawienia przyciskiem » w lewym górnym rogu i wpisz swój klucz API. "
-            "Darmowy klucz Groq dostaniesz na "
-            f"[console.groq.com/keys]({DOSTAWCY['groq']['klucz_url']}): zaloguj się kontem Google albo GitHub, "
-            "kliknij „Create API Key” i skopiuj klucz.", icon=":material/key:")
+    with st.container(key="bez_klucza", horizontal=True, vertical_alignment="center"):
+        st.markdown("**Zacznij od klucza API.** Darmowy klucz Groq dostaniesz w minutę na "
+                    f"[console.groq.com/keys]({DOSTAWCY['groq']['klucz_url']}): zaloguj się kontem Google albo GitHub, "
+                    "kliknij „Create API Key” i skopiuj klucz.")
+        st.button("Wpisz klucz", type="primary", icon=":material/key:", on_click=otworz_ustawienia, key="wpisz_klucz")
 AVATAR = {"assistant": ":material/sports_esports:", "user": ":material/person:"}
 gotowy = bool(klucz and model)
 ostatnia = len(ss.wiadomosci) - 1
@@ -299,7 +372,7 @@ if start_widoczny:
         st.button("Pokaż propozycje", type="primary", icon=":material/arrow_forward:", on_click=szybki_start,
                   disabled=bool(brakuje) or not gotowy, use_container_width=True)
         if not gotowy:
-            st.caption("Najpierw wpisz klucz API w ustawieniach (przycisk » w lewym górnym rogu).")
+            st.caption("Najpierw wpisz klucz API (przycisk „Ustawienia” u góry).")
         elif brakuje:
             st.caption("Wybierz jeszcze " + " i ".join(brakuje) + ".")
 
@@ -349,3 +422,5 @@ if wiadomosc and gotowy:
 
 if ss.pop("pokaz_formularz", False):
     formularz_czlowiek()
+elif ss.pop("pokaz_ustawienia", False):
+    pokaz_okno_ustawien()
