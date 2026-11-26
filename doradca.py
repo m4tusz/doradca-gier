@@ -9,7 +9,6 @@ import argparse
 import hashlib
 import json
 import os
-import re
 import threading
 import time
 import uuid
@@ -18,45 +17,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import chatbot
+from dziennik import maskuj, wyczysc_stare_logi, zapisz_log
 
 KATALOG = Path(__file__).parent
 KONFIG = json.loads((KATALOG / "konfiguracja.json").read_text(encoding="utf-8"))
-LOGI = KATALOG / "logi"
 SESJE, BLOKADA = {}, threading.Lock()
-
-
-def maskuj(tekst):
-    """Usuwa dane osobowe z zapisów rozmów (wymóg RODO przy testach)."""
-    tekst = re.sub(r"[\w.+-]+@[\w-]+\.[\w.]+", "[e-mail]", tekst)
-    tekst = re.sub(r"(?<!\d)(\+?\d[\d \-]{7,}\d)(?!\d)", "[numer]", tekst)
-    return tekst
-
-
-def zapisz_log(plik, wpis):
-    LOGI.mkdir(exist_ok=True)
-    with open(LOGI / plik, "a", encoding="utf-8") as f:
-        f.write(json.dumps(wpis, ensure_ascii=False) + "\n")
-
-
-def wyczysc_stare_logi(dni):
-    """Usuwa z logów wpisy starsze niż `dni` dni (wymaganie NFR-SEC: ograniczony czas przechowywania rozmów)."""
-    if not LOGI.exists():
-        return 0
-    granica = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.time() - dni * 86400))
-    usuniete = 0
-    for plik in LOGI.glob("*.jsonl"):
-        zostaja = []
-        for linia in plik.read_text(encoding="utf-8").splitlines():
-            try:
-                stary = json.loads(linia).get("czas", granica) < granica
-            except (ValueError, AttributeError):
-                stary = False
-            if stary:
-                usuniete += 1
-            else:
-                zostaja.append(linia)
-        plik.write_text("".join(l + "\n" for l in zostaja), encoding="utf-8")
-    return usuniete
 
 
 def sesja(sid):

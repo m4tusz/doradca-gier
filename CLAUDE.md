@@ -66,9 +66,10 @@ strażnik wejścia → NLU (model `openai/gpt-oss-20b`, JSON z intencją i slota
 - HTTP 429: jeśli czekanie ≤25 s, czeka i ponawia raz. Klucz czyszczony ze spacji; znaki spoza ASCII odrzucane.
 
 ## 6. Uruchamianie
-- Obecna wersja: `python doradca.py` → http://127.0.0.1:8501 (Python 3.13 z miniconda na Macu).
+- Wersja Streamlit: `streamlit run app.py` → http://localhost:8501 (Python 3.13 z miniconda na Macu). Stara wersja: `python doradca.py`.
+- Bez klucza: `python testy/falszywy_serwer.py` i `DORADCA_API_URL=http://127.0.0.1:8765 streamlit run app.py` (zaczątek Z5).
 - Test promptu (rundy A/B i A/A2): `DORADCA_KLUCZ="klucz" python testy/test_runda2.py`.
-- Brak repozytorium Git (do założenia, zadanie Z1).
+- Repozytorium Git założone lokalnie (gałąź `main`); wypchnięcie na GitHub robi Jakub.
 - **Testy automatyczne zginęły** (były w innym środowisku). Do odtworzenia (zadanie Z5): fałszywy serwer zgodny z OpenAI z trybami ok, zly_tytul, zawsze_zly, awaria, limit_raz, limit_dlugi oraz kluczem „zly” → 401, plus około 50 sprawdzeń (rozpoznanie gier, ranking, walidator, maskowanie, strażnik, szablony w formie „my”, podobna gra dla „Wiedźmin 4”, wersja A2).
 
 ## 7. Limity i pułapki Groqa

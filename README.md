@@ -10,12 +10,20 @@ Projekt zespołu Jakuby (Jakub Matuszewski, Jakub Mojski) na zajęcia „Systemy
 3. Otwórz terminal w folderze `doradca_gier` i wpisz:
 
    ```
-   python doradca.py
+   pip install -r requirements.txt
+   streamlit run app.py
    ```
 
-4. W przeglądarce otworzy się okno czatu (http://127.0.0.1:8501). Wklej klucz w pole „Klucz API” i napisz, ile masz czasu i na czym grasz.
+4. W przeglądarce otworzy się okno czatu (http://localhost:8501). Wklej klucz w pole „Klucz API” w panelu bocznym i napisz, ile masz czasu i na czym grasz.
 
-Program nie wymaga instalowania żadnych bibliotek. Zatrzymanie: Ctrl+C w terminalu.
+Zatrzymanie: Ctrl+C w terminalu.
+
+Stara wersja bez Streamlita (tylko biblioteka standardowa) nadal działa: `python doradca.py`.
+
+### Test bez klucza (fałszywy model)
+
+W jednym terminalu `python testy/falszywy_serwer.py`, w drugim `DORADCA_API_URL=http://127.0.0.1:8765 streamlit run app.py`.
+Jako klucz wpisz cokolwiek (klucz `zly` sprawdza komunikat o złym kluczu). Odpowiedzi atrapy nie są odpowiedziami modelu.
 
 ## Jak działa
 
@@ -36,10 +44,12 @@ Jedna wiadomość to zwykle 2 wywołania modelu.
 
 | Plik | Co zawiera |
 | --- | --- |
-| `doradca.py` | uruchomienie, lokalny serwer, zapis rozmów z maskowaniem danych osobowych |
+| `app.py` | okno czatu w Streamlicie (panel z kluczem, czat, oceny, przekazanie do zespołu) |
+| `dziennik.py` | zapis logów z maskowaniem danych osobowych i usuwaniem wpisów po 30 dniach |
+| `doradca.py` | stara wersja: lokalny serwer bez Streamlita |
 | `chatbot.py` | rdzeń chatbota: strażnicy, sloty, dobór gier, walidator, gotowe teksty |
 | `llm.py` | połączenie z modelem przez API zgodne z OpenAI |
-| `static/index.html` | okno czatu |
+| `static/index.html` | okno czatu starej wersji |
 | `konfiguracja.json` | dostawcy modeli, adres e-mail zespołu (do uzupełnienia), port |
 | `dane/katalog_gier.json` | katalog 60 gier ze skalą (też jako `.csv` do Excela) |
 | `prompty/` | prompt systemowy A, B i A2 (z kreatora pracowni), prompt rozpoznawania, pełne wersje do testu |

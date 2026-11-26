@@ -256,7 +256,7 @@ def opis_profilu(stan):
         cz.append("platformy: " + ", ".join(s["platformy"]))
     if s["poczatkujacy"]:
         cz.append("dopiero zaczyna grać")
-    for pole, nazwa in (("lubiane", "lubi"), ("posiadane", "ma już, ale nie grał"), ("odrzucone", "nie chce albo już grał")):
+    for pole, nazwa in (("lubiane", "lubiane gry"), ("posiadane", "gry posiadane, jeszcze nieruszone"), ("odrzucone", "gry odrzucone albo już znane")):
         if stan[pole]:
             cz.append(f"{nazwa}: " + ", ".join(PO_ID[i]["tytul"] for i in stan[pole]))
     return "; ".join(cz) + "." if cz else "Na razie nic."
