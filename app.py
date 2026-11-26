@@ -489,6 +489,9 @@ if wiadomosc and gotowy:
         ss.pokaz_formularz = True  # FR_007: od razu formularz, bez dodatkowych pytań
     st.rerun()
 
+# lot okładki z karty na półkę (stały skrypt, bez danych od użytkownika)
+st.html(wyglad.SKRYPT_LOTU, unsafe_allow_javascript=True)
+
 if ss.pop("pokaz_formularz", False):
     formularz_czlowiek()
 elif ss.pop("pokaz_ustawienia", False):

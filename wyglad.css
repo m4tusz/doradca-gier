@@ -415,6 +415,19 @@
   30% { box-shadow: 0 0 0 6px rgba(255,181,71,.55), 0 10px 18px rgba(0,0,0,.35); }
   100% { box-shadow: 0 0 0 14px rgba(255,181,71,0), 0 10px 18px rgba(0,0,0,.35); } }
 
+/* lot okładki z karty na półkę (skrypt SKRYPT_LOTU w wyglad.py) */
+.dg-lot {
+  position: fixed; z-index: 1000000; pointer-events: none; background-size: cover; background-position: center;
+  box-shadow: 0 18px 40px rgba(0,0,0,.45), 0 0 0 2px rgba(255,255,255,.3), 0 0 34px rgba(139,108,255,.6);
+}
+.dg-pudelko.dg-leci { animation: none !important; visibility: hidden; }
+.dg-pudelko.dg-wyladowalo { animation: dg-ladowanie-lot .55s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes dg-ladowanie-lot {
+  0% { transform: translateY(5px) scale(1.12, .86); }
+  55% { transform: translateY(-3px) scale(.96, 1.05); }
+  100% { transform: none; }
+}
+
 /* przyciski akcji na karcie gry */
 [class*="st-key-akcje_"] { padding: 0 !important; }
 [class*="st-key-akcje_"] button p { white-space: nowrap; }
@@ -439,7 +452,7 @@
   .stApp, .dg-logo, .dg-logo::before, .dg-gradient, .dg-odznaka i, [data-testid="stChatMessage"],
   [class*="st-key-karta_"], .dg-kropki i, .dg-szkielet span, .st-key-szybki_start,
   [data-testid="stBaseButton-primary"]::after, .st-key-pasek, [data-testid="stDialog"] div[role="dialog"],
-  .dg-nowe, .dg-nowe .dg-pudelko-okladka, [class*="st-key-zdejmij_"] { animation: none !important; }
+  .dg-nowe, .dg-nowe .dg-pudelko-okladka, [class*="st-key-zdejmij_"], .dg-wyladowalo { animation: none !important; }
   .dg-pudelko-okladka { transition: none !important; }
   .dg-pudelko:hover .dg-pudelko-okladka, .dg-pudelko:focus .dg-pudelko-okladka { transform: none; }
   [class*="st-key-karta_"], .dg-dymek, .dg-opis-nakladka, .dg-karta-okladka::before { transition: none !important; }
