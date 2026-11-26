@@ -14,7 +14,7 @@ Projekt zespołu Jakuby (Jakub Matuszewski, Jakub Mojski) na zajęcia „Systemy
    streamlit run app.py
    ```
 
-4. W przeglądarce otworzy się okno czatu (http://localhost:8501). Wklej klucz w pole „Klucz API” w panelu bocznym i napisz, ile masz czasu i na czym grasz.
+4. W przeglądarce otworzy się okno czatu (http://localhost:8501). Kliknij „Ustawienia” w prawym górnym rogu (albo „Wpisz klucz”), wklej klucz i kliknij „Gotowe”. Potem napisz, ile masz czasu i na czym grasz.
 
 Zatrzymanie: Ctrl+C w terminalu.
 

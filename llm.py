@@ -79,3 +79,25 @@ def czat(url, klucz, model, wiadomosci, temperatura=0.4, max_tokenow=700, tryb_j
     if not tekst.strip():
         raise LLMError("pusta", "model zwrócił pustą odpowiedź")
     return tekst.strip()
+
+
+def sprawdz_klucz(url, klucz, limit_czasu=15):
+    """Sprawdza klucz zapytaniem o listę modeli (nie zużywa tokenów). Zwraca True albo zgłasza LLMError."""
+    klucz = "".join(str(klucz or "").split())
+    if not klucz:
+        raise LLMError("klucz", "brak klucza")
+    if not klucz.isascii():
+        raise LLMError("klucz", "klucz zawiera niedozwolone znaki (np. polskie litery albo cudzysłowy)")
+    zapytanie = urllib.request.Request(url.rstrip("/") + "/models", method="GET",
+                                       headers={"Authorization": f"Bearer {klucz}", "User-Agent": "DoradcaGier/1.0"})
+    try:
+        with urllib.request.urlopen(zapytanie, timeout=limit_czasu):
+            return True
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403):
+            raise LLMError("klucz", "dostawca odrzucił klucz")
+        if e.code == 429:
+            return True  # klucz działa, tylko limit chwilowo wyczerpany
+        raise LLMError("http", str(e.code))
+    except Exception as e:  # brak sieci, przekroczony czas
+        raise LLMError("polaczenie", f"{type(e).__name__}: {e}")
