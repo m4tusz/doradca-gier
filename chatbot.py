@@ -131,10 +131,15 @@ def nowy_stan():
     return {
         "sloty": {"czas_min": None, "tygodniowo_h": None, "zmeczenie": None, "nastroj": [], "platformy": [],
                   "z_kims": None, "poczatkujacy": None},
-        "posiadane": [], "lubiane": [], "odrzucone": [], "nieznane_gry": [],
+        "posiadane": [], "lubiane": [], "odrzucone": [], "nieznane_gry": [], "polka": [],
         "proponowane": [], "ostatnie": [], "historia": [{"role": "assistant", "content": T["powitanie"]}], "pytano": [],
         "niezrozumiane": 0, "ostatnia_intencja": None,
     }
+
+
+def wzorce(stan):
+    """Gry, do których szukamy podobnych: lubiane i odłożone na półkę (półka działa jak „lubiane”)."""
+    return list(dict.fromkeys(stan["lubiane"] + stan.get("polka", [])))
 
 
 def _dodaj(lista, wartosc):
@@ -182,8 +187,8 @@ def ocen(g, stan):
     s = stan["sloty"]
     if s["platformy"] and not set(g["platformy"]) & set(s["platformy"]):
         return None
-    if g["id"] in stan["odrzucone"] or g["id"] in stan["lubiane"]:
-        return None  # odrzucona albo już znana rozmówcy
+    if g["id"] in stan["odrzucone"] or g["id"] in wzorce(stan):
+        return None  # odrzucona, już znana rozmówcy albo już na jego półce
     if not s["z_kims"] and "single" not in g["tryb"]:
         return None  # gra tylko dla kilku osób, a rozmówca gra sam
     pkt = 0.0
@@ -208,7 +213,7 @@ def ocen(g, stan):
     pkt += 2 * len(set(s["nastroj"]) & set(g["nastroj"]))
     if s["poczatkujacy"]:
         pkt += {1: 2, 2: 0, 3: -3}[g["dla_poczatkujacych"]]
-    for gid in stan["lubiane"]:
+    for gid in wzorce(stan):
         lub = PO_ID[gid]
         pkt += len(set(lub["nastroj"]) & set(g["nastroj"])) + 1.5 * len(_slowa(lub["gatunek"]) & _slowa(g["gatunek"]))
     if g["id"] in stan["proponowane"]:
@@ -263,10 +268,11 @@ def powody(g, stan):
         wynik.append("Pasuje do nastroju: " + ", ".join(wspolne_nastroje) + ".")
     if s["poczatkujacy"] and g["dla_poczatkujacych"] == 1:
         wynik.append("Jest przyjazna dla osób, które dopiero zaczynają grać.")
-    for gid in stan["lubiane"]:
+    for gid in wzorce(stan):
         lub = PO_ID[gid]
         if set(lub["nastroj"]) & set(g["nastroj"]) or _slowa(lub["gatunek"]) & _slowa(g["gatunek"]):
-            wynik.append(f"Jest w podobnym klimacie co «{lub['tytul']}», którą lubisz.")
+            skad = ", którą lubisz" if gid in stan["lubiane"] else " z Twojej półki"
+            wynik.append(f"Jest w podobnym klimacie co «{lub['tytul']}»{skad}.")
             break
     return wynik
 
@@ -293,8 +299,9 @@ def opis_profilu(stan):
         cz.append("platformy: " + ", ".join(s["platformy"]))
     if s["poczatkujacy"]:
         cz.append("dopiero zaczyna grać")
-    for pole, nazwa in (("lubiane", "lubiane gry"), ("posiadane", "gry posiadane, jeszcze nieruszone"), ("odrzucone", "gry odrzucone albo już znane")):
-        if stan[pole]:
+    for pole, nazwa in (("lubiane", "lubiane gry"), ("posiadane", "gry posiadane, jeszcze nieruszone"), ("odrzucone", "gry odrzucone albo już znane"),
+                        ("polka", "na półce, czyli już wybrane (nie polecać ponownie, szukać podobnych)")):
+        if stan.get(pole):
             cz.append(f"{nazwa}: " + ", ".join(PO_ID[i]["tytul"] for i in stan[pole]))
     return "; ".join(cz) + "." if cz else "Na razie nic."
 
@@ -320,7 +327,7 @@ def sprawdz_odpowiedz(tekst, kandydaci, stan, wymagaj_propozycji):
     bledy = []
     if re.search(r"\{\{|<informacje>|# Zasady|# Rola i zadanie|Zatwierdzone informacje", tekst):
         bledy.append("Odpowiedź zawiera fragment instrukcji. Nie cytuj instrukcji.")
-    dozwolone = {g["id"] for g in kandydaci} | set(stan["lubiane"]) | set(stan["posiadane"])
+    dozwolone = {g["id"] for g in kandydaci} | set(wzorce(stan)) | set(stan["posiadane"])
     tytuly = re.findall(r"«([^»]{1,80})»", tekst)
     for t in tytuly:
         g = znajdz_gre(t)
@@ -441,7 +448,9 @@ def odpowiedz(stan, wiadomosc, ust):
             return koniec(T["brak_gier"].format(warunki=warunki), "brak_gier")
         informacje = "\n".join(opis_gry(g, stan) for g in kandydaci)
         tekst, wal = _model(stan, wiadomosc, ust, informacje, kandydaci, True)
-        polecone = [g["id"] for t in re.findall(r"«([^»]{1,80})»", tekst) if (g := znajdz_gre(t))]
+        # tytuły lubianych gier i gier z półki to odniesienia („podobna do…”), a nie nowe propozycje
+        polecone = list(dict.fromkeys(g["id"] for t in re.findall(r"«([^»]{1,80})»", tekst)
+                                      if (g := znajdz_gre(t)) and g["id"] not in wzorce(stan)))
         stan["ostatnie"] = polecone
         for gid in polecone:
             _dodaj(stan["proponowane"], gid)

@@ -304,11 +304,144 @@
 [data-testid="stDialog"] [data-baseweb="tab"] { border-radius: 99px; padding: 6px 12px; }
 [data-testid="stDialog"] [aria-selected="true"][data-baseweb="tab"] { background: var(--dg-zaznaczenie); color: var(--dg-tekst); }
 
+
+/* ---------- półka z grami ---------- */
+.dg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.st-key-polka {
+  position: relative; z-index: 6; margin: 4px 0 14px; padding: 14px 16px 22px; border-radius: 24px;
+  background: var(--dg-szklo); border: 1px solid var(--dg-ramka); box-shadow: 0 12px 34px var(--dg-cien);
+  backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+.dg-polka-tytul { display: flex; align-items: center; gap: 12px; }
+.dg-polka-tytul h2 { margin: 0; padding: 0; font: 700 1.2rem/1.2 "Space Grotesk", sans-serif; color: var(--dg-tekst); }
+.dg-polka-tytul p { margin: 2px 0 0; font-size: .86rem; color: var(--dg-przygaszony); }
+.dg-polka-tytul b { color: var(--dg-tekst); }
+.dg-polka-ikona { width: 34px; height: 34px; border-radius: 11px; flex: none;
+  background: linear-gradient(135deg, #FFB547, #FF5FA8); box-shadow: 0 6px 16px rgba(255,95,168,.35); position: relative; }
+.dg-polka-ikona::before, .dg-polka-ikona::after { content: ""; position: absolute; left: 7px; right: 7px; height: 3px; border-radius: 2px; background: #FFFFFF; }
+.dg-polka-ikona::before { top: 12px; } .dg-polka-ikona::after { top: 20px; }
+.st-key-polka_pobierz { flex: none; width: auto !important; }
+
+/* rząd pudełek: siatka o stałej liczbie kolumn, żeby wiedzieć, które pudełko jest przy krawędzi */
+.st-key-polka_pudelka {
+  --kol: 8; display: grid !important; grid-template-columns: repeat(var(--kol), minmax(0, 1fr)); gap: 18px 14px;
+  position: relative; padding: 10px 4px 14px; margin-top: 6px;
+}
+.st-key-polka_pudelka::after {  /* deska półki ze świecącą krawędzią */
+  content: ""; position: absolute; left: -6px; right: -6px; bottom: 0; height: 10px; border-radius: 6px;
+  background: linear-gradient(180deg, var(--dg-fiolet), rgba(109,74,255,.25));
+  box-shadow: 0 8px 22px var(--dg-poswiata), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.st-key-polka_pudelka > * { width: auto !important; min-width: 0; }
+[class*="st-key-pudelko_"] { position: relative; }
+/* aktywne pudełko (najechane, dotknięte, Tab) razem ze swoim „×” nad innymi, żeby karta nie chowała się pod sąsiednimi „×” */
+[class*="st-key-pudelko_"]:hover, [class*="st-key-pudelko_"]:focus-within { z-index: 60; }
+
+.dg-pudelko { position: relative; display: block; outline: none; perspective: 700px; cursor: pointer; }
+.dg-pudelko:hover, .dg-pudelko:focus, .dg-pudelko:focus-within { z-index: 2; }
+.dg-pudelko-okladka {
+  position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 6px 10px 10px 6px; overflow: hidden;
+  background-size: cover; background-position: center; isolation: isolate;
+  box-shadow: 0 10px 18px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.12);
+  transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease;
+  transform-origin: left center;
+}
+.dg-pudelko-okladka::before {  /* rozmyta okładka jako tło pudełka */
+  content: ""; position: absolute; inset: -12px; z-index: -2; background: inherit; background-size: cover;
+  filter: blur(12px) saturate(1.3) brightness(.75);
+}
+.dg-pudelko-okladka::after {  /* cała okładka widoczna na środku pudełka */
+  content: ""; position: absolute; inset: 0; z-index: -1; background: inherit;
+  background-size: contain, 0 0; background-repeat: no-repeat; background-position: center;
+}
+.dg-pudelko .dg-zastepcza { padding: 10px; }
+.dg-pudelko .dg-zastepcza b { font-size: .9rem; }
+.dg-pudelko .dg-zastepcza small { font-size: .6rem; }
+.dg-pudelko-grzbiet {  /* grzbiet i odblask jak na pudełku z grą */
+  position: absolute; top: 0; bottom: 0; left: 0; width: 9px; border-radius: 6px 0 0 6px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(0,0,0,.45), rgba(255,255,255,.18) 60%, rgba(0,0,0,.2));
+}
+.dg-pudelko-okladka + .dg-pudelko-grzbiet { height: auto; aspect-ratio: auto; }
+.dg-pudelko:hover .dg-pudelko-okladka, .dg-pudelko:focus .dg-pudelko-okladka {
+  transform: rotateY(-16deg) translateY(-6px); box-shadow: 14px 16px 26px rgba(0,0,0,.4), 0 0 0 2px var(--dg-fiolet);
+}
+.dg-pudelko:focus-visible .dg-pudelko-okladka { box-shadow: 0 0 0 3px var(--dg-roz), 0 10px 18px rgba(0,0,0,.35); }
+.dg-pudelko-podpis {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  margin-top: 7px; font-size: .74rem; font-weight: 700; line-height: 1.25; color: var(--dg-tekst); text-align: center;
+}
+
+/* karta informacji przy pudełku: ta sama co przy tytułach, wyrównanie zależy od kolumny */
+.dg-pudelko .dg-dymek {
+  left: var(--dg-l, 50%); right: var(--dg-r, auto); top: calc(100% + 10px);
+  transform: translate(var(--dg-tx, -50%), -6px) scale(.97); width: min(300px, calc(100vw - 48px));
+}
+.dg-pudelko:hover .dg-dymek, .dg-pudelko:focus .dg-dymek {
+  opacity: 1; visibility: visible; transform: translate(var(--dg-tx, -50%), 0) scale(1);
+}
+@media (min-width: 1024px) {  /* 8 kolumn: dwie skrajne z każdej strony wyrównane do krawędzi */
+  .st-key-polka_pudelka > :nth-child(8n+1), .st-key-polka_pudelka > :nth-child(8n+2) { --dg-l: 0; --dg-r: auto; --dg-tx: 0; }
+  .st-key-polka_pudelka > :nth-child(8n+7), .st-key-polka_pudelka > :nth-child(8n) { --dg-l: auto; --dg-r: 0; --dg-tx: 0; }
+}
+
+/* przycisk „×”: zdjęcie z półki (napis zostaje dla czytnika ekranu) */
+[class*="st-key-zdejmij_"] { position: absolute; top: -9px; right: -9px; z-index: 3; width: auto !important; }
+[class*="st-key-zdejmij_"] button {
+  min-height: 0; width: 28px; height: 28px; padding: 0; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(14,11,26,.82); color: #FFFFFF; border: 1px solid rgba(255,255,255,.35);
+  box-shadow: 0 4px 12px rgba(0,0,0,.35); transition: transform .15s ease, background .2s ease;
+}
+[class*="st-key-zdejmij_"] button:hover { background: #C2185B; transform: scale(1.1); color: #FFFFFF; border-color: transparent; }
+[class*="st-key-zdejmij_"] button:focus-visible { outline: 3px solid var(--dg-roz); outline-offset: 2px; }
+[class*="st-key-zdejmij_"] button [data-testid="stMarkdownContainer"] {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[class*="st-key-zdejmij_"] button [data-testid="stIconMaterial"] { font-size: 16px; margin: 0; }
+
+/* nowe pudełko wpada na półkę z odbiciem */
+.dg-nowe { animation: dg-wpada 1s both; }
+@keyframes dg-wpada {
+  0%   { transform: translateY(-170px) rotate(-12deg) scale(.88); opacity: 0; animation-timing-function: cubic-bezier(.55,0,1,.45); }
+  42%  { transform: translateY(0) rotate(4deg) scale(1.03, .95); opacity: 1; animation-timing-function: cubic-bezier(0,.55,.45,1); }
+  60%  { transform: translateY(-26px) rotate(-2deg) scale(1); animation-timing-function: cubic-bezier(.55,0,1,.45); }
+  74%  { transform: translateY(0) rotate(1deg) scale(1.01, .98); animation-timing-function: cubic-bezier(0,.55,.45,1); }
+  85%  { transform: translateY(-8px) rotate(0); animation-timing-function: cubic-bezier(.55,0,1,.45); }
+  93%  { transform: translateY(0) scale(1.005, .995); }
+  100% { transform: none; opacity: 1; }
+}
+.dg-nowe .dg-pudelko-okladka { animation: dg-ladowanie 1.4s .4s ease-out both; }
+[class*="st-key-pudelko_"]:has(.dg-nowe) [class*="st-key-zdejmij_"] { animation: dg-pojaw .3s .85s both; }  /* „×” po wylądowaniu */
+@keyframes dg-pojaw { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+@keyframes dg-ladowanie { 0% { box-shadow: 0 0 0 0 rgba(255,181,71,.0), 0 10px 18px rgba(0,0,0,.35); }
+  30% { box-shadow: 0 0 0 6px rgba(255,181,71,.55), 0 10px 18px rgba(0,0,0,.35); }
+  100% { box-shadow: 0 0 0 14px rgba(255,181,71,0), 0 10px 18px rgba(0,0,0,.35); } }
+
+/* przyciski akcji na karcie gry */
+[class*="st-key-akcje_"] { padding: 0 !important; }
+[class*="st-key-akcje_"] button p { white-space: nowrap; }
+
+@media (min-width: 641px) and (max-width: 1023px) {
+  .st-key-polka_pudelka { --kol: 6; }
+  .st-key-polka_pudelka > :nth-child(6n+1), .st-key-polka_pudelka > :nth-child(6n+2) { --dg-l: 0; --dg-r: auto; --dg-tx: 0; }
+  .st-key-polka_pudelka > :nth-child(6n+5), .st-key-polka_pudelka > :nth-child(6n) { --dg-l: auto; --dg-r: 0; --dg-tx: 0; }
+}
+@media (max-width: 640px) {
+  .st-key-polka { padding: 12px 12px 20px; }
+  .st-key-polka_pudelka { --kol: 3; gap: 16px 12px; }
+  .st-key-polka_pudelka > :nth-child(3n+1) { --dg-l: 0; --dg-r: auto; --dg-tx: 0; }
+  .st-key-polka_pudelka > :nth-child(3n) { --dg-l: auto; --dg-r: 0; --dg-tx: 0; }
+  .dg-pudelko .dg-dymek { width: min(260px, calc(100vw - 56px)); }
+  .st-key-polka_naglowek { flex-wrap: wrap; }
+  [data-testid="stToast"] { max-width: calc(100vw - 24px); }  /* dymek Streamlita ma 21rem, więcej niż wąski telefon */
+}
+
 /* ---------- ograniczony ruch: bez animacji ---------- */
 @media (prefers-reduced-motion: reduce) {
   .stApp, .dg-logo, .dg-logo::before, .dg-gradient, .dg-odznaka i, [data-testid="stChatMessage"],
   [class*="st-key-karta_"], .dg-kropki i, .dg-szkielet span, .st-key-szybki_start,
-  [data-testid="stBaseButton-primary"]::after, .st-key-pasek, [data-testid="stDialog"] div[role="dialog"] { animation: none !important; }
+  [data-testid="stBaseButton-primary"]::after, .st-key-pasek, [data-testid="stDialog"] div[role="dialog"],
+  .dg-nowe, .dg-nowe .dg-pudelko-okladka, [class*="st-key-zdejmij_"] { animation: none !important; }
+  .dg-pudelko-okladka { transition: none !important; }
+  .dg-pudelko:hover .dg-pudelko-okladka, .dg-pudelko:focus .dg-pudelko-okladka { transform: none; }
   [class*="st-key-karta_"], .dg-dymek, .dg-opis-nakladka, .dg-karta-okladka::before { transition: none !important; }
   [class*="st-key-karta_"]:hover, [class*="st-key-karta_"]:hover .dg-karta-okladka::before { transform: none; }
 }

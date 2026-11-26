@@ -53,7 +53,9 @@ def wiadomosc_bota(tekst, **kw):
 
 def nowa_rozmowa():
     sid = uuid.uuid4().hex
+    polka = st.session_state.stan.get("polka", []) if "stan" in st.session_state else []
     st.session_state.stan = chatbot.nowy_stan()
+    st.session_state.stan["polka"] = polka  # półka zostaje po rozpoczęciu nowej rozmowy (tylko w tej sesji)
     st.session_state.sesja = hashlib.sha256(sid.encode()).hexdigest()[:10]  # anonimowy identyfikator do logów
     st.session_state.wiadomosci = [wiadomosc_bota(chatbot.T["powitanie"], przyciski=chatbot.PRZYCISKI_CZAS)]
     st.session_state.oczekujaca = None
@@ -162,6 +164,61 @@ def nie_dla_mnie(gid):
     ss.oczekujaca = f"«{g['tytul']}» nie dla mnie. Poproszę coś innego."
 
 
+# ---------------------------------------------------------------- półka z grami (tylko w session_state)
+def na_polke(gid):
+    if gid not in ss.stan["polka"]:
+        ss.stan["polka"].append(gid)
+    ss.polka_nowa = gid  # to pudełko wpada z animacją
+    ss.ogloszenie = f"«{chatbot.PO_ID[gid]['tytul']}» trafiła na półkę."
+
+
+def zdejmij_z_polki(gid):
+    if gid in ss.stan["polka"]:
+        ss.stan["polka"].remove(gid)
+    ss.ogloszenie = f"«{chatbot.PO_ID[gid]['tytul']}» zdjęta z półki."
+
+
+def _gry_slowo(n):
+    if n == 1:
+        return "gra"
+    return "gry" if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else "gier"
+
+
+def lista_polki_txt(gry):
+    wiersze = ["Moja półka z grami (Doradca gier)", f"Utworzono: {time.strftime('%d.%m.%Y %H:%M')}", ""]
+    for nr, g in enumerate(gry, 1):
+        dl = ("bez określonego końca" if g["bez_konca"] or not g["dlugosc_glowna_h"]
+              else "główny wątek ok. " + f"{g['dlugosc_glowna_h']:g}".replace(".", ",") + " h")
+        plat = ", ".join("telefon" if p == "Mobile" else p for p in g["platformy"])
+        wiersze.append(f"{nr}. {g['tytul']} ({g['rok']}), {g['gatunek']}")
+        wiersze.append(f"   Sesja ok. {g['sesja_min']} min, {dl}. Platformy: {plat}.")
+    godziny = sum(g["dlugosc_glowna_h"] for g in gry if g["dlugosc_glowna_h"] and not g["bez_konca"])
+    h = f"{godziny:g}".replace(".", ",")
+    wiersze += ["", f"Razem: {len(gry)} {_gry_slowo(len(gry))}, ok. {h} h głównych wątków.",
+                "Dane o długości pochodzą z katalogu Doradcy gier."]
+    return "\n".join(wiersze) + "\n"
+
+
+def pokaz_polke():
+    gry = [chatbot.PO_ID[i] for i in ss.stan["polka"]]
+    if not gry:
+        return
+    nowa = ss.pop("polka_nowa", None)
+    godziny = sum(g["dlugosc_glowna_h"] for g in gry if g["dlugosc_glowna_h"] and not g["bez_konca"])
+    bez_konca = sum(1 for g in gry if g["bez_konca"] or not g["dlugosc_glowna_h"])
+    with st.container(key="polka"):
+        with st.container(key="polka_naglowek", horizontal=True, vertical_alignment="center"):
+            st.html(wyglad.naglowek_polki(len(gry), _gry_slowo(len(gry)), godziny, bez_konca))
+            st.download_button("Pobierz listę", lista_polki_txt(gry), file_name="polka_z_grami.txt",
+                               mime="text/plain", icon=":material/download:", on_click="ignore", key="polka_pobierz")
+        with st.container(key="polka_pudelka", horizontal=True, gap=None):
+            for g in gry:
+                with st.container(key=f"pudelko_{g['id']}"):
+                    st.html(wyglad.pudelko(g, nowe=g["id"] == nowa))
+                    st.button(f"Zdejmij «{g['tytul']}» z półki", key=f"zdejmij_{g['id']}", icon=":material/close:",
+                              on_click=zdejmij_z_polki, args=(g["id"],), help="Zdejmij z półki")
+
+
 def pokaz_karte(k, aktywna, id_wiad):
     g = chatbot.PO_ID[k["id"]]
     with st.container(border=True, key=f"karta_{id_wiad}_{g['id']}"):
@@ -169,10 +226,18 @@ def pokaz_karte(k, aktywna, id_wiad):
         with st.expander("Czemu to polecamy?", icon=":material/auto_awesome:"):
             powody = k["powody"] or ["Najlepiej pasuje do tego, co wiemy o Tobie, spośród gier z naszej bazy."]
             st.markdown("\n".join(f"- {formatuj(p, pogrub=False)}" for p in powody))
-        if aktywna:
-            st.button("Nie dla mnie", key=f"nie_{id_wiad}_{g['id']}", icon=":material/thumb_down:",
-                      on_click=nie_dla_mnie, args=(g["id"],), use_container_width=True,
-                      help=f"Odrzuć «{g['tytul']}» i poproś o inną propozycję")
+        with st.container(horizontal=True, gap="small", key=f"akcje_{id_wiad}_{g['id']}"):
+            if g["id"] in ss.stan["polka"]:
+                st.button("Na półce", key=f"napolke_{id_wiad}_{g['id']}", icon=":material/bookmark_added:",
+                          disabled=True, width="stretch")
+            else:
+                st.button("Na półkę", key=f"napolke_{id_wiad}_{g['id']}", icon=":material/bookmark_add:",
+                          on_click=na_polke, args=(g["id"],), width="stretch",
+                          help=f"Odłóż «{g['tytul']}» na swoją półkę. Nie polecimy jej ponownie.")
+            if aktywna:
+                st.button("Nie dla mnie", key=f"nie_{id_wiad}_{g['id']}", icon=":material/thumb_down:",
+                          on_click=nie_dla_mnie, args=(g["id"],), width="stretch",
+                          help=f"Odrzuć «{g['tytul']}» i poproś o inną propozycję")
 
 
 def pisanie(tekst):
@@ -317,7 +382,7 @@ with st.container(key="pasek", horizontal=True, gap="small"):
     st.button("Ustawienia", icon=":material/settings:", on_click=otworz_ustawienia, key="p_ustawienia",
               help="Klucz API, model, wersja promptu, prywatność")
     st.button("Nowa rozmowa", icon=":material/refresh:", on_click=nowa_rozmowa_klik, key="p_nowa",
-              help="Zacznij od nowa i usuń to, co chatbot o Tobie wie")
+              help="Zacznij od nowa i usuń to, co chatbot o Tobie wie (półka zostaje)")
     st.button("Porozmawiaj z człowiekiem", icon=":material/support_agent:", on_click=otworz_formularz, key="p_czlowiek",
               help="Napisz do zespołu projektu (odpowiedź e-mailem w ciągu 2 dni roboczych)")
 
@@ -326,6 +391,10 @@ with st.container(key="pasek", horizontal=True, gap="small"):
 start_widoczny = not any(w["rola"] == "user" for w in ss.wiadomosci)
 st.html(wyglad.styl(st.context.theme.type or "dark"))
 st.html(wyglad.naglowek(maly=not start_widoczny))
+pokaz_polke()
+# zmiany na półce: dymek Streamlita ma role="alert", więc czytnik ekranu od razu go ogłasza
+if ogloszenie := ss.pop("ogloszenie", None):
+    st.toast(ogloszenie, icon=":material/shelves:")
 
 if not klucz:
     with st.container(key="bez_klucza", horizontal=True, vertical_alignment="center"):

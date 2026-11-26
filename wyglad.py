@@ -161,3 +161,20 @@ def pisze(szkielety=False):
         karty = f'<div class="dg-szkielety" aria-hidden="true">{jedna * 2}</div>'
     return (f'<div class="dg-pisze" role="status"><span class="dg-kropki" aria-hidden="true"><i></i><i></i><i></i></span>'
             f'Doradca gier pisze…</div>{karty}')
+
+
+def naglowek_polki(liczba, slowo, godziny, bez_konca):
+    """Tytuł półki z licznikiem gier i sumą godzin głównych wątków."""
+    dodatek = f" + {bez_konca} bez końca" if bez_konca else ""
+    return (f'<div class="dg-polka-tytul"><span class="dg-polka-ikona" aria-hidden="true"></span>'
+            f'<div><h2>Twoja półka</h2><p><b>{liczba}</b> {e(slowo)} · ok. <b>{_liczba(godziny)} h</b> '
+            f'głównych wątków{e(dodatek)}</p></div></div>')
+
+
+def pudelko(g, nowe=False):
+    """Pudełko gry na półce. Po najechaniu, dotknięciu albo Tab pokazuje tę samą kartę co podpowiedź przy tytule."""
+    return (f'<div class="dg-pudelko{" dg-nowe" if nowe else ""}" tabindex="0" '
+            f'aria-label="{e(g["tytul"])}: pokaż informacje o grze">'
+            f'<span class="dg-pudelko-okladka" style="{tlo_okladki(g)}">{_zastepcza(g)}</span>'
+            f'<span class="dg-pudelko-grzbiet" aria-hidden="true"></span>'
+            f'<span class="dg-pudelko-podpis" aria-hidden="true">{e(g["tytul"])}</span>{_dymek(g)}</div>')
