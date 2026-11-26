@@ -45,6 +45,9 @@ Jedna wiadomość to zwykle 2 wywołania modelu.
 | Plik | Co zawiera |
 | --- | --- |
 | `app.py` | okno czatu w Streamlicie (panel z kluczem, czat, oceny, przekazanie do zespołu) |
+| `wyglad.py`, `wyglad.css` | wygląd: paleta „nocny salon gier”, efekt szkła, animacje, karty gier z okładkami, podpowiedzi przy tytułach |
+| `static/fonts/` | czcionki Manrope i Space Grotesk (licencja SIL OFL 1.1), serwowane z aplikacji zamiast z Google Fonts |
+| `dane/obrazki.json` | okładki gier ze sklepu Steam (56 z 60; reszta ma okładkę zastępczą), tworzone skryptem `testy/obrazki_steam.py` |
 | `dziennik.py` | zapis logów z maskowaniem danych osobowych i usuwaniem wpisów po 30 dniach |
 | `doradca.py` | stara wersja: lokalny serwer bez Streamlita |
 | `chatbot.py` | rdzeń chatbota: strażnicy, sloty, dobór gier, walidator, gotowe teksty |

@@ -5,7 +5,6 @@
 Silnikiem są chatbot.py i llm.py (bez zmian w logice). Klucz API wpisuje użytkownik w panelu bocznym.
 Klucz jest tylko w pamięci sesji (st.session_state): nie trafia do plików, logów ani repozytorium.
 """
-import base64
 import hashlib
 import html
 import json
@@ -19,6 +18,7 @@ from urllib.parse import quote
 import streamlit as st
 
 import chatbot
+import wyglad
 from dziennik import maskuj, teraz, wyczysc_stare_logi, zapisz_log
 
 KATALOG = Path(__file__).parent
@@ -30,7 +30,7 @@ WERSJE_OPIS = {"A2": "A2: poprawiona (domyślna)", "A": "A: pierwsza", "B": "B: 
 MAX_ZNAKOW = 1500
 MAX_MAILTO = 1200  # dłuższe linki mailto nie otwierają się w części programów pocztowych
 
-st.set_page_config(page_title="Doradca gier", page_icon=":material/sports_esports:", layout="centered")
+st.set_page_config(page_title="Doradca gier", page_icon=":material/sports_esports:", layout="wide")
 
 
 @st.cache_resource(ttl=24 * 3600)
@@ -77,6 +77,7 @@ def zapisz_ocene(w):
         return
     zapisz_log("oceny.jsonl", {"czas": teraz(), "sesja": ss.sesja, "ocena": int(wartosc) + 1,
                                "propozycje": w["propozycje"], "interfejs": "streamlit"})
+    st.toast("Dziękujemy za ocenę. Pomoże nam ulepszać propozycje.", icon=":material/star:")
 
 
 def szybka_odpowiedz(klucz_widzetu):
@@ -154,37 +155,11 @@ def nie_dla_mnie(gid):
     ss.oczekujaca = f"«{g['tytul']}» nie dla mnie. Poproszę coś innego."
 
 
-def liczba(x):
-    return f"{x:g}".replace(".", ",")
-
-
-def sesje_slowo(n):
-    if n == 1:
-        return "sesja"
-    return "sesje" if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else "sesji"
-
-
 def pokaz_karte(k, aktywna, id_wiad):
     g = chatbot.PO_ID[k["id"]]
     with st.container(border=True, key=f"karta_{id_wiad}_{g['id']}"):
-        st.markdown(f"**{formatuj(g['tytul'], pogrub=False)}**")
-        st.caption(f"{g['gatunek']} · {g['rok']}")
-        if k["posiadana"]:
-            st.badge("Masz już tę grę", icon=":material/check:", color="green")
-        wiersze = [f":material/schedule: Sesja ok. {g['sesja_min']} min",
-                   ":material/pause_circle: Przerwiesz w każdej chwili" if g["przerwanie"]
-                   else ":material/save: Przerwa tylko w punktach zapisu"]
-        if g["bez_konca"] or not g["dlugosc_glowna_h"]:
-            wiersze.append(":material/all_inclusive: Bez określonego końca")
-        else:
-            wiersze.append(f":material/flag: Główny wątek ok. {liczba(g['dlugosc_glowna_h'])} h")
-            if k.get("tygodnie"):
-                wiersze.append(f":material/calendar_month: Ok. {k['tygodnie']} tyg. przy {liczba(k['tygodniowo_h'])} h tygodniowo")
-            elif k.get("sesje"):
-                wiersze.append(f":material/event_repeat: Ok. {k['sesje']} {sesje_slowo(k['sesje'])} po {k['czas_min']} min")
-        wiersze.append(":material/devices: " + ", ".join("telefon" if p == "Mobile" else p for p in g["platformy"]))
-        st.markdown("  \n".join(wiersze))
-        with st.expander("Czemu to polecamy?"):
+        st.html(wyglad.karta(g, k, ss.stan["sloty"]["platformy"]))
+        with st.expander("Czemu to polecamy?", icon=":material/auto_awesome:"):
             powody = k["powody"] or ["Najlepiej pasuje do tego, co wiemy o Tobie, spośród gier z naszej bazy."]
             st.markdown("\n".join(f"- {formatuj(p, pogrub=False)}" for p in powody))
         if aktywna:
@@ -200,39 +175,6 @@ def pisanie(tekst):
     for s in slowa:
         yield s
         time.sleep(przerwa)
-
-
-STYL = """
-<style>
-.dg-hero{display:flex;gap:16px;align-items:center;margin:4px 0 8px}
-.dg-logo{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;
-  background:linear-gradient(135deg,#2F6B4F,#4E9A73);color:#fff;box-shadow:0 6px 18px rgba(47,107,79,.25)}
-.dg-hero h1{font-size:1.9rem;line-height:1.15;margin:0;padding:0}
-.dg-badge{display:inline-block;vertical-align:middle;margin-left:8px;font-size:.72rem;font-weight:600;letter-spacing:.02em;
-  padding:3px 9px;border-radius:99px;border:1px solid rgba(80,160,120,.55);background:rgba(80,160,120,.12)}
-.dg-sub{margin:4px 0 0;opacity:.85;font-size:.95rem}
-@media (max-width:640px){.dg-hero{align-items:flex-start;gap:12px}.dg-logo{width:44px;height:44px;border-radius:12px}
-  .dg-hero h1{font-size:1.5rem}}
-/* wiadomości użytkownika po prawej stronie, jak w komunikatorach */
-[data-testid="stChatMessage"]:has([class*="st-key-uzytkownik_"]){flex-direction:row-reverse;text-align:right}
-/* karty gier i kafelki */
-[class*="st-key-karta_"]{transition:transform .15s ease, box-shadow .15s ease}
-[class*="st-key-karta_"]:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.12)}
-[class*="st-key-karta_"] [data-testid="stMarkdownContainer"] p{margin-bottom:.35rem}
-.st-key-szybki_start{border-radius:16px}
-/* zaznaczony kafelek: kolor zwykłego tekstu (zielony tekst na ciemnym tle miał kontrast ok. 3,5:1) */
-[data-testid="stBaseButton-pillsActive"],[data-testid="stBaseButton-segmented_controlActive"]{
-  color:inherit !important;font-weight:600}
-@media (prefers-reduced-motion: reduce){[class*="st-key-karta_"]{transition:none}
-  [class*="st-key-karta_"]:hover{transform:none}}
-</style>
-"""
-
-_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="white" '
-        'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4"/>'
-        '<path d="M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-3.96 3.43l-.7 5.02A3 3 0 0 0 7.5 '
-        '16.2L9 14.5h6l1.5 1.7a3 3 0 0 0 5.46-2.75l-.7-5.02A4 4 0 0 0 17.3 5z"/></svg>')
-LOGO = f'<img alt="" width="30" height="30" src="data:image/svg+xml;base64,{base64.b64encode(_SVG.encode()).decode()}">'
 
 
 def tekst_rozmowy():
@@ -300,6 +242,7 @@ with st.sidebar:
             "- Treść rozmowy trafia do dostawcy modelu (Groq) i do serwera aplikacji. "
             "Oba mogą działać poza Unią Europejską.\n"
             "- Klucz API jest tylko w pamięci tej sesji i nie trafia do logów.\n"
+            "- Okładki gier ładują się z serwerów sklepu Steam (Valve), więc Twoja przeglądarka łączy się z nimi.\n"
             f"- Logi rozmów są anonimowe, z ukrytymi e-mailami i numerami telefonów. Usuwamy je po {DNI_LOGOW} dniach.\n"
             "- Na darmowym serwerze (Streamlit Community Cloud) dysk nie jest trwały, "
             "więc logi znikają przy każdym ponownym uruchomieniu aplikacji.")
@@ -307,10 +250,9 @@ with st.sidebar:
 
 
 # ---------------------------------------------------------------- czat
-st.html(STYL)
-st.html(f'<div class="dg-hero"><div class="dg-logo">{LOGO}</div><div><h1>Doradca gier'
-        '<span class="dg-badge">asystent AI</span></h1><p class="dg-sub">Dobieramy grę do Twojego czasu, '
-        'zmęczenia i sprzętu. Polecamy tylko gry z naszej bazy.</p></div></div>')
+start_widoczny = not any(w["rola"] == "user" for w in ss.wiadomosci)
+st.html(wyglad.styl(st.context.theme.type or "dark"))
+st.html(wyglad.naglowek(maly=not start_widoczny))
 
 if not klucz:
     st.info("Żeby zacząć rozmowę, wpisz swój klucz API w panelu bocznym (na telefonie otwórz go strzałką "
@@ -319,7 +261,6 @@ if not klucz:
             "kliknij „Create API Key” i skopiuj klucz.", icon=":material/key:")
 AVATAR = {"assistant": ":material/sports_esports:", "user": ":material/person:"}
 gotowy = bool(klucz and model)
-start_widoczny = not any(w["rola"] == "user" for w in ss.wiadomosci)
 ostatnia = len(ss.wiadomosci) - 1
 for i, w in enumerate(ss.wiadomosci):
     with st.chat_message(w["rola"], avatar=AVATAR[w["rola"]]):
@@ -329,7 +270,7 @@ for i, w in enumerate(ss.wiadomosci):
             with st.container(key=f"uzytkownik_{w['id']}"):
                 st.markdown(formatuj(w["tekst"], pogrub=False))
         else:
-            st.markdown(formatuj(w["tekst"]))
+            st.markdown(wyglad.tekst_z_podpowiedziami(w["tekst"]), unsafe_allow_html=True)
         if w.get("karty"):
             kolumny = st.columns(len(w["karty"]))
             for kol, k in zip(kolumny, w["karty"]):
@@ -347,7 +288,8 @@ for i, w in enumerate(ss.wiadomosci):
 
 if start_widoczny:
     with st.container(border=True, key="szybki_start"):
-        st.markdown("**Szybki start** · wybierz kafelki albo napisz własnymi słowami w polu na dole")
+        st.markdown("### Szybki start")
+        st.caption("Wybierz kafelki albo napisz własnymi słowami w polu na dole.")
         st.segmented_control("Ile masz czasu?", list(CZAS_KAFELKI), key="k_czas")
         st.segmented_control("Ile masz dziś energii?", list(ENERGIA_KAFELKI), key="k_energia")
         st.pills("Na czym grasz?", list(PLATFORMY_KAFELKI), selection_mode="multi", key="k_platformy")
@@ -380,13 +322,15 @@ if wiadomosc and gotowy:
            "model_nlu": dostawca.get("model_nlu", ""), "wersja": wersja if wersja in chatbot.WERSJE else "A2"}
     start = time.monotonic()
     with st.chat_message("assistant", avatar=AVATAR["assistant"]):
-        with st.spinner("Doradca gier pisze…"):
-            try:
-                wynik = chatbot.odpowiedz(ss.stan, wiadomosc[:MAX_ZNAKOW * 2], ust)
-            except Exception as e:  # aplikacja nie może się wysypać: zgłaszamy awarię w czacie
-                print(f"[błąd programu] {type(e).__name__}: {e}", flush=True)
-                wynik = {"tekst": chatbot.T["awaria"], "intencja": "blad_programu", "przyciski": [],
-                         "propozycje": [], "czlowiek": True}
+        miejsce = st.empty()  # kropki „pisze”, a gdy znamy platformę, także szkielety kart
+        miejsce.html(wyglad.pisze(szkielety=bool(ss.stan["sloty"]["platformy"])))
+        try:
+            wynik = chatbot.odpowiedz(ss.stan, wiadomosc[:MAX_ZNAKOW * 2], ust)
+        except Exception as e:  # aplikacja nie może się wysypać: zgłaszamy awarię w czacie
+            print(f"[błąd programu] {type(e).__name__}: {e}", flush=True)
+            wynik = {"tekst": chatbot.T["awaria"], "intencja": "blad_programu", "przyciski": [],
+                     "propozycje": [], "czlowiek": True}
+        miejsce.empty()
         czas_ms = round((time.monotonic() - start) * 1000)  # czas do gotowej odpowiedzi, bez efektu pisania
         blad = str(wynik.get("intencja") or "").startswith("blad_")
         if not blad:

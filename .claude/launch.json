@@ -4,13 +4,30 @@
     {
       "name": "falszywy-model",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["testy/falszywy_serwer.py", "--port", "8765"],
+      "runtimeArgs": [
+        "testy/falszywy_serwer.py",
+        "--port",
+        "8765",
+        "--opoznienie",
+        "2"
+      ],
       "port": 8765
     },
     {
       "name": "doradca-test",
       "runtimeExecutable": "env",
-      "runtimeArgs": ["DORADCA_API_URL=http://127.0.0.1:8765", "python", "-m", "streamlit", "run", "app.py", "--server.port", "8502", "--server.headless", "true"],
+      "runtimeArgs": [
+        "DORADCA_API_URL=http://127.0.0.1:8765",
+        "python",
+        "-m",
+        "streamlit",
+        "run",
+        "app.py",
+        "--server.port",
+        "8502",
+        "--server.headless",
+        "true"
+      ],
       "port": 8502
     }
   ]

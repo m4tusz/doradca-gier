@@ -1,22 +1,56 @@
-# Motyw jasny i ciemny (przełącznik w menu ⋮ → Settings). Kontrast tekstu do tła ≥4,5:1 (WCAG AA).
+# Motyw „nocny salon gier”: granat, fiolet, róż i bursztyn. Jasny i ciemny (menu ⋮ → Settings).
+# Kontrast tekstu do tła ≥4,5:1 (WCAG AA) sprawdzony dla obu motywów.
+# Czcionki Manrope i Space Grotesk (licencja SIL OFL 1.1) są w static/fonts, więc nie ładujemy ich z Google.
+
+[server]
+enableStaticServing = true
+
 [theme]
-font = "sans-serif"
-baseRadius = "medium"
+font = "Manrope, sans-serif"
+headingFont = "Space Grotesk, Manrope, sans-serif"
+baseRadius = "large"
+buttonRadius = "full"
+showSidebarBorder = false
+
+[[theme.fontFaces]]
+family = "Manrope"
+url = "app/static/fonts/manrope-latin-wght-normal.woff2"
+weight = "200 800"
+unicodeRange = "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+
+[[theme.fontFaces]]
+family = "Manrope"
+url = "app/static/fonts/manrope-latin-ext-wght-normal.woff2"
+weight = "200 800"
+unicodeRange = "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+
+[[theme.fontFaces]]
+family = "Space Grotesk"
+url = "app/static/fonts/space-grotesk-latin-wght-normal.woff2"
+weight = "300 700"
+unicodeRange = "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+
+[[theme.fontFaces]]
+family = "Space Grotesk"
+url = "app/static/fonts/space-grotesk-latin-ext-wght-normal.woff2"
+weight = "300 700"
+unicodeRange = "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
 
 [theme.light]
-primaryColor = "#2F6B4F"
-backgroundColor = "#FBFAF7"
-secondaryBackgroundColor = "#F0EDE6"
-textColor = "#1E1B16"
-linkColor = "#2F6B4F"
+primaryColor = "#5B3FD9"
+backgroundColor = "#F6F3FF"
+secondaryBackgroundColor = "#ECE6FF"
+textColor = "#1B1530"
+linkColor = "#4A2FC4"
+borderColor = "#D9D0F5"
 
 [theme.dark]
-# przyciemniony, bo na przyciskach głównych jest biały tekst (kontrast 5:1); linki zostają jasne
-primaryColor = "#327D58"
-backgroundColor = "#15140F"
-secondaryBackgroundColor = "#24221C"
-textColor = "#EDE8DF"
-linkColor = "#6FBF95"
+primaryColor = "#6D4AFF"
+backgroundColor = "#0E0B1A"
+secondaryBackgroundColor = "#1A1530"
+textColor = "#EEEAFB"
+linkColor = "#B9A8FF"
+borderColor = "#2E2650"
 
 [browser]
 gatherUsageStats = false

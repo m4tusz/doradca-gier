@@ -1,0 +1,287 @@
+/* Doradca gier: wygląd „nocny salon gier”.
+   Zmienne --dg-* ustawia wyglad.py osobno dla motywu jasnego i ciemnego.
+   Wszystkie animacje wyłącza ustawienie systemu „ogranicz ruch” (prefers-reduced-motion). */
+
+/* ---------- tło: zorza i delikatna siatka pikseli ---------- */
+.stApp {
+  background:
+    radial-gradient(1100px 620px at 8% -8%, var(--dg-zorza1), transparent 62%),
+    radial-gradient(900px 560px at 105% 6%, var(--dg-zorza2), transparent 60%),
+    radial-gradient(900px 700px at 50% 115%, var(--dg-zorza3), transparent 62%),
+    linear-gradient(var(--dg-siatka) 1px, transparent 1px) 0 0 / 34px 34px,
+    linear-gradient(90deg, var(--dg-siatka) 1px, transparent 1px) 0 0 / 34px 34px,
+    var(--dg-tlo);
+  background-attachment: fixed;
+  background-size: 140% 140%, 140% 140%, 140% 140%, 34px 34px, 34px 34px, auto;
+  animation: dg-zorza 38s ease-in-out infinite alternate;
+}
+@keyframes dg-zorza {
+  0%   { background-position: 0% 0%, 100% 0%, 50% 100%, 0 0, 0 0, 0 0; }
+  50%  { background-position: 12% 8%, 86% 14%, 40% 90%, 0 0, 0 0, 0 0; }
+  100% { background-position: 4% 16%, 96% 4%, 60% 96%, 0 0, 0 0, 0 0; }
+}
+[data-testid="stHeader"] { background: transparent; }
+[data-testid="stMainBlockContainer"] { max-width: 1020px; padding-top: 2.2rem; }
+[data-testid="stBottom"] > div { background: transparent; }
+[data-testid="stBottomBlockContainer"] { max-width: 1020px; }
+
+/* ---------- panel boczny ze szkła ---------- */
+[data-testid="stSidebar"] {
+  background: var(--dg-szklo-mocne);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border-right: 1px solid var(--dg-ramka);
+}
+
+/* ---------- nagłówek ---------- */
+.dg-hero { display: flex; gap: 20px; align-items: center; margin: 0 0 18px; }
+.dg-hero.dg-maly { gap: 14px; margin-bottom: 8px; }
+.dg-logo {
+  position: relative; flex: none; width: 74px; height: 74px; border-radius: 22px;
+  display: grid; place-items: center; isolation: isolate;
+  background: linear-gradient(135deg, #6D4AFF 0%, #B23FD0 55%, #FF5FA8 100%);
+  box-shadow: 0 10px 30px var(--dg-poswiata);
+  animation: dg-unosi 5s ease-in-out infinite;
+}
+.dg-logo::before {  /* obracający się neonowy pierścień */
+  content: ""; position: absolute; inset: -3px; border-radius: 25px; z-index: -1;
+  background: conic-gradient(from 0deg, #FFB547, #FF5FA8, #8B6CFF, #3DDBD9, #FFB547);
+  animation: dg-obrot 6s linear infinite; filter: blur(.5px);
+}
+.dg-logo::after {
+  content: ""; position: absolute; inset: 0; border-radius: 22px; z-index: -1;
+  background: linear-gradient(135deg, #6D4AFF 0%, #B23FD0 55%, #FF5FA8 100%);
+}
+.dg-logo img { width: 40px; height: 40px; }
+.dg-maly .dg-logo { width: 48px; height: 48px; border-radius: 15px; }
+.dg-maly .dg-logo::before { border-radius: 18px; }
+.dg-maly .dg-logo::after { border-radius: 15px; }
+.dg-maly .dg-logo img { width: 26px; height: 26px; }
+@keyframes dg-unosi { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-5px) rotate(2deg); } }
+@keyframes dg-obrot { to { transform: rotate(360deg); } }
+
+.dg-hero h1 {
+  margin: 0; padding: 0; font-family: "Space Grotesk", sans-serif; font-weight: 700;
+  font-size: 2.6rem; line-height: 1.05; letter-spacing: -.02em;
+}
+.dg-maly h1 { font-size: 1.6rem; }
+.dg-gradient {
+  background: linear-gradient(90deg, var(--dg-tekst) 0%, var(--dg-fiolet) 35%, var(--dg-roz) 60%, var(--dg-bursztyn) 80%, var(--dg-tekst) 100%);
+  background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: dg-blask 9s linear infinite;
+}
+@keyframes dg-blask { to { background-position: -250% 0; } }
+.dg-odznaka {
+  display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; margin-left: 10px;
+  font: 600 .72rem/1 Manrope, sans-serif; letter-spacing: .04em; text-transform: uppercase;
+  padding: 6px 10px; border-radius: 99px; color: var(--dg-tekst);
+  background: var(--dg-szklo); border: 1px solid var(--dg-ramka);
+}
+.dg-odznaka i { width: 7px; height: 7px; border-radius: 50%; background: #3DDBD9; box-shadow: 0 0 8px #3DDBD9;
+  animation: dg-puls 2s ease-in-out infinite; }
+@keyframes dg-puls { 50% { opacity: .35; } }
+.dg-pod { margin: 8px 0 0; color: var(--dg-przygaszony); font-size: 1.02rem; max-width: 640px; }
+.dg-chipy { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.dg-chip {
+  font-size: .8rem; font-weight: 600; padding: 6px 12px; border-radius: 99px;
+  background: var(--dg-szklo); border: 1px solid var(--dg-ramka); color: var(--dg-tekst);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.dg-chip b { color: var(--dg-akcent-tekst); }
+
+/* ---------- wiadomości ---------- */
+[data-testid="stChatMessage"] {
+  background: var(--dg-szklo); border: 1px solid var(--dg-ramka); border-radius: 22px;
+  padding: 14px 16px; margin-bottom: 6px;
+  backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 8px 28px var(--dg-cien);
+  animation: dg-wjazd .45s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes dg-wjazd { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+/* dymek użytkownika: po prawej, w kolorach marki */
+[data-testid="stChatMessage"]:has([class*="st-key-uzytkownik_"]) {
+  flex-direction: row-reverse; margin-left: auto; width: fit-content; max-width: 78%;
+  background: linear-gradient(135deg, #5B3FD9 0%, #8E2DA8 60%, #A1307F 100%);
+  border: none; box-shadow: 0 10px 26px rgba(109, 74, 255, .35);
+}
+[data-testid="stChatMessage"]:has([class*="st-key-uzytkownik_"]) * { color: #FFFFFF; }
+[data-testid="stChatMessage"]:has([class*="st-key-uzytkownik_"]) [data-testid="stChatMessageContent"] { text-align: right; }
+/* awatary */
+[data-testid="stChatMessageAvatarCustom"] {
+  border-radius: 14px; background: linear-gradient(135deg, #6D4AFF, #FF5FA8); color: #FFFFFF; border: none;
+}
+[data-testid="stChatMessage"]:has([class*="st-key-uzytkownik_"]) [data-testid="stChatMessageAvatarCustom"] {
+  background: rgba(255,255,255,.18);
+}
+
+/* ---------- tytuły gier w tekście z podpowiedzią po najechaniu ---------- */
+.dg-gra { position: relative; display: inline; font-weight: 700; color: var(--dg-akcent-tekst);
+  border-bottom: 2px dotted var(--dg-akcent-tekst); cursor: help; outline: none; }
+.dg-gra:focus-visible { border-radius: 4px; box-shadow: 0 0 0 3px var(--dg-fiolet); }
+.dg-dymek {
+  position: absolute; left: 50%; top: calc(100% + 10px); z-index: 1000; width: 300px;
+  transform: translate(-50%, -6px) scale(.97); opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease, visibility .18s;
+  background: var(--dg-szklo-dymek); color: var(--dg-tekst); font-weight: 400; text-align: left;
+  border: 1px solid var(--dg-ramka); border-radius: 18px; overflow: hidden;
+  backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: 0 18px 40px var(--dg-cien);
+}
+.dg-gra:hover .dg-dymek, .dg-gra:focus .dg-dymek { opacity: 1; visibility: visible; transform: translate(-50%, 0) scale(1); }
+.dg-dymek-okladka { display: block; height: 110px; background-size: cover; background-position: center; }
+.dg-dymek-tresc { display: block; padding: 10px 14px 12px; font-size: .84rem; line-height: 1.45; }
+.dg-dymek-tytul { display: block; font: 700 1rem/1.2 "Space Grotesk", sans-serif; margin-bottom: 2px; }
+.dg-dymek-meta { display: block; color: var(--dg-przygaszony); margin-bottom: 6px; }
+.dg-dymek-opis { display: block; margin-top: 6px; }
+
+/* ---------- okładki i karty gier ---------- */
+[class*="st-key-karta_"] {
+  background: var(--dg-szklo); border: 1px solid var(--dg-ramka) !important; border-radius: 22px !important;
+  padding: 0 !important; overflow: hidden; gap: .4rem;
+  backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 10px 30px var(--dg-cien);
+  transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease, border-color .25s ease;
+  animation: dg-karta-wjazd .55s cubic-bezier(.2,.8,.2,1) both;
+}
+[data-testid="stColumn"]:nth-child(2) [class*="st-key-karta_"] { animation-delay: .12s; }
+[data-testid="stColumn"]:nth-child(3) [class*="st-key-karta_"] { animation-delay: .24s; }
+@keyframes dg-karta-wjazd { from { opacity: 0; transform: translateY(22px) rotate(-1deg) scale(.96); } to { opacity: 1; transform: none; } }
+[class*="st-key-karta_"]:hover {
+  transform: translateY(-6px); border-color: var(--dg-fiolet) !important;
+  box-shadow: 0 18px 44px var(--dg-poswiata);
+}
+[class*="st-key-karta_"] > div:not(:first-child) { padding: 0 14px; }
+[class*="st-key-karta_"] > div:last-child { padding-bottom: 14px; }
+
+.dg-karta-okladka {
+  position: relative; display: block; aspect-ratio: 460 / 215; overflow: hidden;
+  background-size: cover; background-position: center; outline: none;
+}
+.dg-karta-okladka::before {  /* powiększenie okładki po najechaniu */
+  content: ""; position: absolute; inset: 0; background: inherit; background-size: cover;
+  transition: transform .6s cubic-bezier(.2,.8,.2,1);
+}
+[class*="st-key-karta_"]:hover .dg-karta-okladka::before { transform: scale(1.08); }
+.dg-karta-okladka::after {  /* przyciemnienie u dołu pod plakietkami */
+  content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(8,6,18,.75));
+}
+.dg-plakietki { position: absolute; left: 10px; right: 10px; bottom: 9px; z-index: 2; display: flex; gap: 6px; flex-wrap: wrap; }
+.dg-plakietka {
+  font-size: .72rem; font-weight: 700; color: #FFFFFF; padding: 4px 9px; border-radius: 99px;
+  background: rgba(14,11,26,.62); border: 1px solid rgba(255,255,255,.22);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.dg-plakietka.dg-masz { background: rgba(38,140,100,.85); }
+.dg-opis-nakladka {  /* opis gry wysuwa się na okładkę po najechaniu albo po przejściu klawiszem Tab */
+  position: absolute; inset: 0; z-index: 3; padding: 14px; display: flex; align-items: flex-end;
+  font-size: .82rem; line-height: 1.45; color: #FFFFFF; background: rgba(10,8,22,.86);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  opacity: 0; transform: translateY(14px); transition: opacity .25s ease, transform .25s ease;
+}
+.dg-karta-okladka:hover .dg-opis-nakladka, .dg-karta-okladka:focus .dg-opis-nakladka { opacity: 1; transform: none; }
+
+.dg-zastepcza {  /* okładka dla gier spoza Steama */
+  position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: center;
+  padding: 16px 18px; color: #FFFFFF;
+}
+.dg-zastepcza b { font: 700 1.25rem/1.1 "Space Grotesk", sans-serif; text-shadow: 0 2px 12px rgba(0,0,0,.35); }
+.dg-zastepcza small { opacity: .85; margin-top: 4px; font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; }
+
+.dg-karta-tytul { margin: 12px 14px 0; font: 700 1.15rem/1.2 "Space Grotesk", sans-serif; color: var(--dg-tekst); }
+.dg-karta-meta { margin: 2px 14px 10px; color: var(--dg-przygaszony); font-size: .82rem; }
+.dg-fakty { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; margin: 0 14px 6px !important; padding: 0 !important; font-size: .86rem; }
+.dg-fakty dt { margin: 0; color: var(--dg-przygaszony); }
+.dg-fakty dd { margin: 0; font-weight: 600; color: var(--dg-tekst); }
+.dg-platformy { display: flex; gap: 5px; flex-wrap: wrap; margin: 6px 14px 4px; }
+.dg-platformy span { font-size: .7rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+  background: var(--dg-szklo-mocne); border: 1px solid var(--dg-ramka); color: var(--dg-tekst); }
+.dg-platformy span.dg-twoja { border-color: var(--dg-fiolet); background: var(--dg-zaznaczenie); }
+
+/* „Czemu to polecamy?” i „Nie dla mnie” w karcie */
+[class*="st-key-karta_"] [data-testid="stExpander"] details { border-radius: 14px; background: var(--dg-szklo); border-color: var(--dg-ramka); }
+[class*="st-key-karta_"] [data-testid="stBaseButton-secondary"] { border-color: var(--dg-ramka); background: transparent; }
+[class*="st-key-karta_"] [data-testid="stBaseButton-secondary"]:hover { border-color: var(--dg-roz); color: var(--dg-roz-tekst); }
+
+/* ---------- animacja „pisze” i szkielety kart ---------- */
+.dg-pisze { display: inline-flex; align-items: center; gap: 10px; color: var(--dg-przygaszony); font-size: .92rem; }
+.dg-kropki { display: inline-flex; gap: 5px; padding: 9px 12px; border-radius: 14px; background: var(--dg-szklo-mocne); border: 1px solid var(--dg-ramka); }
+.dg-kropki i { width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, #8B6CFF, #FF5FA8);
+  animation: dg-skok 1.1s ease-in-out infinite; }
+.dg-kropki i:nth-child(2) { animation-delay: .15s; }
+.dg-kropki i:nth-child(3) { animation-delay: .3s; }
+@keyframes dg-skok { 0%, 70%, 100% { transform: translateY(0); opacity: .55; } 35% { transform: translateY(-7px); opacity: 1; } }
+.dg-szkielety { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 14px; }
+.dg-szkielet { border-radius: 20px; overflow: hidden; border: 1px solid var(--dg-ramka); background: var(--dg-szklo); }
+.dg-szkielet span { display: block; margin: 12px 14px; height: 12px; border-radius: 8px; }
+.dg-szkielet span:first-child { margin: 0; height: 110px; border-radius: 0; }
+.dg-szkielet span:last-child { width: 60%; }
+.dg-szkielet span, .dg-szkielet span:first-child {
+  background: linear-gradient(90deg, var(--dg-szkielet1) 0%, var(--dg-szkielet2) 50%, var(--dg-szkielet1) 100%);
+  background-size: 200% 100%; animation: dg-mieni 1.3s linear infinite;
+}
+@keyframes dg-mieni { to { background-position: -200% 0; } }
+
+/* ---------- szybki start (kafelki) ---------- */
+.st-key-szybki_start {
+  background: var(--dg-szklo); border: 1px solid var(--dg-ramka) !important; border-radius: 24px !important;
+  padding: 20px 22px !important; box-shadow: 0 12px 34px var(--dg-cien);
+  backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+  animation: dg-wjazd .5s .1s cubic-bezier(.2,.8,.2,1) both;
+}
+.st-key-szybki_start h3 { font-family: "Space Grotesk", sans-serif; }
+[data-testid="stBaseButton-pills"], [data-testid="stBaseButton-segmented_control"] {
+  transition: transform .15s ease, box-shadow .2s ease, border-color .2s ease;
+}
+[data-testid="stBaseButton-pills"]:hover, [data-testid="stBaseButton-segmented_control"]:hover {
+  border-color: var(--dg-fiolet); box-shadow: 0 0 0 3px var(--dg-zaznaczenie);
+}
+[data-testid="stBaseButton-pillsActive"], [data-testid="stBaseButton-segmented_controlActive"] {
+  color: var(--dg-tekst) !important; font-weight: 700;
+  background: linear-gradient(135deg, var(--dg-zaznaczenie), rgba(255,95,168,.16)) !important;
+  border-color: var(--dg-fiolet) !important; box-shadow: 0 0 18px var(--dg-poswiata);
+}
+/* główny przycisk z przesuwającym się błyskiem */
+[data-testid="stBaseButton-primary"] {
+  position: relative; overflow: hidden; border: none;
+  background: linear-gradient(135deg, #5B3FD9, #8E2DA8 60%, #A1307F); color: #FFFFFF;
+  box-shadow: 0 10px 26px rgba(109,74,255,.35);
+}
+[data-testid="stBaseButton-primary"]::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent);
+  animation: dg-blysk 3.2s ease-in-out infinite;
+}
+@keyframes dg-blysk { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+[data-testid="stBaseButton-primary"]:disabled { background: var(--dg-szklo-mocne); color: var(--dg-przygaszony); box-shadow: none; }
+[data-testid="stBaseButton-primary"]:disabled::after { display: none; }
+
+/* pole wiadomości ze szkła i świecącą ramką */
+[data-testid="stChatInput"] {
+  background: var(--dg-szklo-mocne); border: 1px solid var(--dg-ramka); border-radius: 22px;
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 10px 30px var(--dg-cien);
+}
+[data-testid="stChatInput"]:focus-within { border-color: var(--dg-fiolet); box-shadow: 0 0 0 3px var(--dg-zaznaczenie), 0 10px 30px var(--dg-poswiata); }
+
+/* ---------- ograniczony ruch: bez animacji ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .stApp, .dg-logo, .dg-logo::before, .dg-gradient, .dg-odznaka i, [data-testid="stChatMessage"],
+  [class*="st-key-karta_"], .dg-kropki i, .dg-szkielet span, .st-key-szybki_start,
+  [data-testid="stBaseButton-primary"]::after { animation: none !important; }
+  [class*="st-key-karta_"], .dg-dymek, .dg-opis-nakladka, .dg-karta-okladka::before { transition: none !important; }
+  [class*="st-key-karta_"]:hover, [class*="st-key-karta_"]:hover .dg-karta-okladka::before { transform: none; }
+}
+
+/* ---------- telefon ---------- */
+@media (max-width: 640px) {
+  [data-testid="stMainBlockContainer"] { padding-top: 3.4rem; }
+  .dg-chipy { display: none; }
+  .dg-pod { font-size: .92rem; margin-top: 6px; }
+  .dg-hero { gap: 14px; align-items: flex-start; }
+  .dg-logo { width: 56px; height: 56px; border-radius: 17px; }
+  .dg-logo::before { border-radius: 20px; } .dg-logo::after { border-radius: 17px; }
+  .dg-logo img { width: 30px; height: 30px; }
+  .dg-hero h1 { font-size: 1.85rem; }
+  .dg-odznaka { margin: 6px 0 0; }
+  [data-testid="stChatMessage"]:has([class*="st-key-uzytkownik_"]) { max-width: 92%; }
+  .dg-dymek { width: 250px; }
+}

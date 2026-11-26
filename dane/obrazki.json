@@ -1,0 +1,286 @@
+{
+ "opis": "Okładki gier ze sklepu Steam (header.jpg). Gry bez wpisu mają okładkę zastępczą w aplikacji.",
+ "zrodlo": "store.steampowered.com, wyszukiwanie z dokładną zgodnością nazwy",
+ "gry": {
+  "G001": {
+   "steam_appid": 413150,
+   "nazwa_steam": "Stardew Valley",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/413150/header.jpg"
+  },
+  "G002": {
+   "steam_appid": 1135690,
+   "nazwa_steam": "Unpacking",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1135690/header.jpg"
+  },
+  "G003": {
+   "steam_appid": 1055540,
+   "nazwa_steam": "A Short Hike",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1055540/header.jpg"
+  },
+  "G004": {
+   "steam_appid": 837470,
+   "nazwa_steam": "Untitled Goose Game",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/837470/header.jpg"
+  },
+  "G005": {
+   "steam_appid": 1455840,
+   "nazwa_steam": "Dorfromantik",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1455840/header.jpg"
+  },
+  "G006": {
+   "steam_appid": 287980,
+   "nazwa_steam": "Mini Metro",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/287980/header.jpg"
+  },
+  "G008": {
+   "steam_appid": 1290000,
+   "nazwa_steam": "PowerWash Simulator",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1290000/header.jpg"
+  },
+  "G009": {
+   "steam_appid": 972660,
+   "nazwa_steam": "Spiritfarer®: Farewell Edition",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/972660/header.jpg"
+  },
+  "G010": {
+   "steam_appid": 638230,
+   "nazwa_steam": "Journey",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/638230/header.jpg"
+  },
+  "G011": {
+   "steam_appid": 227300,
+   "nazwa_steam": "Euro Truck Simulator 2",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/227300/header.jpg"
+  },
+  "G012": {
+   "steam_appid": 383870,
+   "nazwa_steam": "Firewatch",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/383870/header.jpg"
+  },
+  "G013": {
+   "steam_appid": 501300,
+   "nazwa_steam": "What Remains of Edith Finch",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/501300/header.jpg"
+  },
+  "G014": {
+   "steam_appid": 304430,
+   "nazwa_steam": "INSIDE",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/304430/header.jpg"
+  },
+  "G015": {
+   "steam_appid": 753640,
+   "nazwa_steam": "Outer Wilds",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/753640/header.jpg"
+  },
+  "G016": {
+   "steam_appid": 653530,
+   "nazwa_steam": "Return of the Obra Dinn",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/653530/header.jpg"
+  },
+  "G017": {
+   "steam_appid": 481510,
+   "nazwa_steam": "Night in the Woods",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/481510/header.jpg"
+  },
+  "G018": {
+   "steam_appid": 319630,
+   "nazwa_steam": "Life is Strange - Episode 1",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/319630/header.jpg"
+  },
+  "G019": {
+   "steam_appid": 239030,
+   "nazwa_steam": "Papers, Please",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/239030/header.jpg"
+  },
+  "G020": {
+   "steam_appid": 1332010,
+   "nazwa_steam": "Stray",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1332010/header.jpg"
+  },
+  "G021": {
+   "steam_appid": 683320,
+   "nazwa_steam": "GRIS",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/683320/header.jpg"
+  },
+  "G022": {
+   "steam_appid": 620,
+   "nazwa_steam": "Portal 2",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/620/header.jpg"
+  },
+  "G023": {
+   "steam_appid": 736260,
+   "nazwa_steam": "Baba Is You",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/736260/header.jpg"
+  },
+  "G024": {
+   "steam_appid": 210970,
+   "nazwa_steam": "The Witness",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/210970/header.jpg"
+  },
+  "G025": {
+   "steam_appid": 1003590,
+   "nazwa_steam": "Tetris® Effect: Connected",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1003590/header.jpg"
+  },
+  "G026": {
+   "steam_appid": 1145360,
+   "nazwa_steam": "Hades",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145360/header.jpg"
+  },
+  "G027": {
+   "steam_appid": 646570,
+   "nazwa_steam": "Slay the Spire",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/646570/header.jpg"
+  },
+  "G028": {
+   "steam_appid": 588650,
+   "nazwa_steam": "Dead Cells",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/588650/header.jpg"
+  },
+  "G029": {
+   "steam_appid": 1794680,
+   "nazwa_steam": "Vampire Survivors",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1794680/header.jpg"
+  },
+  "G030": {
+   "steam_appid": 2379780,
+   "nazwa_steam": "Balatro",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2379780/header.jpg"
+  },
+  "G031": {
+   "steam_appid": 590380,
+   "nazwa_steam": "Into the Breach",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/590380/header.jpg"
+  },
+  "G032": {
+   "steam_appid": 1092790,
+   "nazwa_steam": "Inscryption",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1092790/header.jpg"
+  },
+  "G033": {
+   "steam_appid": 504230,
+   "nazwa_steam": "Celeste",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/504230/header.jpg"
+  },
+  "G034": {
+   "steam_appid": 367520,
+   "nazwa_steam": "Hollow Knight",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/367520/header.jpg"
+  },
+  "G035": {
+   "steam_appid": 268910,
+   "nazwa_steam": "Cuphead",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/268910/header.jpg"
+  },
+  "G036": {
+   "steam_appid": 570940,
+   "nazwa_steam": "DARK SOULS™: REMASTERED",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/570940/header.jpg"
+  },
+  "G037": {
+   "steam_appid": 1245620,
+   "nazwa_steam": "ELDEN RING",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg"
+  },
+  "G038": {
+   "steam_appid": 1593500,
+   "nazwa_steam": "God of War",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1593500/header.jpg"
+  },
+  "G040": {
+   "steam_appid": 730,
+   "nazwa_steam": "Counter-Strike 2",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/header.jpg"
+  },
+  "G041": {
+   "steam_appid": 252950,
+   "nazwa_steam": "Rocket League®",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/252950/header.jpg"
+  },
+  "G042": {
+   "steam_appid": 728880,
+   "nazwa_steam": "Overcooked! 2",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/728880/header.jpg"
+  },
+  "G043": {
+   "steam_appid": 1426210,
+   "nazwa_steam": "It Takes Two",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1426210/header.jpg"
+  },
+  "G044": {
+   "steam_appid": 105600,
+   "nazwa_steam": "Terraria",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/105600/header.jpg"
+  },
+  "G045": {
+   "steam_appid": 945360,
+   "nazwa_steam": "Among Us",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/945360/header.jpg"
+  },
+  "G046": {
+   "steam_appid": 292030,
+   "nazwa_steam": "The Witcher 3: Wild Hunt — Remastered",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/header.jpg"
+  },
+  "G047": {
+   "steam_appid": 2208920,
+   "nazwa_steam": "Assassin's Creed Valhalla",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2208920/header.jpg"
+  },
+  "G048": {
+   "steam_appid": 242050,
+   "nazwa_steam": "Assassin’s Creed® IV Black Flag™",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/242050/header.jpg"
+  },
+  "G049": {
+   "steam_appid": 1174180,
+   "nazwa_steam": "Red Dead Redemption 2",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1174180/header.jpg"
+  },
+  "G050": {
+   "steam_appid": 1086940,
+   "nazwa_steam": "Baldur's Gate 3",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/header.jpg"
+  },
+  "G051": {
+   "steam_appid": 632470,
+   "nazwa_steam": "Disco Elysium - The Final Cut",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/632470/header.jpg"
+  },
+  "G053": {
+   "steam_appid": 1687950,
+   "nazwa_steam": "Persona 5 Royal",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1687950/header.jpg"
+  },
+  "G054": {
+   "steam_appid": 1091500,
+   "nazwa_steam": "Cyberpunk 2077",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/header.jpg"
+  },
+  "G055": {
+   "steam_appid": 2215430,
+   "nazwa_steam": "Ghost of Tsushima DIRECTOR'S CUT",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/header.jpg"
+  },
+  "G056": {
+   "steam_appid": 289070,
+   "nazwa_steam": "Sid Meier’s Civilization® VI",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/289070/header.jpg"
+  },
+  "G057": {
+   "steam_appid": 255710,
+   "nazwa_steam": "Cities: Skylines",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/255710/header.jpg"
+  },
+  "G058": {
+   "steam_appid": 323190,
+   "nazwa_steam": "Frostpunk",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/323190/header.jpg"
+  },
+  "G059": {
+   "steam_appid": 264710,
+   "nazwa_steam": "Subnautica",
+   "obrazek": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/264710/header.jpg"
+  }
+ }
+}
