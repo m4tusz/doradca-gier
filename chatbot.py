@@ -242,6 +242,43 @@ def opis_gry(g, stan):
             f"{', '.join(NASTROJ_PL[n] for n in g['nastroj'])} | opis: {g['opis']}")
 
 
+def powody(g, stan):
+    """Krótkie powody, dla których gra pasuje do rozmówcy (do „Czemu to polecamy?”). Tylko fakty z katalogu i slotów."""
+    s, wynik = stan["sloty"], []
+    if g["id"] in stan["posiadane"]:
+        wynik.append("Masz już tę grę, więc nie trzeba nic kupować.")
+    wspolne = [p for p in g["platformy"] if p in s["platformy"]]
+    if wspolne:
+        wynik.append("Działa na sprzęcie, na którym grasz: " + ", ".join(wspolne) + ".")
+    if s["czas_min"] and g["sesja_min"] <= s["czas_min"]:
+        wynik.append(f"Jedna sesja (ok. {g['sesja_min']} min) mieści się w Twoich {s['czas_min']} min.")
+    if s["zmeczenie"] == "wysokie" and g["skupienie"] == 1:
+        wynik.append("Nie wymaga dużego skupienia, więc nada się po męczącym dniu.")
+    if s["zmeczenie"] == "niskie" and g["skupienie"] >= 2:
+        wynik.append("Wymaga skupienia, a Ty masz dziś na to energię.")
+    if g["przerwanie"] and (s["zmeczenie"] == "wysokie" or (s["czas_min"] or 999) <= 60):
+        wynik.append("Możesz ją przerwać w dowolnym momencie.")
+    wspolne_nastroje = [NASTROJ_PL[n] for n in g["nastroj"] if n in s["nastroj"]]
+    if wspolne_nastroje:
+        wynik.append("Pasuje do nastroju: " + ", ".join(wspolne_nastroje) + ".")
+    if s["poczatkujacy"] and g["dla_poczatkujacych"] == 1:
+        wynik.append("Jest przyjazna dla osób, które dopiero zaczynają grać.")
+    for gid in stan["lubiane"]:
+        lub = PO_ID[gid]
+        if set(lub["nastroj"]) & set(g["nastroj"]) or _slowa(lub["gatunek"]) & _slowa(g["gatunek"]):
+            wynik.append(f"Jest w podobnym klimacie co «{lub['tytul']}», którą lubisz.")
+            break
+    return wynik
+
+
+def ile_sesji(g, stan):
+    """Ile sesji (przy czasie rozmówcy) zajmie główny wątek, np. 53 h przy 60 min to ok. 53 sesje. None, gdy nie da się policzyć."""
+    czas = stan["sloty"]["czas_min"]
+    if not czas or not g["dlugosc_glowna_h"] or g["bez_konca"]:
+        return None
+    return max(1, round(g["dlugosc_glowna_h"] * 60 / czas))
+
+
 def opis_profilu(stan):
     s, cz = stan["sloty"], []
     if s["czas_min"]:
