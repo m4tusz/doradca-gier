@@ -1,0 +1,163 @@
+"""Wygląd Doradcy gier: zmienne kolorów, nagłówek, karty gier, okładki, podpowiedzi przy tytułach i animacja „pisze”.
+
+Tylko budowanie HTML i CSS (bez logiki chatbota). Każdy tekst z modelu albo od użytkownika jest najpierw
+zabezpieczany przez html.escape, a dopiero potem dostaje nasze znaczniki, więc model nie może wstrzyknąć HTML.
+Okładki gier pochodzą ze sklepu Steam (dane/obrazki.json, skrypt testy/obrazki_steam.py) i ładują się w przeglądarce
+z serwerów Steam. Gry spoza Steama dostają okładkę zastępczą z gradientem.
+"""
+import base64
+import html
+import json
+import re
+from pathlib import Path
+
+import chatbot
+
+KATALOG = Path(__file__).parent
+OBRAZKI = json.loads((KATALOG / "dane" / "obrazki.json").read_text(encoding="utf-8"))["gry"]
+
+ZMIENNE = {
+    "dark": {
+        "tlo": "#0E0B1A", "zorza1": "rgba(109,74,255,.38)", "zorza2": "rgba(255,95,168,.24)", "zorza3": "rgba(255,181,71,.13)",
+        "siatka": "rgba(255,255,255,.028)", "szklo": "rgba(255,255,255,.055)", "szklo-mocne": "rgba(26,21,48,.72)",
+        "szklo-dymek": "rgba(24,19,44,.94)", "ramka": "rgba(255,255,255,.10)", "tekst": "#EEEAFB", "przygaszony": "#A79FC4",
+        "fiolet": "#8B6CFF", "roz": "#FF5FA8", "roz-tekst": "#FF8BC0", "bursztyn": "#FFB547", "akcent-tekst": "#C4B5FF",
+        "cien": "rgba(0,0,0,.35)", "poswiata": "rgba(109,74,255,.35)", "zaznaczenie": "rgba(139,108,255,.22)",
+        "szkielet1": "rgba(255,255,255,.05)", "szkielet2": "rgba(255,255,255,.13)",
+    },
+    "light": {
+        "tlo": "#F6F3FF", "zorza1": "rgba(109,74,255,.22)", "zorza2": "rgba(255,95,168,.16)", "zorza3": "rgba(255,181,71,.18)",
+        "siatka": "rgba(27,21,48,.035)", "szklo": "rgba(255,255,255,.58)", "szklo-mocne": "rgba(255,255,255,.82)",
+        "szklo-dymek": "rgba(255,255,255,.96)", "ramka": "rgba(91,63,217,.16)", "tekst": "#1B1530", "przygaszony": "#5E5680",
+        "fiolet": "#5B3FD9", "roz": "#C2185B", "roz-tekst": "#C2185B", "bursztyn": "#8A5300", "akcent-tekst": "#4A2FC4",
+        "cien": "rgba(60,40,140,.12)", "poswiata": "rgba(91,63,217,.25)", "zaznaczenie": "rgba(91,63,217,.14)",
+        "szkielet1": "rgba(91,63,217,.06)", "szkielet2": "rgba(91,63,217,.15)",
+    },
+}
+# gradient okładki zastępczej i tła pod okładką według pierwszego nastroju gry
+GRADIENTY = {
+    "odprezenie": ("#1FA2A6", "#6D4AFF"), "wciagniecie": ("#4B2BD1", "#1B1A4A"), "wyzwanie": ("#D7263D", "#F49D37"),
+    "emocje": ("#FF5FA8", "#6D4AFF"), "smiech": ("#FFB547", "#FF5FA8"), "rywalizacja": ("#00B4D8", "#3A0CA3"),
+}
+PLATFORMA_PL = {"Mobile": "Telefon"}
+
+_SVG_PAD = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" '
+            'stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4"/><path d="M15 12h.01M18 10h.01"/>'
+            '<path d="M17.3 5H6.7a4 4 0 0 0-3.96 3.43l-.7 5.02A3 3 0 0 0 7.5 16.2L9 14.5h6l1.5 1.7a3 3 0 0 0 5.46-2.75'
+            'l-.7-5.02A4 4 0 0 0 17.3 5z"/></svg>')
+LOGO = f'<img alt="" src="data:image/svg+xml;base64,{base64.b64encode(_SVG_PAD.encode()).decode()}">'
+e = html.escape
+
+
+def _css():  # czytany przy każdym odświeżeniu (mały plik), więc zmiany w wyglad.css widać od razu
+    return (KATALOG / "wyglad.css").read_text(encoding="utf-8")
+
+
+def styl(tryb):
+    """Cały CSS z kolorami dla motywu 'light' albo 'dark'."""
+    zm = ZMIENNE.get(tryb, ZMIENNE["dark"])
+    zmienne = ";".join(f"--dg-{k}:{v}" for k, v in zm.items())
+    return f"<style>:root{{{zmienne}}}\n{_css()}</style>"
+
+
+def naglowek(maly=False):
+    chipy = "" if maly else (
+        '<div class="dg-chipy"><span class="dg-chip"><b>60</b> gier w bazie</span>'
+        '<span class="dg-chip">Dopasowanie do zmęczenia</span><span class="dg-chip">Bez danych osobowych</span>'
+        '<span class="dg-chip">Darmowy model AI</span></div>')
+    pod = "" if maly else ('<p class="dg-pod">Powiedz, ile masz czasu, ile sił i na czym grasz. '
+                           'Dobierzemy 2–3 gry z naszej bazy, a nie z całego internetu.</p>')
+    return (f'<div class="dg-hero{" dg-maly" if maly else ""}"><div class="dg-logo">{LOGO}</div><div>'
+            f'<h1><span class="dg-gradient">Doradca gier</span><span class="dg-odznaka"><i></i>asystent AI</span></h1>'
+            f'{pod}{chipy}</div></div>')
+
+
+def _gradient(g):
+    a, b = GRADIENTY.get((g["nastroj"] or ["wciagniecie"])[0], GRADIENTY["wciagniecie"])
+    return f"linear-gradient(135deg, {a}, {b})"
+
+
+def tlo_okladki(g):
+    """Styl tła: okładka ze Steama nad gradientem (gdy obrazek się nie załaduje, zostaje gradient)."""
+    obraz = OBRAZKI.get(g["id"], {}).get("obrazek")
+    warstwy = (f"url('{obraz}'), " if obraz else "") + _gradient(g)
+    return f"background-image:{warstwy}"
+
+
+def _zastepcza(g):
+    if OBRAZKI.get(g["id"]):
+        return ""
+    return f'<span class="dg-zastepcza"><b>{e(g["tytul"])}</b><small>{e(g["gatunek"])}</small></span>'
+
+
+def _liczba(x):
+    return f"{x:g}".replace(".", ",")
+
+
+def _sesje_slowo(n):
+    if n == 1:
+        return "sesja"
+    return "sesje" if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else "sesji"
+
+
+def _dlugosc(g):
+    if g["bez_konca"] or not g["dlugosc_glowna_h"]:
+        return "bez określonego końca"
+    return f"ok. {_liczba(g['dlugosc_glowna_h'])} h"
+
+
+def karta(g, k, platformy_uzytkownika):
+    """Górna część karty gry (okładka, tytuł, fakty). „Czemu to polecamy?” i „Nie dla mnie” dokłada app.py."""
+    plakietki = [f'<span class="dg-plakietka">{g["sesja_min"]} min sesja</span>']
+    if k.get("posiadana"):
+        plakietki.insert(0, '<span class="dg-plakietka dg-masz">masz już tę grę</span>')
+    fakty = [("Sesja", f"ok. {g['sesja_min']} min"),
+             ("Przerwa", "w każdej chwili" if g["przerwanie"] else "w punktach zapisu"),
+             ("Długość", _dlugosc(g))]
+    if k.get("tygodnie"):
+        fakty.append(("U Ciebie", f"ok. {k['tygodnie']} tyg. przy {_liczba(k['tygodniowo_h'])} h/tydz."))
+    elif k.get("sesje"):
+        fakty.append(("U Ciebie", f"ok. {k['sesje']} {_sesje_slowo(k['sesje'])} po {k['czas_min']} min"))
+    dl = "".join(f"<dt>{e(a)}</dt><dd>{e(b)}</dd>" for a, b in fakty)
+    platformy = "".join(f'<span class="{"dg-twoja" if p in platformy_uzytkownika else ""}">'
+                        f'{e(PLATFORMA_PL.get(p, p))}</span>' for p in g["platformy"])
+    return (f'<div class="dg-karta-okladka" tabindex="0" role="img" aria-label="Okładka gry {e(g["tytul"])}. '
+            f'Opis: {e(g["opis"])}" style="{tlo_okladki(g)}">{_zastepcza(g)}'
+            f'<span class="dg-plakietki">{"".join(plakietki)}</span>'
+            f'<span class="dg-opis-nakladka" aria-hidden="true">{e(g["opis"])}</span></div>'
+            f'<div class="dg-karta-tytul">{e(g["tytul"])}</div>'
+            f'<div class="dg-karta-meta">{e(g["gatunek"])} · {g["rok"]}</div>'
+            f'<dl class="dg-fakty">{dl}</dl><div class="dg-platformy">{platformy}</div>')
+
+
+def _dymek(g):
+    opis = g["opis"].split(". ")[0].rstrip(".") + "."
+    meta = f"{g['gatunek']} · {g['rok']} · sesja ok. {g['sesja_min']} min · {_dlugosc(g)}"
+    plat = ", ".join(PLATFORMA_PL.get(p, p) for p in g["platformy"])
+    return (f'<span class="dg-dymek" role="tooltip"><span class="dg-dymek-okladka" style="{tlo_okladki(g)}"></span>'
+            f'<span class="dg-dymek-tresc"><span class="dg-dymek-tytul">{e(g["tytul"])}</span>'
+            f'<span class="dg-dymek-meta">{e(meta)}</span><span>Platformy: {e(plat)}</span>'
+            f'<span class="dg-dymek-opis">{e(opis)}</span></span></span>')
+
+
+def tekst_z_podpowiedziami(tekst):
+    """Tekst odpowiedzi jako bezpieczny HTML: tytuły gier z katalogu w « » dostają podpowiedź po najechaniu."""
+    bezpieczny = e(str(tekst)).replace("$", "\\$").replace("*", "\\*").replace("_", "\\_")
+
+    def zamien(m):
+        g = chatbot.znajdz_gre(html.unescape(m.group(1)))
+        if not g:
+            return f"<b>«{m.group(1)}»</b>"
+        return f'<span class="dg-gra" tabindex="0">«{m.group(1)}»{_dymek(g)}</span>'
+
+    return re.sub(r"«([^»]{1,80})»", zamien, bezpieczny)
+
+
+def pisze(szkielety=False):
+    """Animacja „Doradca gier pisze…”; przy doborze gier także migoczące szkielety kart."""
+    karty = ""
+    if szkielety:
+        jedna = '<div class="dg-szkielet"><span></span><span></span><span></span><span></span></div>'
+        karty = f'<div class="dg-szkielety" aria-hidden="true">{jedna * 2}</div>'
+    return (f'<div class="dg-pisze" role="status"><span class="dg-kropki" aria-hidden="true"><i></i><i></i><i></i></span>'
+            f'Doradca gier pisze…</div>{karty}')

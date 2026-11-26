@@ -12,7 +12,7 @@ Tryby (--tryb albo zmienna FALSZYWY_TRYB):
 - awaria      HTTP 500,
 - limit_raz   pierwsze zapytanie dostaje HTTP 429 z czekaniem 1 s, potem ok,
 - limit_dlugi HTTP 429 z czekaniem 5 minut.
-Klucz „zly” zawsze dostaje HTTP 401.
+Klucz „zly” zawsze dostaje HTTP 401. --opoznienie 2 udaje wolny model (np. do sprawdzenia animacji „pisze”).
 Odpowiedzi są proste i oparte na słowach kluczowych. To nie jest model językowy, tylko atrapa do testów.
 """
 import argparse
@@ -20,9 +20,10 @@ import json
 import os
 import re
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-TRYB = {"tryb": os.environ.get("FALSZYWY_TRYB", "ok"), "zapytania": 0}
+TRYB = {"tryb": os.environ.get("FALSZYWY_TRYB", "ok"), "zapytania": 0, "opoznienie": 0.0}
 _BLOKADA = threading.Lock()
 
 
@@ -98,6 +99,7 @@ class Obsluga(BaseHTTPRequestHandler):
         if self.headers.get("Authorization", "") == "Bearer zly":
             return self._wyslij(401, {"error": {"message": "Invalid API Key"}})
         d = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))).decode("utf-8"))
+        time.sleep(TRYB["opoznienie"])  # udawany czas myślenia modelu
         with _BLOKADA:
             TRYB["zapytania"] += 1
             nr, tryb = TRYB["zapytania"], TRYB["tryb"]
@@ -124,8 +126,9 @@ def main():
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--tryb", default=TRYB["tryb"],
                    choices=["ok", "zly_tytul", "zawsze_zly", "awaria", "limit_raz", "limit_dlugi"])
+    p.add_argument("--opoznienie", type=float, default=0.0, help="sekundy czekania przed każdą odpowiedzią")
     a = p.parse_args()
-    TRYB["tryb"] = a.tryb
+    TRYB["tryb"], TRYB["opoznienie"] = a.tryb, a.opoznienie
     print(f"Fałszywy serwer modelu: http://127.0.0.1:{a.port} (tryb {a.tryb})", flush=True)
     ThreadingHTTPServer(("127.0.0.1", a.port), Obsluga).serve_forever()
 
