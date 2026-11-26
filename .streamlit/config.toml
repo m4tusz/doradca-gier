@@ -1,0 +1,25 @@
+# Motyw jasny i ciemny (przełącznik w menu ⋮ → Settings). Kontrast tekstu do tła ≥4,5:1 (WCAG AA).
+[theme]
+font = "sans-serif"
+baseRadius = "medium"
+
+[theme.light]
+primaryColor = "#2F6B4F"
+backgroundColor = "#FBFAF7"
+secondaryBackgroundColor = "#F0EDE6"
+textColor = "#1E1B16"
+linkColor = "#2F6B4F"
+
+[theme.dark]
+# przyciemniony, bo na przyciskach głównych jest biały tekst (kontrast 5:1); linki zostają jasne
+primaryColor = "#327D58"
+backgroundColor = "#15140F"
+secondaryBackgroundColor = "#24221C"
+textColor = "#EDE8DF"
+linkColor = "#6FBF95"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
