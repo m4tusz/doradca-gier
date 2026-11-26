@@ -1,0 +1,1804 @@
+{
+ "meta": {
+  "opis": "Katalog gier dla chatbota Doradca gier (zespół Jakuby). Wersja robocza 1.",
+  "data": "2026-11-12",
+  "liczba_gier": 60,
+  "skala": {
+   "tempo": {
+    "1": "spokojne, bez presji czasu",
+    "2": "umiarkowane",
+    "3": "dynamiczne, liczą się refleks i szybkie decyzje"
+   },
+   "skupienie": {
+    "1": "da się grać zmęczonym",
+    "2": "trzeba trochę uwagi",
+    "3": "wymaga pełnego skupienia (złożone zasady, kara za błędy)"
+   },
+   "dla_poczatkujacych": {
+    "1": "tak",
+    "2": "z pewnym wysiłkiem",
+    "3": "raczej nie"
+   },
+   "sesja_min": "ile minut trwa sensowna jedna sesja",
+   "przerwanie": "czy da się przerwać w dowolnym momencie bez straty postępu",
+   "dlugosc_glowna_h": "główny wątek w godzinach (HowLongToBeat, Main Story); null = gra bez końca",
+   "dlugosc_pelna_h": "główny wątek z zadaniami pobocznymi (Main + Extras)",
+   "nastroj": [
+    "odprezenie",
+    "wciagniecie",
+    "wyzwanie",
+    "emocje",
+    "smiech",
+    "rywalizacja"
+   ]
+  },
+  "uwagi": [
+   "Długość sprawdzona w źródle dla gier z dlugosc_sprawdzona=true; pozostałe wartości są przybliżone.",
+   "Platformy podane zachowawczo: tylko te, co do których jest pewność. Mobile = Android i/lub iOS.",
+   "Tempo, skupienie, sesja i nastrój to ocena według skali zespołu; każdą grę powinny ocenić dwie osoby.",
+   "Opisy i dane przygotowane z pomocą AI (Claude), do weryfikacji przez zespół."
+  ]
+ },
+ "gry": [
+  {
+   "id": "G001",
+   "tytul": "Stardew Valley",
+   "rok": 2016,
+   "gatunek": "symulator farmy, RPG",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch",
+    "Mobile"
+   ],
+   "tryb": [
+    "single",
+    "co-op"
+   ],
+   "dlugosc_glowna_h": 53,
+   "dlugosc_pelna_h": 95,
+   "bez_konca": false,
+   "sesja_min": 20,
+   "przerwanie": false,
+   "tempo": 1,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "odprezenie",
+    "wciagniecie"
+   ],
+   "opis": "Prowadzisz farmę w małym miasteczku: uprawiasz pole, łowisz ryby i poznajesz mieszkańców. Jeden dzień w grze trwa kilkanaście minut, ale zapis jest dopiero na koniec dnia.",
+   "zrodlo_dlugosci": "https://howlongto.gametimes.workers.dev/games/stardew-valley/",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G002",
+   "tytul": "Unpacking",
+   "rok": 2021,
+   "gatunek": "logiczna, relaksująca",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch",
+    "Mobile"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 3.5,
+   "dlugosc_pelna_h": 4.5,
+   "bez_konca": false,
+   "sesja_min": 20,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "odprezenie",
+    "emocje"
+   ],
+   "opis": "Rozpakowujesz kartony w kolejnych mieszkaniach bohaterki i z przedmiotów poznajesz jej życie. Bez presji czasu i bez porażek.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G003",
+   "tytul": "A Short Hike",
+   "rok": 2019,
+   "gatunek": "przygodowa, eksploracja",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Switch"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 1.5,
+   "dlugosc_pelna_h": 3,
+   "bez_konca": false,
+   "sesja_min": 30,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "odprezenie"
+   ],
+   "opis": "Krótka wędrówka na szczyt góry w parku krajobrazowym. Do skończenia w jeden wieczór.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G004",
+   "tytul": "Untitled Goose Game",
+   "rok": 2019,
+   "gatunek": "zręcznościowa, komediowa",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single",
+    "co-op"
+   ],
+   "dlugosc_glowna_h": 2.5,
+   "dlugosc_pelna_h": 4,
+   "bez_konca": false,
+   "sesja_min": 20,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "smiech"
+   ],
+   "opis": "Jako złośliwa gęś psujesz dzień mieszkańcom wioski według listy zadań. Prosta i zabawna.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G005",
+   "tytul": "Dorfromantik",
+   "rok": 2022,
+   "gatunek": "strategiczna, układanie kafelków",
+   "platformy": [
+    "PC",
+    "Switch"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": null,
+   "dlugosc_pelna_h": null,
+   "bez_konca": true,
+   "sesja_min": 30,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 2,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "odprezenie"
+   ],
+   "opis": "Układasz sześciokątne kafelki z polami, lasami i wioskami, tworząc spokojny krajobraz. Partia trwa tyle, ile chcesz.",
+   "zrodlo_dlugosci": "nie dotyczy",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G006",
+   "tytul": "Mini Metro",
+   "rok": 2015,
+   "gatunek": "strategiczna, logiczna",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Switch",
+    "Mobile"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": null,
+   "dlugosc_pelna_h": null,
+   "bez_konca": true,
+   "sesja_min": 15,
+   "przerwanie": true,
+   "tempo": 2,
+   "skupienie": 2,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "wyzwanie"
+   ],
+   "opis": "Projektujesz linie metra dla rosnącego miasta. Partia jest krótka, ale z każdą minutą robi się trudniej.",
+   "zrodlo_dlugosci": "nie dotyczy",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G007",
+   "tytul": "Animal Crossing: New Horizons",
+   "rok": 2020,
+   "gatunek": "symulator życia",
+   "platformy": [
+    "Switch"
+   ],
+   "tryb": [
+    "single",
+    "co-op"
+   ],
+   "dlugosc_glowna_h": 60,
+   "dlugosc_pelna_h": 120,
+   "bez_konca": false,
+   "sesja_min": 20,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "odprezenie"
+   ],
+   "opis": "Urządzasz własną wyspę, łowisz ryby i odwiedzasz sąsiadów. Gra płynie w czasie rzeczywistym, więc najlepiej grać po trochu codziennie.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G008",
+   "tytul": "PowerWash Simulator",
+   "rok": 2022,
+   "gatunek": "symulator",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single",
+    "co-op"
+   ],
+   "dlugosc_glowna_h": 26,
+   "dlugosc_pelna_h": 40,
+   "bez_konca": false,
+   "sesja_min": 20,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "odprezenie"
+   ],
+   "opis": "Myjesz myjką ciśnieniową domy, pojazdy i place zabaw. Satysfakcjonująca i całkowicie bez stresu.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G009",
+   "tytul": "Spiritfarer",
+   "rok": 2020,
+   "gatunek": "przygodowa, zarządzanie",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single",
+    "co-op"
+   ],
+   "dlugosc_glowna_h": 31,
+   "dlugosc_pelna_h": 38,
+   "bez_konca": false,
+   "sesja_min": 45,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "emocje",
+    "odprezenie"
+   ],
+   "opis": "Jako przewoźniczka dusz opiekujesz się pasażerami statku i pomagasz im się pożegnać. Ciepła, ale wzruszająca.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G010",
+   "tytul": "Journey",
+   "rok": 2012,
+   "gatunek": "przygodowa, artystyczna",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Mobile"
+   ],
+   "tryb": [
+    "single",
+    "co-op"
+   ],
+   "dlugosc_glowna_h": 2,
+   "dlugosc_pelna_h": 3,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "emocje"
+   ],
+   "opis": "Wędrówka przez pustynię ku odległej górze, bez słów i bez walki. Najlepiej przejść ją za jednym razem.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G011",
+   "tytul": "Euro Truck Simulator 2",
+   "rok": 2012,
+   "gatunek": "symulator jazdy",
+   "platformy": [
+    "PC"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": null,
+   "dlugosc_pelna_h": null,
+   "bez_konca": true,
+   "sesja_min": 45,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 1,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "odprezenie"
+   ],
+   "opis": "Jeździsz ciężarówką po Europie i rozwozisz ładunki. Wielu graczy traktuje ją jak sposób na wyciszenie po pracy.",
+   "zrodlo_dlugosci": "nie dotyczy",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G012",
+   "tytul": "Firewatch",
+   "rok": 2016,
+   "gatunek": "przygodowa, narracyjna",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 4.5,
+   "dlugosc_pelna_h": 5.5,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "emocje"
+   ],
+   "opis": "Jako strażnik leśny spędzasz lato w wieży obserwacyjnej i rozmawiasz przez radio z przełożoną. Historia na jeden lub dwa wieczory.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G013",
+   "tytul": "What Remains of Edith Finch",
+   "rok": 2017,
+   "gatunek": "przygodowa, narracyjna",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 2,
+   "dlugosc_pelna_h": 2.5,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "emocje"
+   ],
+   "opis": "Zwiedzasz rodzinny dom i poznajesz historie kolejnych członków rodziny. Krótka i bardzo pomysłowa.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G014",
+   "tytul": "Inside",
+   "rok": 2016,
+   "gatunek": "platformowa, logiczna",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch",
+    "Mobile"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 3.5,
+   "dlugosc_pelna_h": 4.5,
+   "bez_konca": false,
+   "sesja_min": 45,
+   "przerwanie": true,
+   "tempo": 2,
+   "skupienie": 2,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "emocje",
+    "wciagniecie"
+   ],
+   "opis": "Mroczna, bezsłowna wędrówka chłopca przez niepokojący świat z prostymi zagadkami. Bez walki.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G015",
+   "tytul": "Outer Wilds",
+   "rok": 2019,
+   "gatunek": "przygodowa, eksploracja, zagadki",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 15,
+   "dlugosc_pelna_h": 21,
+   "bez_konca": false,
+   "sesja_min": 22,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 3,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wciagniecie"
+   ],
+   "opis": "Badasz miniaturowy układ słoneczny, który co 22 minuty się kończy, a postęp to wyłącznie Twoja wiedza. Wymaga uważnego myślenia.",
+   "zrodlo_dlugosci": "https://howlongto.gametimes.workers.dev/games/outer-wilds/",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G016",
+   "tytul": "Return of the Obra Dinn",
+   "rok": 2018,
+   "gatunek": "detektywistyczna, logiczna",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 9,
+   "dlugosc_pelna_h": 11,
+   "bez_konca": false,
+   "sesja_min": 45,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 3,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wciagniecie"
+   ],
+   "opis": "Ustalasz losy załogi statku-widma na podstawie scen z przeszłości. Trzeba notować i wyciągać wnioski.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G017",
+   "tytul": "Night in the Woods",
+   "rok": 2017,
+   "gatunek": "przygodowa, narracyjna",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 10,
+   "dlugosc_pelna_h": 12,
+   "bez_konca": false,
+   "sesja_min": 45,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "emocje"
+   ],
+   "opis": "Bohaterka wraca po rzuceniu studiów do rodzinnego miasteczka. Dużo rozmów, humoru i trudnych tematów.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G018",
+   "tytul": "Life is Strange",
+   "rok": 2015,
+   "gatunek": "przygodowa, narracyjna",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Mobile"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 14,
+   "dlugosc_pelna_h": 16,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "emocje",
+    "wciagniecie"
+   ],
+   "opis": "Studentka fotografii odkrywa, że potrafi cofać czas. Podzielona na odcinki, każdy na jeden wieczór.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G019",
+   "tytul": "Papers, Please",
+   "rok": 2013,
+   "gatunek": "symulator, logiczna",
+   "platformy": [
+    "PC",
+    "Mobile"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 5,
+   "dlugosc_pelna_h": 8,
+   "bez_konca": false,
+   "sesja_min": 20,
+   "przerwanie": false,
+   "tempo": 2,
+   "skupienie": 3,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wyzwanie"
+   ],
+   "opis": "Jako urzędnik na granicy sprawdzasz dokumenty i decydujesz, kogo wpuścić. Każdy dzień w grze to kilka minut presji.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G020",
+   "tytul": "Stray",
+   "rok": 2022,
+   "gatunek": "przygodowa",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 5,
+   "dlugosc_pelna_h": 6,
+   "bez_konca": false,
+   "sesja_min": 45,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "odprezenie",
+    "wciagniecie"
+   ],
+   "opis": "Jako kot przemierzasz miasto zamieszkane przez roboty. Krótka, nastrojowa i łatwa.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G021",
+   "tytul": "Gris",
+   "rok": 2018,
+   "gatunek": "platformowa, artystyczna",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Switch",
+    "Mobile"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 4,
+   "dlugosc_pelna_h": 4.5,
+   "bez_konca": false,
+   "sesja_min": 45,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "odprezenie",
+    "emocje"
+   ],
+   "opis": "Bardzo malownicza wędrówka bez porażek i bez walki, o radzeniu sobie ze stratą.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G022",
+   "tytul": "Portal 2",
+   "rok": 2011,
+   "gatunek": "logiczna, FPP",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single",
+    "co-op"
+   ],
+   "dlugosc_glowna_h": 8.5,
+   "dlugosc_pelna_h": 12,
+   "bez_konca": false,
+   "sesja_min": 30,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 2,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "wciagniecie",
+    "smiech"
+   ],
+   "opis": "Rozwiązujesz zagadki za pomocą pistoletu do portali, a towarzyszy Ci złośliwa sztuczna inteligencja. Ma osobną kampanię dla dwóch osób.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G023",
+   "tytul": "Baba Is You",
+   "rok": 2019,
+   "gatunek": "logiczna",
+   "platformy": [
+    "PC",
+    "Switch",
+    "Mobile"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 13,
+   "dlugosc_pelna_h": 25,
+   "bez_konca": false,
+   "sesja_min": 20,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 3,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wyzwanie"
+   ],
+   "opis": "Zmieniasz zasady gry, przesuwając słowa na planszy. Poziomy są krótkie, ale wymagają kombinowania.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G024",
+   "tytul": "The Witness",
+   "rok": 2016,
+   "gatunek": "logiczna, eksploracja",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Mobile"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 19,
+   "dlugosc_pelna_h": 36,
+   "bez_konca": false,
+   "sesja_min": 30,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 3,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wyzwanie"
+   ],
+   "opis": "Na tajemniczej wyspie rozwiązujesz setki łamigłówek z liniami. Bez fabuły podanej wprost.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G025",
+   "tytul": "Tetris Effect: Connected",
+   "rok": 2020,
+   "gatunek": "logiczna, rytmiczna",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single",
+    "multiplayer"
+   ],
+   "dlugosc_glowna_h": 4,
+   "dlugosc_pelna_h": 10,
+   "bez_konca": false,
+   "sesja_min": 10,
+   "przerwanie": true,
+   "tempo": 2,
+   "skupienie": 2,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "odprezenie",
+    "wyzwanie"
+   ],
+   "opis": "Tetris z muzyką i efektami, które zmieniają się z każdym poziomem. Idealny na krótką chwilę.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G026",
+   "tytul": "Hades",
+   "rok": 2020,
+   "gatunek": "roguelike, akcja",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 22,
+   "dlugosc_pelna_h": 36,
+   "bez_konca": false,
+   "sesja_min": 30,
+   "przerwanie": true,
+   "tempo": 3,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wyzwanie",
+    "wciagniecie"
+   ],
+   "opis": "Syn Hadesa próbuje uciec z podziemi. Jedna próba to około pół godziny, a po każdej porażce historia idzie dalej.",
+   "zrodlo_dlugosci": "https://howlongto.gametimes.workers.dev/games/hades/",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G027",
+   "tytul": "Slay the Spire",
+   "rok": 2017,
+   "gatunek": "roguelike, karciana",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch",
+    "Mobile"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": null,
+   "dlugosc_pelna_h": null,
+   "bez_konca": true,
+   "sesja_min": 45,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wyzwanie"
+   ],
+   "opis": "Budujesz talię kart w trakcie wspinaczki na wieżę. Turowa, więc można grać w swoim tempie.",
+   "zrodlo_dlugosci": "nie dotyczy",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G028",
+   "tytul": "Dead Cells",
+   "rok": 2018,
+   "gatunek": "roguelike, akcja, platformowa",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch",
+    "Mobile"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 20,
+   "dlugosc_pelna_h": 40,
+   "bez_konca": false,
+   "sesja_min": 30,
+   "przerwanie": true,
+   "tempo": 3,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wyzwanie"
+   ],
+   "opis": "Dynamiczne walki w zmieniającym się zamku. Każda próba zaczyna się od nowa, ale odblokowujesz nowe bronie.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G029",
+   "tytul": "Vampire Survivors",
+   "rok": 2022,
+   "gatunek": "roguelike, akcja",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch",
+    "Mobile"
+   ],
+   "tryb": [
+    "single",
+    "co-op"
+   ],
+   "dlugosc_glowna_h": null,
+   "dlugosc_pelna_h": null,
+   "bez_konca": true,
+   "sesja_min": 30,
+   "przerwanie": false,
+   "tempo": 2,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "odprezenie",
+    "wciagniecie"
+   ],
+   "opis": "Postać atakuje sama, a Ty tylko unikasz hord potworów i wybierasz ulepszenia. Jedna partia trwa około 30 minut.",
+   "zrodlo_dlugosci": "nie dotyczy",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G030",
+   "tytul": "Balatro",
+   "rok": 2024,
+   "gatunek": "roguelike, karciana",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch",
+    "Mobile"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": null,
+   "dlugosc_pelna_h": null,
+   "bez_konca": true,
+   "sesja_min": 30,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 2,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "wciagniecie"
+   ],
+   "opis": "Układasz pokerowe układy i zbierasz jokery, które zmieniają zasady. Łatwo zacząć, trudno przestać.",
+   "zrodlo_dlugosci": "nie dotyczy",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G031",
+   "tytul": "Into the Breach",
+   "rok": 2018,
+   "gatunek": "strategiczna, turowa",
+   "platformy": [
+    "PC",
+    "Switch",
+    "Mobile"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 6,
+   "dlugosc_pelna_h": 12,
+   "bez_konca": false,
+   "sesja_min": 30,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 3,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wyzwanie"
+   ],
+   "opis": "Krótkie bitwy na małej planszy, w których widzisz każdy ruch przeciwnika. Szachy z mechami.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G032",
+   "tytul": "Inscryption",
+   "rok": 2021,
+   "gatunek": "karciana, przygodowa, horror",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 12,
+   "dlugosc_pelna_h": 16,
+   "bez_konca": false,
+   "sesja_min": 45,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wciagniecie"
+   ],
+   "opis": "Gra karciana w mrocznej chacie, która z czasem okazuje się czymś więcej. Klimatyczna i zaskakująca.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G033",
+   "tytul": "Celeste",
+   "rok": 2018,
+   "gatunek": "platformowa",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 8,
+   "dlugosc_pelna_h": 13,
+   "bez_konca": false,
+   "sesja_min": 20,
+   "przerwanie": true,
+   "tempo": 3,
+   "skupienie": 3,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wyzwanie",
+    "emocje"
+   ],
+   "opis": "Wspinaczka na górę i historia o radzeniu sobie z lękiem. Trudna, ale ma tryb ułatwień.",
+   "zrodlo_dlugosci": "https://howlongto.gametimes.workers.dev/games/celeste/",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G034",
+   "tytul": "Hollow Knight",
+   "rok": 2017,
+   "gatunek": "metroidvania, akcja",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 27,
+   "dlugosc_pelna_h": 40,
+   "bez_konca": false,
+   "sesja_min": 45,
+   "przerwanie": false,
+   "tempo": 3,
+   "skupienie": 3,
+   "dla_poczatkujacych": 3,
+   "nastroj": [
+    "wyzwanie",
+    "wciagniecie"
+   ],
+   "opis": "Eksploracja ogromnego podziemnego królestwa owadów i wymagające walki. Zapis tylko na ławkach.",
+   "zrodlo_dlugosci": "https://howlongto.gametimes.workers.dev/games/hollow-knight/",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G035",
+   "tytul": "Cuphead",
+   "rok": 2017,
+   "gatunek": "zręcznościowa, walki z bossami",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single",
+    "co-op"
+   ],
+   "dlugosc_glowna_h": 11,
+   "dlugosc_pelna_h": 14,
+   "bez_konca": false,
+   "sesja_min": 20,
+   "przerwanie": true,
+   "tempo": 3,
+   "skupienie": 3,
+   "dla_poczatkujacych": 3,
+   "nastroj": [
+    "wyzwanie"
+   ],
+   "opis": "Seria bardzo trudnych walk z bossami w stylu kreskówek z lat 30. Pojedyncza próba trwa kilka minut.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G036",
+   "tytul": "Dark Souls Remastered",
+   "rok": 2018,
+   "gatunek": "RPG akcji, soulslike",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single",
+    "co-op"
+   ],
+   "dlugosc_glowna_h": 43,
+   "dlugosc_pelna_h": 57,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": false,
+   "tempo": 2,
+   "skupienie": 3,
+   "dla_poczatkujacych": 3,
+   "nastroj": [
+    "wyzwanie"
+   ],
+   "opis": "Wymagające RPG akcji, w którym każdy przeciwnik może zabić. Uczy cierpliwości i nagradza wytrwałość.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G037",
+   "tytul": "Elden Ring",
+   "rok": 2022,
+   "gatunek": "RPG akcji, otwarty świat",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox"
+   ],
+   "tryb": [
+    "single",
+    "co-op"
+   ],
+   "dlugosc_glowna_h": 59,
+   "dlugosc_pelna_h": 101,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": false,
+   "tempo": 3,
+   "skupienie": 3,
+   "dla_poczatkujacych": 3,
+   "nastroj": [
+    "wyzwanie",
+    "wciagniecie"
+   ],
+   "opis": "Ogromny otwarty świat z trudnymi walkami. Daje swobodę, ale wymaga czasu i skupienia.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G038",
+   "tytul": "God of War (2018)",
+   "rok": 2018,
+   "gatunek": "akcja, przygodowa",
+   "platformy": [
+    "PC",
+    "PlayStation"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 21,
+   "dlugosc_pelna_h": 33,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": true,
+   "tempo": 3,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wciagniecie",
+    "emocje"
+   ],
+   "opis": "Kratos z synem wędruje przez krainy mitologii nordyckiej. Widowiskowe walki i emocjonalna historia ojca i syna.",
+   "zrodlo_dlugosci": "https://howlongto.gametimes.workers.dev/compare/stardew-valley-vs-god-of-war-2018/",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G039",
+   "tytul": "Minecraft",
+   "rok": 2011,
+   "gatunek": "sandbox, survival",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch",
+    "Mobile"
+   ],
+   "tryb": [
+    "single",
+    "co-op",
+    "multiplayer"
+   ],
+   "dlugosc_glowna_h": null,
+   "dlugosc_pelna_h": null,
+   "bez_konca": true,
+   "sesja_min": 30,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "odprezenie",
+    "wciagniecie"
+   ],
+   "opis": "Budujesz i odkrywasz świat z klocków, sam albo ze znajomymi. Gra bez końca, więc sesja może trwać tyle, ile chcesz.",
+   "zrodlo_dlugosci": "nie dotyczy",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G040",
+   "tytul": "Counter-Strike 2",
+   "rok": 2023,
+   "gatunek": "FPS, rywalizacja",
+   "platformy": [
+    "PC"
+   ],
+   "tryb": [
+    "multiplayer"
+   ],
+   "dlugosc_glowna_h": null,
+   "dlugosc_pelna_h": null,
+   "bez_konca": true,
+   "sesja_min": 45,
+   "przerwanie": false,
+   "tempo": 3,
+   "skupienie": 3,
+   "dla_poczatkujacych": 3,
+   "nastroj": [
+    "rywalizacja"
+   ],
+   "opis": "Drużynowa strzelanka 5 na 5. Mecz rankingowy trwa około 40 minut i nie da się go przerwać.",
+   "zrodlo_dlugosci": "nie dotyczy",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G041",
+   "tytul": "Rocket League",
+   "rok": 2015,
+   "gatunek": "sportowa, rywalizacja",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "multiplayer"
+   ],
+   "dlugosc_glowna_h": null,
+   "dlugosc_pelna_h": null,
+   "bez_konca": true,
+   "sesja_min": 10,
+   "przerwanie": false,
+   "tempo": 3,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "rywalizacja",
+    "smiech"
+   ],
+   "opis": "Piłka nożna samochodami. Mecz trwa 5 minut, więc dobrze sprawdza się na krótką przerwę.",
+   "zrodlo_dlugosci": "nie dotyczy",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G042",
+   "tytul": "Overcooked! 2",
+   "rok": 2018,
+   "gatunek": "zręcznościowa, kooperacyjna",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single",
+    "co-op"
+   ],
+   "dlugosc_glowna_h": 9,
+   "dlugosc_pelna_h": 14,
+   "bez_konca": false,
+   "sesja_min": 20,
+   "przerwanie": true,
+   "tempo": 3,
+   "skupienie": 2,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "smiech"
+   ],
+   "opis": "Wspólne gotowanie w chaotycznych kuchniach na czas. Najlepsza z drugą osobą.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G043",
+   "tytul": "It Takes Two",
+   "rok": 2021,
+   "gatunek": "przygodowa, kooperacyjna",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "co-op"
+   ],
+   "dlugosc_glowna_h": 13,
+   "dlugosc_pelna_h": 17,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": true,
+   "tempo": 2,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "smiech",
+    "emocje"
+   ],
+   "opis": "Przygoda tylko dla dwóch osób: para w trakcie rozwodu zostaje zamieniona w lalki. Wymaga drugiego gracza.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G044",
+   "tytul": "Terraria",
+   "rok": 2011,
+   "gatunek": "sandbox, akcja",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch",
+    "Mobile"
+   ],
+   "tryb": [
+    "single",
+    "co-op",
+    "multiplayer"
+   ],
+   "dlugosc_glowna_h": 50,
+   "dlugosc_pelna_h": 100,
+   "bez_konca": false,
+   "sesja_min": 45,
+   "przerwanie": true,
+   "tempo": 2,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wciagniecie"
+   ],
+   "opis": "Dwuwymiarowy świat do kopania, budowania i walki z bossami. Na długie tygodnie grania.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G045",
+   "tytul": "Among Us",
+   "rok": 2018,
+   "gatunek": "imprezowa, dedukcja",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch",
+    "Mobile"
+   ],
+   "tryb": [
+    "multiplayer"
+   ],
+   "dlugosc_glowna_h": null,
+   "dlugosc_pelna_h": null,
+   "bez_konca": true,
+   "sesja_min": 15,
+   "przerwanie": false,
+   "tempo": 2,
+   "skupienie": 2,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "smiech",
+    "rywalizacja"
+   ],
+   "opis": "Załoga statku szuka wśród siebie zdrajcy. Gra dla grupy, najlepiej ze znajomymi na rozmowie głosowej.",
+   "zrodlo_dlugosci": "nie dotyczy",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G046",
+   "tytul": "The Witcher 3: Wild Hunt",
+   "rok": 2015,
+   "gatunek": "RPG akcji, otwarty świat",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 52,
+   "dlugosc_pelna_h": 105,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": true,
+   "tempo": 2,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wciagniecie"
+   ],
+   "opis": "Geralt szuka przybranej córki w świecie pełnym potworów i trudnych wyborów. Pełna polska wersja językowa.",
+   "zrodlo_dlugosci": "https://howlongto.gametimes.workers.dev/games/the-witcher-3-wild-hunt/",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G047",
+   "tytul": "Assassin's Creed Valhalla",
+   "rok": 2020,
+   "gatunek": "RPG akcji, otwarty świat",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 61,
+   "dlugosc_pelna_h": 97,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": true,
+   "tempo": 2,
+   "skupienie": 2,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "wciagniecie"
+   ],
+   "opis": "Jako wiking najeżdżasz Anglię i budujesz osadę. Ogromna gra na wiele tygodni.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G048",
+   "tytul": "Assassin's Creed IV: Black Flag",
+   "rok": 2013,
+   "gatunek": "akcja, otwarty świat",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 23,
+   "dlugosc_pelna_h": 40,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": true,
+   "tempo": 2,
+   "skupienie": 2,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "wciagniecie"
+   ],
+   "opis": "Piracka przygoda na Karaibach z bitwami morskimi i eksploracją wysp.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G049",
+   "tytul": "Red Dead Redemption 2",
+   "rok": 2018,
+   "gatunek": "akcja, otwarty świat, western",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 50,
+   "dlugosc_pelna_h": 82,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wciagniecie",
+    "emocje"
+   ],
+   "opis": "Western o członku gangu w schyłkowym okresie Dzikiego Zachodu. Powolne tempo i bardzo rozbudowany świat.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G050",
+   "tytul": "Baldur's Gate 3",
+   "rok": 2023,
+   "gatunek": "RPG, turowa",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox"
+   ],
+   "tryb": [
+    "single",
+    "co-op"
+   ],
+   "dlugosc_glowna_h": 75,
+   "dlugosc_pelna_h": 98,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 3,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wciagniecie"
+   ],
+   "opis": "Rozbudowane RPG w świecie Dungeons & Dragons z turowymi walkami i ogromną swobodą wyborów.",
+   "zrodlo_dlugosci": "https://howlongto.gametimes.workers.dev/games/baldurs-gate-3/",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G051",
+   "tytul": "Disco Elysium",
+   "rok": 2019,
+   "gatunek": "RPG, narracyjna, detektywistyczna",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 22,
+   "dlugosc_pelna_h": 32,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 3,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wciagniecie"
+   ],
+   "opis": "Detektyw z amnezją prowadzi śledztwo w zniszczonym mieście. Prawie bez walki, za to bardzo dużo tekstu.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G052",
+   "tytul": "The Legend of Zelda: Breath of the Wild",
+   "rok": 2017,
+   "gatunek": "przygodowa, otwarty świat",
+   "platformy": [
+    "Switch"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 50,
+   "dlugosc_pelna_h": 99,
+   "bez_konca": false,
+   "sesja_min": 45,
+   "przerwanie": true,
+   "tempo": 2,
+   "skupienie": 2,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "wciagniecie",
+    "odprezenie"
+   ],
+   "opis": "Ogromny świat do swobodnego odkrywania, w którym sam wybierasz, dokąd iść.",
+   "zrodlo_dlugosci": "https://howlongto.gametimes.workers.dev/compare/breath-of-the-wild-vs-outer-wilds/",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G053",
+   "tytul": "Persona 5 Royal",
+   "rok": 2022,
+   "gatunek": "JRPG, turowa",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 102,
+   "dlugosc_pelna_h": 123,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": false,
+   "tempo": 1,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wciagniecie"
+   ],
+   "opis": "Licealiści za dnia chodzą do szkoły, a nocą walczą w świecie podświadomości. Bardzo długa.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G054",
+   "tytul": "Cyberpunk 2077",
+   "rok": 2020,
+   "gatunek": "RPG akcji, FPP, otwarty świat",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 25,
+   "dlugosc_pelna_h": 63,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": true,
+   "tempo": 3,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wciagniecie"
+   ],
+   "opis": "Najemnik w futurystycznym mieście Night City. Polskie studio, pełna polska wersja językowa.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G055",
+   "tytul": "Ghost of Tsushima",
+   "rok": 2020,
+   "gatunek": "akcja, otwarty świat",
+   "platformy": [
+    "PC",
+    "PlayStation"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 25,
+   "dlugosc_pelna_h": 45,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": true,
+   "tempo": 2,
+   "skupienie": 2,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "wciagniecie"
+   ],
+   "opis": "Samuraj broni wyspy przed najazdem Mongołów. Piękny świat i przystępne walki.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G056",
+   "tytul": "Civilization VI",
+   "rok": 2016,
+   "gatunek": "strategiczna, turowa",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch",
+    "Mobile"
+   ],
+   "tryb": [
+    "single",
+    "multiplayer"
+   ],
+   "dlugosc_glowna_h": null,
+   "dlugosc_pelna_h": null,
+   "bez_konca": true,
+   "sesja_min": 60,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 3,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wciagniecie"
+   ],
+   "opis": "Prowadzisz cywilizację od starożytności do ery kosmicznej. Słynie z efektu „jeszcze jedna tura”.",
+   "zrodlo_dlugosci": "nie dotyczy",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G057",
+   "tytul": "Cities: Skylines",
+   "rok": 2015,
+   "gatunek": "symulator budowy miasta",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": null,
+   "dlugosc_pelna_h": null,
+   "bez_konca": true,
+   "sesja_min": 60,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "odprezenie"
+   ],
+   "opis": "Projektujesz i rozbudowujesz miasto bez określonego końca.",
+   "zrodlo_dlugosci": "nie dotyczy",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G058",
+   "tytul": "Frostpunk",
+   "rok": 2018,
+   "gatunek": "strategiczna, survival",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 12,
+   "dlugosc_pelna_h": 17,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": true,
+   "tempo": 2,
+   "skupienie": 3,
+   "dla_poczatkujacych": 3,
+   "nastroj": [
+    "wyzwanie",
+    "emocje"
+   ],
+   "opis": "Zarządzasz ostatnim miastem w lodowym świecie i podejmujesz bolesne decyzje. Polskie studio.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G059",
+   "tytul": "Subnautica",
+   "rok": 2018,
+   "gatunek": "survival, eksploracja",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 31,
+   "dlugosc_pelna_h": 45,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wciagniecie"
+   ],
+   "opis": "Rozbitek na oceanicznej planecie odkrywa podwodny świat i buduje bazę.",
+   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G060",
+   "tytul": "Mario Kart 8 Deluxe",
+   "rok": 2017,
+   "gatunek": "wyścigowa, imprezowa",
+   "platformy": [
+    "Switch"
+   ],
+   "tryb": [
+    "single",
+    "multiplayer"
+   ],
+   "dlugosc_glowna_h": null,
+   "dlugosc_pelna_h": null,
+   "bez_konca": true,
+   "sesja_min": 15,
+   "przerwanie": true,
+   "tempo": 3,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "smiech",
+    "rywalizacja"
+   ],
+   "opis": "Wyścigi gokartów z przedmiotami. Wyścig trwa kilka minut, dobra także dla osób, które rzadko grają.",
+   "zrodlo_dlugosci": "nie dotyczy",
+   "dlugosc_sprawdzona": false
+  }
+ ]
+}

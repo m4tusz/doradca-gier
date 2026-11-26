@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doradca gier</title>
+<style>
+:root{--bg:#F3F1EC;--panel:#FFFFFF;--ink:#1E1B16;--muted:#6B655B;--line:#E2DDD3;--acc:#2F6B4F;--acc-ink:#FFFFFF;--acc-soft:#E3EFE8;--user:#2F6B4F;--user-ink:#FFFFFF;--bot:#FFFFFF;--warn:#9A3B26;--warn-soft:#F7E4DE;--star:#C98A12;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#15140F;--panel:#1F1D18;--ink:#EDE8DF;--muted:#A39C90;--line:#34312A;--acc:#6FBF95;--acc-ink:#0F1A14;--acc-soft:#1E3027;--user:#3D7D5E;--user-ink:#FFFFFF;--bot:#24221C;--warn:#F0A08A;--warn-soft:#3A221B;--star:#E5B04A;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{max-width:1100px;margin:0 auto;padding:16px;display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto 1fr;gap:16px;min-height:100vh}
+@media (max-width:820px){.app{grid-template-columns:1fr;padding:12px 16px}}
+header{grid-column:1/-1;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:1.6rem;letter-spacing:-.01em}
+header p{margin:0;color:var(--muted)}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:14px;align-content:start}
+label{display:grid;gap:4px;font-size:.9rem;font-weight:600}
+input[type=text],input[type=password],select,textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;font-weight:400}
+.hint{font-size:.8rem;color:var(--muted);font-weight:400}
+.hint a{color:var(--acc)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;border:0;background:transparent;padding:6px 10px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);font-weight:700}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--acc)}
+.btn.main{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn:disabled{opacity:.45;cursor:default}
+.chk{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:.88rem}
+main{display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;height:calc(100vh - 100px);min-height:460px;overflow:hidden}
+@media (max-width:820px){main{height:75vh}}
+#msgs{overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:85%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.bot{background:var(--bot);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.m.user{background:var(--user);color:var(--user-ink);align-self:flex-end;border-bottom-right-radius:4px}
+.m.err{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.m b{color:var(--acc)}
+.m.user b{color:inherit}
+.quick{display:flex;gap:6px;flex-wrap:wrap;align-self:flex-start}
+.quick button{border:1px solid var(--acc);color:var(--acc);background:transparent;border-radius:99px;padding:5px 12px;cursor:pointer;font-size:.9rem}
+.rate{display:flex;gap:6px;align-items:center;font-size:.85rem;color:var(--muted);align-self:flex-start}
+.rate button{border:0;background:transparent;cursor:pointer;font-size:1.15rem;color:var(--line);padding:0 1px}
+.rate button.on{color:var(--star)}
+.typing{align-self:flex-start;color:var(--muted);font-size:.9rem}
+form.send{display:flex;gap:8px;border-top:1px solid var(--line);padding:12px}
+form.send input{flex:1;min-width:0}
+.foot{font-size:.78rem;color:var(--muted);padding:0 12px 10px}
+#profil{font-size:.85rem;background:var(--acc-soft);border-radius:8px;padding:8px 10px;display:none}
+#profil.on{display:block}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);max-width:460px;width:calc(100% - 32px);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog h2{margin:0 0 8px;font-size:1.2rem}
+dialog form{display:grid;gap:12px}
+.ok{background:var(--acc-soft);padding:10px;border-radius:8px;font-size:.92rem}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><h1>Doradca gier</h1><p>asystent AI, który dobiera grę do Twojego czasu, nastroju i sprzętu</p></header>
+
+  <aside aria-label="Ustawienia">
+    <label>Dostawca modelu
+      <select id="dostawca"></select>
+    </label>
+    <label>Klucz API
+      <input type="password" id="klucz" autocomplete="off" placeholder="wklej swój klucz">
+      <span class="hint">Klucz nie jest zapisywany w programie ani w zapisach rozmów. <a id="kluczLink" href="#" target="_blank" rel="noopener">Skąd wziąć klucz?</a></span>
+    </label>
+    <label class="chk"><input type="checkbox" id="pamietaj"> Pamiętaj klucz do zamknięcia tej karty</label>
+    <label>Model
+      <input type="text" id="model" placeholder="nazwa modelu">
+    </label>
+    <div><div style="font-size:.9rem;font-weight:600;margin-bottom:4px">Wersja promptu</div>
+      <div class="seg" role="group" aria-label="Wersja promptu"><button type="button" data-w="A2" aria-pressed="true">A2: poprawiony</button><button type="button" data-w="A" aria-pressed="false">A</button><button type="button" data-w="B" aria-pressed="false">B: swobodny</button></div>
+    </div>
+    <div class="row"><button class="btn" id="nowa" type="button">Nowa rozmowa</button><button class="btn" id="czlowiek" type="button">Porozmawiaj z człowiekiem</button></div>
+    <label class="chk"><input type="checkbox" id="pokazProfil"> Pokaż, co chatbot o mnie wie</label>
+    <div id="profil" aria-live="polite"></div>
+  </aside>
+
+  <main>
+    <div id="msgs" aria-live="polite"></div>
+    <div>
+      <form class="send" id="form"><input type="text" id="tekst" maxlength="1500" placeholder="Napisz, ile masz czasu i na co masz ochotę…" aria-label="Wiadomość" autocomplete="off"><button class="btn main" id="wyslij">Wyślij</button></form>
+      <div class="foot">Rozmawiasz z programem opartym na sztucznej inteligencji. Nie podawaj danych osobowych.</div>
+    </div>
+  </main>
+</div>
+
+<dialog id="dlg">
+  <h2>Porozmawiaj z człowiekiem</h2>
+  <form id="fczl" method="dialog">
+    <label>Opisz sprawę<textarea id="opis" rows="3" maxlength="2000" required placeholder="np. chatbot polecił grę, której nie ma na Switchu"></textarea></label>
+    <label>Kontakt do odpowiedzi (opcjonalnie)<input type="text" id="kontakt" maxlength="200" placeholder="e-mail albo inna forma kontaktu"></label>
+    <label class="chk"><input type="checkbox" id="zgoda"> Zgadzam się na przekazanie zespołowi treści tej rozmowy</label>
+    <div id="czlMsg"></div>
+    <div class="row"><button class="btn main" id="czlWyslij" value="x">Wyślij do zespołu</button><button class="btn" value="cancel" formnovalidate>Zamknij</button></div>
+  </form>
+</dialog>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fmt = s => esc(s).replace(/«([^»]{1,80})»/g, '<b>$1</b>');
+  const store = { get(k){ try { return sessionStorage.getItem(k); } catch(e) { return null; } }, set(k, v){ try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch(e) {} } };
+  let K = null, wersja = 'A2', busy = false;
+  const nowaSesja = () => (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
+  let sesja = nowaSesja();
+
+  function dodaj(cls, html){ const d = document.createElement('div'); d.className = 'm ' + cls; d.innerHTML = html; $('#msgs').appendChild(d); $('#msgs').scrollTop = 1e9; return d; }
+  function przyciski(lista){ if (!lista || !lista.length) return; const w = document.createElement('div'); w.className = 'quick';
+    lista.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => { w.remove(); wyslij(t); }; w.appendChild(b); });
+    $('#msgs').appendChild(w); $('#msgs').scrollTop = 1e9; }
+  function ocena(propozycje){ const w = document.createElement('div'); w.className = 'rate'; w.innerHTML = '<span>Jak trafna jest ta propozycja?</span>';
+    for (let i = 1; i <= 5; i++) { const b = document.createElement('button'); b.type = 'button'; b.textContent = '★'; b.setAttribute('aria-label', `Ocena ${i} z 5`);
+      b.onclick = async () => { [...w.querySelectorAll('button')].forEach((x, j) => x.classList.toggle('on', j < i));
+        try { await fetch('/api/ocena', {method:'POST', body:JSON.stringify({sesja, ocena:i, propozycje})}); w.querySelector('span').textContent = 'Dziękujemy za ocenę.'; } catch(e) {} };
+      w.appendChild(b); }
+    $('#msgs').appendChild(w); }
+  function powitanie(){ $('#msgs').innerHTML = ''; dodaj('bot', fmt(K.powitanie)); przyciski(K.przyciski); if (!$('#klucz').value.trim()) dodaj('bot err', 'Wpisz swój klucz API w polu „Klucz API”, żeby zacząć rozmowę.'); }
+  function stanPrzycisku(){ $('#wyslij').disabled = busy || !$('#klucz').value.trim(); }
+
+  async function wyslij(tekst){
+    tekst = String(tekst || '').trim(); if (!tekst || busy) return;
+    if (!$('#klucz').value.trim()) { dodaj('bot err', 'Bez klucza API nie mogę odpowiedzieć. Wpisz go w polu „Klucz API”.'); return; }
+    document.querySelectorAll('.quick').forEach(q => q.remove());
+    dodaj('user', esc(tekst)); $('#tekst').value = ''; busy = true; stanPrzycisku();
+    const t = document.createElement('div'); t.className = 'typing'; t.textContent = 'Doradca gier pisze…'; $('#msgs').appendChild(t); $('#msgs').scrollTop = 1e9;
+    try {
+      const r = await fetch('/api/czat', {method:'POST', body:JSON.stringify({sesja, wiadomosc:tekst, klucz:$('#klucz').value.trim(), dostawca:$('#dostawca').value, model:$('#model').value.trim(), wersja})});
+      const d = await r.json(); t.remove();
+      dodaj(String(d.intencja || '').startsWith('blad_') ? 'bot err' : 'bot', fmt(d.tekst));
+      przyciski(d.przyciski);
+      if (d.propozycje && d.propozycje.length) ocena(d.propozycje);
+      if (d.profil) $('#profil').textContent = 'Co chatbot o Tobie wie: ' + d.profil;
+    } catch(e) { t.remove(); dodaj('bot err', 'Nie mogę połączyć się z programem Doradca gier. Sprawdź, czy okno z uruchomionym programem jest otwarte.'); }
+    busy = false; stanPrzycisku(); $('#tekst').focus();
+  }
+
+  async function start(){
+    K = await (await fetch('/api/konfiguracja')).json();
+    $('#dostawca').innerHTML = Object.entries(K.dostawcy).map(([k, v]) => `<option value="${esc(k)}">${esc(v.nazwa)}</option>`).join('');
+    const ustaw = () => { const v = K.dostawcy[$('#dostawca').value]; $('#model').value = v.model; $('#kluczLink').href = v.klucz_url || '#'; };
+    $('#dostawca').value = store.get('dostawca') || K.domyslny; ustaw();
+    if (store.get('model')) $('#model').value = store.get('model');
+    const k = store.get('klucz'); if (k) { $('#klucz').value = k; $('#pamietaj').checked = true; }
+    $('#dostawca').onchange = () => { ustaw(); store.set('dostawca', $('#dostawca').value); };
+    $('#model').oninput = () => store.set('model', $('#model').value);
+    $('#klucz').oninput = () => { if ($('#pamietaj').checked) store.set('klucz', $('#klucz').value); stanPrzycisku(); document.querySelectorAll('.m.err').forEach(x => { if ($('#klucz').value.trim()) x.remove(); }); };
+    $('#pamietaj').onchange = () => store.set('klucz', $('#pamietaj').checked ? $('#klucz').value : null);
+    document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { wersja = b.dataset.w; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+    $('#pokazProfil').onchange = () => $('#profil').classList.toggle('on', $('#pokazProfil').checked);
+    $('#form').onsubmit = e => { e.preventDefault(); wyslij($('#tekst').value); };
+    $('#nowa').onclick = async () => { try { await fetch('/api/nowa', {method:'POST', body:JSON.stringify({sesja})}); } catch(e) {} sesja = nowaSesja(); $('#profil').textContent = ''; powitanie(); };
+    $('#czlowiek').onclick = () => { $('#czlMsg').innerHTML = ''; $('#dlg').showModal(); };
+    $('#czlWyslij').onclick = async e => {
+      e.preventDefault(); const opis = $('#opis').value.trim(); if (!opis) { $('#czlMsg').innerHTML = '<div class="m err">Opisz sprawę w jednym zdaniu.</div>'; return; }
+      try {
+        const d = await (await fetch('/api/czlowiek', {method:'POST', body:JSON.stringify({sesja, opis, kontakt:$('#kontakt').value, zgoda:$('#zgoda').checked})})).json();
+        if (!d.ok) throw new Error(d.blad);
+        const body = `${d.zgloszenie.opis}\n\nKontakt: ${d.zgloszenie.kontakt || '(nie podano)'}\n\n${d.zgloszenie.rozmowa.join('\n')}`;
+        $('#czlMsg').innerHTML = `<div class="ok">Zgłoszenie zapisane. Zespół odpowie w ciągu 2 dni roboczych. Możesz też <a href="mailto:${esc(d.email)}?subject=${encodeURIComponent('Doradca gier: zgłoszenie')}&body=${encodeURIComponent(body)}">wysłać je e-mailem</a>.</div>`;
+        $('#opis').value = ''; dodaj('bot', 'Twoja sprawa trafiła do zespołu. Odpowiedź przyjdzie w ciągu 2 dni roboczych.');
+      } catch(err) { $('#czlMsg').innerHTML = '<div class="m err">Nie udało się wysłać zgłoszenia. Napisz do zespołu bezpośrednio e-mailem.</div>'; }
+    };
+    powitanie(); stanPrzycisku();
+  }
+  start();
+})();
+</script>
+</body>
+</html>

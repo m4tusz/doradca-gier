@@ -1,0 +1,12 @@
+# logi rozmów (dane użytkowników, nie trafiają do repozytorium)
+logi/
+# pliki Pythona
+__pycache__/
+*.pyc
+# sekrety: klucz API nigdy nie trafia do repozytorium
+.env
+.streamlit/secrets.toml
+# pliki systemowe
+.DS_Store
+# wyniki testów z prawdziwym modelem
+testy/wyniki_testu.csv
