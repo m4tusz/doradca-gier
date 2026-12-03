@@ -1,7 +1,7 @@
 # CLAUDE.md: Doradca gier (zespół Jakuby)
 
 Ten plik czytasz na początku każdej sesji. Jest tu wszystko, co trzeba wiedzieć o projekcie, zanim zaczniesz zmieniać kod.
-Ostatnia aktualizacja: 26.11.2026 (przygotowane w rozmowie z Claude na claude.ai, gdzie powstał cały dotychczasowy kod).
+Ostatnia aktualizacja: 3.12.2026 (stan prac w punkcie 12). Pierwsza wersja powstała w rozmowie z Claude na claude.ai.
 
 ## 1. O projekcie
 - **Doradca gier** to chatbot, który poleca gry wideo dopasowane do zmęczenia, nastroju, dostępnego czasu, platformy i gustu.
@@ -63,14 +63,16 @@ strażnik wejścia → NLU (model `openai/gpt-oss-20b`, JSON z intencją i slota
 ### llm.py
 - `czat(url, klucz, model, wiadomosci, temperatura=0.4, max_tokenow=700, tryb_json=False, limit_czasu=40, ponow=True)`, błąd `LLMError(rodzaj, szczegoly)` z rodzajem: klucz, limit, polaczenie, http, model.
 - Modele gpt-oss dostają `reasoning_effort="low"` i `max_completion_tokens = max_tokenow + 600` (zużywają tokeny na rozumowanie).
-- HTTP 429: jeśli czekanie ≤25 s, czeka i ponawia raz. Klucz czyszczony ze spacji; znaki spoza ASCII odrzucane.
+- HTTP 429: jeśli czekanie ≤25 s i mieści się w budżecie, czeka i ponawia raz; dłuższe od razu `LLMError("limit", czekaj=…)`. Klucz czyszczony ze spacji; znaki spoza ASCII odrzucane.
+- Parametr `termin` (time.monotonic): budżet 45 s na całą wiadomość (US_020). `chatbot.odpowiedz_z_czasem` liczy odpowiedź w wątku, po 10 s woła `pokaz("dluzej")` („Jeszcze chwilę…”), po 45 s daje `T["awaria"]`.
 
 ## 6. Uruchamianie
 - Wersja Streamlit: `streamlit run app.py` → http://localhost:8501 (Python 3.13 z miniconda na Macu). Stara wersja: `python doradca.py`.
 - Bez klucza: `python testy/falszywy_serwer.py` i `DORADCA_API_URL=http://127.0.0.1:8765 streamlit run app.py` (zaczątek Z5).
-- Test promptu (rundy A/B i A/A2): `DORADCA_KLUCZ="klucz" python testy/test_runda2.py`.
-- Repozytorium Git założone lokalnie (gałąź `main`); wypchnięcie na GitHub robi Jakub.
-- **Testy automatyczne zginęły** (były w innym środowisku). Do odtworzenia (zadanie Z5): fałszywy serwer zgodny z OpenAI z trybami ok, zly_tytul, zawsze_zly, awaria, limit_raz, limit_dlugi oraz kluczem „zly” → 401, plus około 50 sprawdzeń (rozpoznanie gier, ranking, walidator, maskowanie, strażnik, szablony w formie „my”, podobna gra dla „Wiedźmin 4”, wersja A2).
+- Test promptu: runda 2 (A/A2) `DORADCA_KLUCZ="klucz" python testy/test_runda2.py`, runda 3 (A2/A3) `DORADCA_KLUCZ="klucz" python testy/test_runda3.py` (ok. 12 min, uruchamia Jakub).
+- Czasy oczekiwania bez klucza: `python testy/test_czasu.py` (10 prób na tryb, ok. 1 min).
+- Repozytorium: https://github.com/m4tusz/doradca-gier (publiczne, gałąź `main`, `gh` zalogowany).
+- **Testy automatyczne zginęły** (były w innym środowisku). Fałszywy serwer już jest (`testy/falszywy_serwer.py`: ok, zly_tytul, zawsze_zly, awaria, limit_raz, limit_dlugi, wolno, zawieszony, za_duze, klucz „zly” → 401). Do odtworzenia (zadanie Z5): około 50 sprawdzeń (rozpoznanie gier, ranking, walidator, maskowanie, strażnik, szablony w formie „my”, podobna gra dla „Wiedźmin 4”, wersja A2).
 
 ## 7. Limity i pułapki Groqa
 - Darmowy plan, osobno dla każdego modelu: 30 zapytań i 8 tys. tokenów na minutę, 1 tys. zapytań i 200 tys. tokenów dziennie. Dlatego rozpoznawanie intencji idzie na mniejszy model.
@@ -150,3 +152,11 @@ Odtwórz zestaw testów na fałszywym serwerze modelu (punkt 6). Testy mają prz
 - Nie dodawaj płatnych modeli ani usług.
 - Nie zmyślaj danych do testów i raportów (odpowiedzi modelu, rozmowy użytkowników). Wyniki testów muszą pochodzić z prawdziwych uruchomień.
 - Dokumenty PRD i ER (Word) Jakub robi w osobnej rozmowie na claude.ai. Tu zajmujemy się kodem.
+
+## 12. Stan prac (3.12.2026)
+- Zrobione: Z1 (GitHub), Z2 (Streamlit: okno ustawień zamiast panelu, kafelki, karty gier z okładkami ze Steama, półka z grami z lotem okładki, wygląd w `wyglad.py`/`wyglad.css`).
+- Poprawki prowadzącej z 2.12 (`POPRAWKI_PROWADZACEJ_2026-12-02.md`): długości 17 gier sprawdzone w HowLongToBeat; czasy oczekiwania 10 s / 45 s (US_020) w kodzie i w `testy/test_czasu.py`; prompt A3 (Z4) jako pola kreatora w `testy/test_runda3.py`, z których składa się `prompty/prompt_A3.md`; skrypt rundy 3.
+- Czeka na Jakuba: uruchomienie `testy/test_runda3.py` z kluczem i ocena na stronie pracowni. Ryzyko: pełny prompt A3 ma ok. 7,4 tys. tokenów (A2 ok. 6,8 tys.), a limit to 8 tys. na minutę razem z rezerwą na odpowiedź; przy HTTP 413 skrypt kończy z wyjaśnieniem.
+- A3 jest do wyboru w oknie ustawień; domyślna zostaje A2, dopóki test rundy 3 nie pokaże, że A3 jest lepsza.
+- Zdanie „podaj kontakt do pracownika” w A2/A3 pochodzi ze stałego szablonu kreatora (pole `ai`), więc w A3 zasada „przycisk do zespołu, bez pytania o grę” jest w „Trudnych sytuacjach” i w przykładzie.
+- Dalej według listy: Z3 (FR_001–FR_009), Z5 (testy automatyczne), Z6 (wdrożenie na Streamlit Community Cloud).

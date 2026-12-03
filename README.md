@@ -24,6 +24,12 @@ Stara wersja bez Streamlita (tylko biblioteka standardowa) nadal działa: `pytho
 
 W jednym terminalu `python testy/falszywy_serwer.py`, w drugim `DORADCA_API_URL=http://127.0.0.1:8765 streamlit run app.py`.
 Jako klucz wpisz cokolwiek (klucz `zly` sprawdza komunikat o złym kluczu). Odpowiedzi atrapy nie są odpowiedziami modelu.
+Tryby atrapy (`--tryb`): `ok`, `zly_tytul`, `zawsze_zly`, `awaria`, `limit_raz`, `limit_dlugi`, `wolno` (odpowiedź po 15 s), `zawieszony` (po 60 s), `za_duze` (HTTP 413).
+
+### Czasy oczekiwania (US_020)
+
+Cała odpowiedź na jedną wiadomość (rozpoznanie, odpowiedź modelu, ponowienia) ma 45 s. Po 10 s okno pokazuje „Jeszcze chwilę…”, po 45 s komunikat o awarii z przyciskiem do zespołu. Przy dłuższym limicie zapytań chatbot od razu mówi, ile trzeba odczekać.
+Sprawdzenie bez klucza (ok. 1 minuty, po 10 prób na tryb): `python testy/test_czasu.py`.
 
 ## Jak działa
 
@@ -69,11 +75,16 @@ Jedna wiadomość to zwykle 2 wywołania modelu.
 - **Runda 2 (po uwagach prowadzącej):** wersja A2 to A z wnioskami z testu: przykład z Wiedźminem poleca «The Witcher 3: Wild Hunt», przy problemie z graniem chatbot podaje Centrum Wsparcia (800 70 2222) zamiast przycisku, gry posiadane są pierwsze, a odmowy są w formie „my”. Do testu doszło pytanie 11 „dzięki, super polecenie!” (po pytaniu 1), które sprawdza emotikony w wersji B.
   1. `DORADCA_KLUCZ=twój_klucz python testy/test_runda2.py`: dopisuje odpowiedzi A i B na pytanie 11 w `pracownia_promptu_Jakuby.json` i zadaje 11 pytań wersji A2 w `pracownia_promptu_Jakuby_A2.json` (kolumna A to wersja A z rundy 1). Trwa ok. 15 minut.
   2. Oba pliki wczytuje się na stronie pracowni tak jak w rundzie 1.
+- **Runda 3 (po uwagach prowadzącej z 2.12.2026):** wersja A3 to A2 z wnioskami z rundy 2: przy problemie z graniem odpowiedź zaczyna się od empatii, a nie od odmowy (z przykładem), na pytanie „czy rozmawiam z człowiekiem?” chatbot mówi, że jest AI, wskazuje przycisk do zespołu i nie pyta o grę (z przykładem), długość gry przelicza zawsze na tygodnie z wyliczeniem, a w „nigdy” są przykłady form męskich. A3 jest w `testy/test_runda3.py` zapisana jako pola kreatora pracowni; `prompty/prompt_A3.md` jest z nich złożony (skrypt to sprawdza).
+  1. `DORADCA_KLUCZ="twój_klucz" python testy/test_runda3.py` (Windows PowerShell: `$env:DORADCA_KLUCZ="twój_klucz"; python testy/test_runda3.py`): zadaje wersji A3 te same 11 pytań, z tymi samymi informacjami (katalog z rundy 2), tym samym modelem i ustawieniami. Kolumna A to odpowiedzi A2 z rundy 2, skopiowane bez ponownego pytania. Wynik: `testy/pracownia_promptu_Jakuby_A3.json`. Trwa ok. 12 minut (przerwa ok. minuty między pytaniami). Przerwany test można uruchomić ponownie.
+  2. Plik wczytuje się na stronie pracowni tak jak w rundach 1 i 2 i ocenia w zakładce „Test i wnioski” (prowadząca chce zobaczyć co najmniej pytania 4, 8 i 9).
+  3. Uwaga: pełny prompt A3 ma ok. 7,4 tys. tokenów (A2: ok. 6,8 tys.). Jeśli Groq odrzuci go jako za duży na limit 8 tys. tokenów na minutę, skrypt od razu kończy pracę z wyjaśnieniem.
+  4. `prompty/prompt_A3_pelny_do_testu.md` to A3 z aktualnym katalogiem (po sprawdzeniu długości w HowLongToBeat), do kolejnych testów. Pełne prompty A, B i A2 zostają jako zapis tego, co testowano wcześniej.
 - **Test całego chatbota:** `python testy/uruchom_test.py` (klucz tak samo jak wyżej) zapisuje `testy/wyniki_testu.csv`. Pytania 6–10 obsługują w programie gotowe teksty, więc tam A i B się nie różnią.
 
 ## Limity darmowego planu Groq
 
-Według zestawienia z października 2026: 30 zapytań na minutę, 1000 na dzień i 8 tys. tokenów na minutę dla `openai/gpt-oss-120b`. Limity są liczone osobno dla każdego modelu, dlatego rozpoznawanie wiadomości idzie do mniejszego `openai/gpt-oss-20b` (`model_nlu` w `konfiguracja.json`), a odpowiedzi pisze `openai/gpt-oss-120b`. Przy przekroczeniu limitu program sam czeka kilka sekund i ponawia zapytanie. Jeśli mimo to pojawi się komunikat o limicie, wystarczy odczekać minutę. Aktualne limity są w konsoli Groq (zakładka Limits).
+Według zestawienia z października 2026: 30 zapytań na minutę, 1000 na dzień i 8 tys. tokenów na minutę dla `openai/gpt-oss-120b`. Limity są liczone osobno dla każdego modelu, dlatego rozpoznawanie wiadomości idzie do mniejszego `openai/gpt-oss-20b` (`model_nlu` w `konfiguracja.json`), a odpowiedzi pisze `openai/gpt-oss-120b`. Przy krótkim limicie (do 25 s, jeśli mieści się w 45 s na odpowiedź) program sam czeka i ponawia zapytanie. Przy dłuższym od razu pokazuje komunikat, ile trzeba odczekać. Aktualne limity są w konsoli Groq (zakładka Limits).
 
 ## Przed publikacją (np. GitHub, LinkedIn)
 
