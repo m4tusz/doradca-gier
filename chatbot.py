@@ -24,7 +24,7 @@ from llm import LLMError, czat
 KATALOG_DIR = Path(__file__).parent
 KATALOG = json.loads((KATALOG_DIR / "dane" / "katalog_gier.json").read_text(encoding="utf-8"))["gry"]
 PO_ID = {g["id"]: g for g in KATALOG}
-WERSJE = ("A", "A2", "B")
+WERSJE = ("A", "A2", "A3", "B")  # domyślna A2; A3 (runda 3) czeka na wynik testu
 PROMPTY = {w: (KATALOG_DIR / "prompty" / f"prompt_{w}.md").read_text(encoding="utf-8") for w in WERSJE}
 PROMPT_NLU = (KATALOG_DIR / "prompty" / "nlu.md").read_text(encoding="utf-8")
 
