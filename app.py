@@ -27,7 +27,7 @@ KONFIG = json.loads((KATALOG / "konfiguracja.json").read_text(encoding="utf-8"))
 DOSTAWCY = KONFIG["dostawcy"]
 DNI_LOGOW = int(KONFIG.get("przechowywanie_logow_dni", 30))
 EMAIL = KONFIG.get("kontakt_email", "")
-WERSJE_OPIS = {"A2": "A2 (domyślna)", "A3": "A3 (do testu)", "A": "A", "B": "B"}
+WERSJE_OPIS = {"A3": "A3 (domyślna)", "A2": "A2", "A": "A", "B": "B"}
 MAX_ZNAKOW = 1500
 MAX_MAILTO = 1200  # dłuższe linki mailto nie otwierają się w części programów pocztowych
 
@@ -68,7 +68,7 @@ if "stan" not in st.session_state:
 ss = st.session_state
 # ustawienia trzymamy poza widżetami, bo Streamlit kasuje stan widżetów z zamkniętego okna
 USTAWIENIA_DOMYSLNE = {"klucz": "", "dostawca": KONFIG["domyslny_dostawca"],
-                       "model": DOSTAWCY[KONFIG["domyslny_dostawca"]].get("model", ""), "wersja": "A2"}
+                       "model": DOSTAWCY[KONFIG["domyslny_dostawca"]].get("model", ""), "wersja": "A3"}
 for _k, _v in USTAWIENIA_DOMYSLNE.items():
     ss.setdefault(f"ust_{_k}", _v)
 
@@ -295,7 +295,7 @@ def _zapamietaj(nazwa):
         wartosc = "".join(str(wartosc or "").split())
         ss.pop("klucz_status", None)
     if nazwa == "wersja" and not wartosc:
-        wartosc = "A2"
+        wartosc = "A3"
     ss[f"ust_{nazwa}"] = wartosc
     if nazwa == "dostawca":  # inny dostawca: jego domyślny model
         ss.ust_model = ss[f"_ust_model"] = DOSTAWCY[wartosc].get("model", "")
@@ -335,8 +335,8 @@ def okno_ustawien():
     with rozmowa:
         st.segmented_control("Wersja promptu", list(WERSJE_OPIS), key="_ust_wersja", on_change=_zapamietaj,
                              args=("wersja",), format_func=WERSJE_OPIS.get)
-        st.caption("A2 to wersja wybrana w teście rundy 2. A3 to A2 z poprawkami po tym teście (runda 3): "
-                   "domyślną zostanie, jeśli test pokaże, że jest lepsza. A i B służą do porównań.")
+        st.caption("A3 to wersja wybrana w teście rundy 3 (lepsza od A2 w 5 pytaniach, gorsza w 2). "
+                   "A2, A i B zostają do porównań.")
         st.markdown("**Co chatbot o Tobie wie**")
         st.info(chatbot.opis_profilu(ss.stan), icon=":material/person_search:")
         st.caption("Te informacje są tylko w tej rozmowie. „Nowa rozmowa” je usuwa.")
@@ -463,7 +463,7 @@ if wiadomosc and gotowy:
         with st.container(key="uzytkownik_nowa"):
             st.markdown(formatuj(wiadomosc, pogrub=False))
     ust = {"url": os.environ.get("DORADCA_API_URL", dostawca["url"]), "klucz": klucz, "model": model,
-           "model_nlu": dostawca.get("model_nlu", ""), "wersja": wersja if wersja in chatbot.WERSJE else "A2"}
+           "model_nlu": dostawca.get("model_nlu", ""), "wersja": wersja if wersja in chatbot.WERSJE else "A3"}
     start = time.monotonic()
     with st.chat_message("assistant", avatar=AVATAR["assistant"]):
         miejsce = st.empty()  # kropki „pisze”, a gdy znamy platformę, także szkielety kart

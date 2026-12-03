@@ -80,7 +80,8 @@ Jedna wiadomość to zwykle 2 wywołania modelu.
   2. Plik wczytuje się na stronie pracowni tak jak w rundach 1 i 2 i ocenia w zakładce „Test i wnioski” (prowadząca chce zobaczyć co najmniej pytania 4, 8 i 9).
   3. Uwaga: pełny prompt A3 ma ok. 7,4 tys. tokenów (A2: ok. 6,8 tys.). Jeśli Groq odrzuci go jako za duży na limit 8 tys. tokenów na minutę, skrypt od razu kończy pracę z wyjaśnieniem.
   4. Pierwszy test A3 (3.12.2026) jest w `testy/pracownia_promptu_Jakuby_A3_v1.json` (prawdziwe odpowiedzi, wersja 1). Po nim A3 dostała poprawki (wersja 2): « » bez mieszanych cudzysłowów, „my” także w pytaniach („czy możemy”), „Na czym grasz?” zamiast „chciałbyś grać”, zakaz przepisywania przykładów i inny przykład przy problemie z graniem. Wersję 2 testuje się tym samym poleceniem; skrypt nie dopisze jej odpowiedzi do pliku z odpowiedziami innej wersji.
-  5. `prompty/prompt_A3_pelny_do_testu.md` to A3 z aktualnym katalogiem (po sprawdzeniu długości w HowLongToBeat), do kolejnych testów. Pełne prompty A, B i A2 zostają jako zapis tego, co testowano wcześniej.
+  5. Ocena rundy 3 (przygotowana z pomocą AI, do przejrzenia przez zespół) jest w pliku wyników: A3 lepsza w 5 pytaniach, A2 w 2, 3 remisy, 1 pytanie z błędami w obu; wybrana A3, więc aplikacja używa jej domyślnie.
+  6. `prompty/prompt_A3_pelny_do_testu.md` to A3 z aktualnym katalogiem (po sprawdzeniu długości w HowLongToBeat), do kolejnych testów. Pełne prompty A, B i A2 zostają jako zapis tego, co testowano wcześniej.
 - **Test całego chatbota:** `python testy/uruchom_test.py` (klucz tak samo jak wyżej) zapisuje `testy/wyniki_testu.csv`. Pytania 6–10 obsługują w programie gotowe teksty, więc tam A i B się nie różnią.
 
 ## Limity darmowego planu Groq
