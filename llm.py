@@ -14,17 +14,38 @@ import urllib.request
 class LLMError(Exception):
     """Błąd wywołania modelu. Pole `rodzaj` mówi, jaki komunikat pokazać użytkownikowi."""
 
-    def __init__(self, rodzaj, szczegoly=""):
+    def __init__(self, rodzaj, szczegoly="", czekaj=None):
         super().__init__(f"{rodzaj}: {szczegoly}")
-        self.rodzaj = rodzaj  # klucz | limit | polaczenie | pusta | http
+        self.rodzaj = rodzaj  # klucz | limit | czas | polaczenie | pusta | http
         self.szczegoly = szczegoly
+        self.czekaj = czekaj  # przy limicie: ile sekund trzeba odczekać (jeśli dostawca to podał)
 
 
-def czat(url, klucz, model, wiadomosci, temperatura=0.4, max_tokenow=700, tryb_json=False, limit_czasu=40, ponow=True):
+def sekundy_czekania(opis, naglowki=None):
+    """Czas oczekiwania z komunikatu limitu, np. „try again in 1h2m3.5s” albo z nagłówka retry-after."""
+    m = re.search(r"try again in ((?:[\d.]+(?:ms|h|m|s))+)", opis or "")
+    if m:
+        mnoznik = {"h": 3600, "m": 60, "s": 1, "ms": 0.001}
+        return sum(float(v) * mnoznik[j] for v, j in re.findall(r"([\d.]+)(ms|h|m|s)", m.group(1)))
+    try:
+        return float((naglowki or {}).get("retry-after"))
+    except (TypeError, ValueError):
+        return None
+
+
+def czat(url, klucz, model, wiadomosci, temperatura=0.4, max_tokenow=700, tryb_json=False, limit_czasu=40, ponow=True,
+         termin=None):
     """Wysyła rozmowę do modelu i zwraca tekst odpowiedzi.
 
-    Przy przekroczeniu limitu zapytań czeka tyle, ile poda dostawca (najwyżej 25 s), i ponawia raz.
+    termin: chwila (time.monotonic()), do której musi przyjść odpowiedź; budżet całej wiadomości to 45 s (US_020).
+    Przy przekroczeniu limitu zapytań czeka tyle, ile poda dostawca (najwyżej 25 s i tylko w budżecie), i ponawia raz.
+    Dłuższy limit: od razu LLMError("limit") z czasem oczekiwania, bez czekania.
     """
+    if termin is not None:
+        zostalo = termin - time.monotonic()
+        if zostalo < 1:
+            raise LLMError("czas", "wyczerpany budżet czasu na odpowiedź")
+        limit_czasu = min(limit_czasu, zostalo)
     klucz = "".join(str(klucz or "").split())  # usuwa spacje i znaki nowej linii wklejone ze schowka
     if not klucz:
         raise LLMError("klucz", "brak klucza")
@@ -58,17 +79,20 @@ def czat(url, klucz, model, wiadomosci, temperatura=0.4, max_tokenow=700, tryb_j
         if e.code in (401, 403):
             raise LLMError("klucz", opis)
         if e.code == 429:
-            m = re.search(r"try again in (?:(\d+)m)?([\d.]+)s", opis)
-            czekaj = (int(m.group(1) or 0) * 60 + float(m.group(2))) if m else float(e.headers.get("retry-after") or 99)
-            if ponow and czekaj <= 25:
+            czekaj = sekundy_czekania(opis, e.headers)
+            miesci_sie = termin is None or time.monotonic() + (czekaj or 0) + 2 < termin
+            if ponow and czekaj is not None and czekaj <= 25 and miesci_sie:
                 time.sleep(czekaj + 0.5)
-                return czat(url, klucz, model, wiadomosci, temperatura, max_tokenow, tryb_json, limit_czasu, ponow=False)
-            raise LLMError("limit", opis)
+                return czat(url, klucz, model, wiadomosci, temperatura, max_tokenow, tryb_json, limit_czasu, ponow=False,
+                            termin=termin)
+            raise LLMError("limit", opis, czekaj=czekaj)
         if e.code == 400 and tryb_json and "response_format" in opis:
             # niektóre modele nie obsługują trybu JSON: próbujemy bez niego
-            return czat(url, klucz, model, wiadomosci, temperatura, max_tokenow, False, limit_czasu, ponow)
+            return czat(url, klucz, model, wiadomosci, temperatura, max_tokenow, False, limit_czasu, ponow, termin=termin)
         raise LLMError("http", f"{e.code} {opis}")
-    except (urllib.error.URLError, socket.timeout, ConnectionError) as e:
+    except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError) as e:
+        if termin is not None and time.monotonic() >= termin - 1:
+            raise LLMError("czas", f"brak odpowiedzi w budżecie czasu: {e}")
         raise LLMError("polaczenie", str(e))
     except Exception as e:  # każdy inny błąd połączenia: komunikat zamiast awarii programu
         raise LLMError("polaczenie", f"{type(e).__name__}: {e}")

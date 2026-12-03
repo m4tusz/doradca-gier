@@ -29,6 +29,30 @@
         "true"
       ],
       "port": 8502
+    },
+    {
+      "name": "falszywy-model-wolno",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "testy/falszywy_serwer.py",
+        "--port",
+        "8765",
+        "--tryb",
+        "wolno"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "falszywy-model-zawieszony",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "testy/falszywy_serwer.py",
+        "--port",
+        "8765",
+        "--tryb",
+        "zawieszony"
+      ],
+      "port": 8765
     }
   ]
 }

@@ -466,13 +466,12 @@ if wiadomosc and gotowy:
     start = time.monotonic()
     with st.chat_message("assistant", avatar=AVATAR["assistant"]):
         miejsce = st.empty()  # kropki „pisze”, a gdy znamy platformę, także szkielety kart
-        miejsce.html(wyglad.pisze(szkielety=bool(ss.stan["sloty"]["platformy"])))
-        try:
-            wynik = chatbot.odpowiedz(ss.stan, wiadomosc[:MAX_ZNAKOW * 2], ust)
-        except Exception as e:  # aplikacja nie może się wysypać: zgłaszamy awarię w czacie
-            print(f"[błąd programu] {type(e).__name__}: {e}", flush=True)
-            wynik = {"tekst": chatbot.T["awaria"], "intencja": "blad_programu", "przyciski": [],
-                     "propozycje": [], "czlowiek": True}
+        szkielety = bool(ss.stan["sloty"]["platformy"])
+        miejsce.html(wyglad.pisze(szkielety=szkielety))
+        # US_020: po 10 s „Jeszcze chwilę…”, po 45 s komunikat o awarii (budżet pilnuje chatbot i llm)
+        wynik, ss.stan = chatbot.odpowiedz_z_czasem(
+            ss.stan, wiadomosc[:MAX_ZNAKOW * 2], ust,
+            pokaz=lambda _: miejsce.html(wyglad.pisze(szkielety=szkielety, dluzej=True)))
         miejsce.empty()
         czas_ms = round((time.monotonic() - start) * 1000)  # czas do gotowej odpowiedzi, bez efektu pisania
         blad = str(wynik.get("intencja") or "").startswith("blad_")
@@ -484,7 +483,8 @@ if wiadomosc and gotowy:
     zapisz_log("rozmowy.jsonl", {"czas": teraz(), "sesja": ss.sesja, "wersja": ust["wersja"], "model": model,
                                  "uzytkownik": maskuj(wiadomosc), "chatbot": maskuj(wynik["tekst"]),
                                  "intencja": wynik.get("intencja"), "walidacja": wynik.get("walidacja"),
-                                 "propozycje": wynik.get("propozycje"), "czas_ms": czas_ms, "interfejs": "streamlit"})
+                                 "propozycje": wynik.get("propozycje"), "czas_ms": czas_ms,
+                                 "czekano_dluzej": wynik.get("czekano_dluzej"), "interfejs": "streamlit"})
     if wynik.get("intencja") == "prosba_o_czlowieka":
         ss.pokaz_formularz = True  # FR_007: od razu formularz, bez dodatkowych pytań
     st.rerun()
