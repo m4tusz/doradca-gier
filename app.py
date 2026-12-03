@@ -27,7 +27,7 @@ KONFIG = json.loads((KATALOG / "konfiguracja.json").read_text(encoding="utf-8"))
 DOSTAWCY = KONFIG["dostawcy"]
 DNI_LOGOW = int(KONFIG.get("przechowywanie_logow_dni", 30))
 EMAIL = KONFIG.get("kontakt_email", "")
-WERSJE_OPIS = {"A2": "A2: poprawiona (domyślna)", "A": "A: pierwsza", "B": "B: swobodna"}
+WERSJE_OPIS = {"A2": "A2 (domyślna)", "A3": "A3 (do testu)", "A": "A", "B": "B"}
 MAX_ZNAKOW = 1500
 MAX_MAILTO = 1200  # dłuższe linki mailto nie otwierają się w części programów pocztowych
 
@@ -334,8 +334,9 @@ def okno_ustawien():
                 st.warning("Wpisz nazwę modelu tego dostawcy.")
     with rozmowa:
         st.segmented_control("Wersja promptu", list(WERSJE_OPIS), key="_ust_wersja", on_change=_zapamietaj,
-                             args=("wersja",), format_func=lambda w: {"A2": "A2 (domyślna)", "A": "A", "B": "B"}[w])
-        st.caption("A2 to poprawiona wersja z testów. A i B służą do porównań: B ma swobodniejszy ton.")
+                             args=("wersja",), format_func=WERSJE_OPIS.get)
+        st.caption("A2 to wersja wybrana w teście rundy 2. A3 to A2 z poprawkami po tym teście (runda 3): "
+                   "domyślną zostanie, jeśli test pokaże, że jest lepsza. A i B służą do porównań.")
         st.markdown("**Co chatbot o Tobie wie**")
         st.info(chatbot.opis_profilu(ss.stan), icon=":material/person_search:")
         st.caption("Te informacje są tylko w tej rozmowie. „Nowa rozmowa” je usuwa.")
