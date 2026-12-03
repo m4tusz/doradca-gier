@@ -153,14 +153,15 @@ def tekst_z_podpowiedziami(tekst):
     return re.sub(r"«([^»]{1,80})»", zamien, bezpieczny)
 
 
-def pisze(szkielety=False):
-    """Animacja „Doradca gier pisze…”; przy doborze gier także migoczące szkielety kart."""
+def pisze(szkielety=False, dluzej=False):
+    """Animacja „Doradca gier pisze…”; przy doborze gier także migoczące szkielety kart.
+    dluzej=True (po 10 s czekania, US_020): napis „Jeszcze chwilę…” zamiast samych kropek."""
     karty = ""
     if szkielety:
         jedna = '<div class="dg-szkielet"><span></span><span></span><span></span><span></span></div>'
         karty = f'<div class="dg-szkielety" aria-hidden="true">{jedna * 2}</div>'
     return (f'<div class="dg-pisze" role="status"><span class="dg-kropki" aria-hidden="true"><i></i><i></i><i></i></span>'
-            f'Doradca gier pisze…</div>{karty}')
+            f'{"Jeszcze chwilę…" if dluzej else "Doradca gier pisze…"}</div>{karty}')
 
 
 def naglowek_polki(liczba, slowo, godziny, bez_konca):

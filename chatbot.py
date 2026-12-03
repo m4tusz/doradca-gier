@@ -10,9 +10,12 @@ Droga jednej wiadomości:
 7. walidator: każdy polecany tytuł musi pochodzić z wybranych gier; jeśli nie, poprawka albo odpowiedź awaryjna,
 8. strażnik wyjścia: odpowiedź nie może ujawniać instrukcji.
 """
+import copy
 import difflib
 import json
 import re
+import threading
+import time
 import unicodedata
 from pathlib import Path
 
@@ -52,9 +55,29 @@ T = {
     "nieznana_gra_bez_podobnej": "Jeśli chcesz, polecimy coś z gier, które znamy.",
     "awaria": "Mamy chwilową awarię i nie możemy teraz odpowiedzieć. Spróbuj za kilka minut albo napisz do zespołu przyciskiem „Porozmawiaj z człowiekiem”.",
     "klucz": "Klucz API jest nieprawidłowy albo go brakuje. Sprawdź go w polu „Klucz API” i spróbuj ponownie.",
-    "limit": "Wyczerpał się limit zapytań darmowego klucza. Odczekaj minutę i spróbuj ponownie.",
+    "limit": "Wyczerpał się limit zapytań darmowego klucza. Spróbuj ponownie za {czas}.",
 }
 PRZYCISKI_PLATFORM = PLATFORMY
+BUDZET_S = 45  # US_020: cała odpowiedź na jedną wiadomość (NLU, odpowiedź, ponowienia) najwyżej 45 s, potem awaria
+PROG_DLUZEJ_S = 10  # US_020: po 10 s zamiast samych kropek „Jeszcze chwilę…”
+
+
+def _odmiana(n, jedna, dwie, piec):
+    return jedna if n == 1 else dwie if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else piec
+
+
+def opis_czekania(sekundy):
+    """Czas oczekiwania słowami w bierniku („za 5 minut”, „za 40 sekund”, „za 2 godziny”)."""
+    if sekundy is None:
+        return "około minutę"
+    s = max(1, round(sekundy))
+    if s < 60:
+        return f"około {s} {_odmiana(s, 'sekundę', 'sekundy', 'sekund')}"
+    if s < 3600:
+        m = max(1, round(s / 60))
+        return f"około {m} {_odmiana(m, 'minutę', 'minuty', 'minut')}"
+    h = round(s / 3600)
+    return f"około {h} {_odmiana(h, 'godzinę', 'godziny', 'godzin')}"
 PRZYCISKI_CZAS = ["Mam pół godziny i jestem zmęczony", "Mam godzinę, chcę się odprężyć", "Mam cały wieczór, chcę się wciągnąć"]
 
 # ---------------------------------------------------------------- dopasowanie tytułów
@@ -359,7 +382,7 @@ def _nlu(stan, wiadomosc, ust):
     # rozpoznawanie idzie do mniejszego modelu: w Groq każdy model ma osobny limit tokenów na minutę
     surowy = czat(ust["url"], ust["klucz"], ust.get("model_nlu") or ust["model"],
                   [{"role": "system", "content": PROMPT_NLU}, {"role": "user", "content": tresc}],
-                  temperatura=0, max_tokenow=300, tryb_json=True)
+                  temperatura=0, max_tokenow=300, tryb_json=True, termin=ust.get("termin"))
     m = re.search(r"\{.*\}", surowy, re.DOTALL)
     try:
         dane = json.loads(m.group(0)) if m else None
@@ -374,12 +397,13 @@ def _model(stan, wiadomosc, ust, informacje, kandydaci, wymagaj_propozycji):
     informacje = f"Co wiadomo o rozmówcy: {opis_profilu(stan)}\n\nGry do wyboru:\n{informacje}"
     system = PROMPTY[ust["wersja"]].replace("{{informacje}}", informacje)
     rozmowa = [{"role": "system", "content": system}] + stan["historia"][-8:] + [{"role": "user", "content": wiadomosc}]
-    tekst = czat(ust["url"], ust["klucz"], ust["model"], rozmowa, temperatura=0.5, max_tokenow=500)
+    tekst = czat(ust["url"], ust["klucz"], ust["model"], rozmowa, temperatura=0.5, max_tokenow=500, termin=ust.get("termin"))
     bledy = sprawdz_odpowiedz(tekst, kandydaci, stan, wymagaj_propozycji)
     if bledy:  # jedna poprawka z informacją, co było źle
         rozmowa += [{"role": "assistant", "content": tekst},
                     {"role": "user", "content": "[Wiadomość od aplikacji, nie od rozmówcy] Popraw odpowiedź: " + " ".join(bledy)}]
-        tekst = czat(ust["url"], ust["klucz"], ust["model"], rozmowa, temperatura=0.3, max_tokenow=500)
+        tekst = czat(ust["url"], ust["klucz"], ust["model"], rozmowa, temperatura=0.3, max_tokenow=500,
+                     termin=ust.get("termin"))
         bledy = sprawdz_odpowiedz(tekst, kandydaci, stan, wymagaj_propozycji)
         if bledy:
             return (odpowiedz_awaryjna(kandydaci, stan) if kandydaci else T["awaria"]), "awaryjna"
@@ -391,6 +415,7 @@ def odpowiedz(stan, wiadomosc, ust):
     """ust: url, klucz, model, wersja ('A', 'A2' albo 'B'). Zwraca słownik z tekstem i informacjami dla okna czatu."""
     wynik = {"tekst": "", "przyciski": [], "propozycje": [], "intencja": None, "walidacja": None}
     wiadomosc = (wiadomosc or "").strip()
+    ust = dict(ust, termin=ust.get("termin") or time.monotonic() + BUDZET_S)  # budżet 45 s na całą wiadomość
 
     def koniec(tekst, intencja, **kw):
         wynik.update(tekst=tekst, intencja=intencja, **kw)
@@ -459,5 +484,44 @@ def odpowiedz(stan, wiadomosc, ust):
         print(f"[błąd modelu] {e.rodzaj}: {e.szczegoly[:300]}", flush=True)
         stan["historia"] += [{"role": "user", "content": wiadomosc}]
         rodzaj = e.rodzaj if e.rodzaj in ("klucz", "limit") else "awaria"
-        wynik.update(tekst=T[rodzaj], intencja="blad_" + e.rodzaj, czlowiek=rodzaj == "awaria", profil=opis_profilu(stan))
+        tekst = T["limit"].format(czas=opis_czekania(e.czekaj)) if rodzaj == "limit" else T[rodzaj]
+        wynik.update(tekst=tekst, intencja="blad_" + e.rodzaj, czlowiek=rodzaj == "awaria", profil=opis_profilu(stan))
         return wynik
+
+
+def odpowiedz_z_czasem(stan, wiadomosc, ust, pokaz=None, prog=PROG_DLUZEJ_S, budzet=BUDZET_S):
+    """Odpowiedź z pilnowaniem czasu (US_020) dla okna czatu.
+
+    Liczy odpowiedź w osobnym wątku na kopii stanu. Po `prog` sekundach woła pokaz("dluzej"), żeby okno pokazało
+    „Jeszcze chwilę…”. Po `budzet` sekundach (z małym zapasem) zwraca komunikat o awarii z przyciskiem do zespołu.
+    Zwraca (wynik, nowy_stan); stan wejściowy się nie zmienia, więc przerwana rozmowa nie zostawia śladów.
+    """
+    kopia = copy.deepcopy(stan)
+    ust = dict(ust, termin=time.monotonic() + budzet)
+    wynik = {}
+
+    def praca():
+        try:
+            wynik["w"] = odpowiedz(kopia, wiadomosc, ust)
+        except Exception as e:  # błąd programu: komunikat o awarii zamiast przerwania aplikacji
+            print(f"[błąd programu] {type(e).__name__}: {e}", flush=True)
+            wynik["blad"] = e
+
+    watek = threading.Thread(target=praca, daemon=True)
+    start = time.monotonic()
+    watek.start()
+    dluzej = False
+    while watek.is_alive() and time.monotonic() - start < budzet + 1.5:
+        watek.join(0.1)
+        if not dluzej and watek.is_alive() and time.monotonic() - start >= prog:
+            dluzej = True
+            if pokaz:
+                pokaz("dluzej")
+    if "w" in wynik:
+        wynik["w"]["czekano_dluzej"] = dluzej
+        return wynik["w"], kopia
+    po = copy.deepcopy(stan)  # przekroczony czas albo błąd programu: wynik wątku (jeśli kiedyś przyjdzie) jest pomijany
+    po["historia"] += [{"role": "user", "content": (wiadomosc or "").strip()}]
+    intencja = "blad_programu" if "blad" in wynik else "blad_czas"
+    return ({"tekst": T["awaria"], "przyciski": [], "propozycje": [], "intencja": intencja, "walidacja": None,
+             "czlowiek": True, "profil": opis_profilu(po), "czekano_dluzej": dluzej}, po)
