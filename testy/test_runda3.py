@@ -182,14 +182,19 @@ def zapytaj(url, klucz, model, msgs):
                 print(f"  limit zapytań, czekam {czekaj:.0f} s…")
                 time.sleep(czekaj)
                 continue
+            if za_duze and proba == 0:
+                # Groq szacuje rozmiar zapytania z rozrzutem, a pełny prompt A3 jest blisko limitu: jedna próba po minucie
+                print("  Groq uznał zapytanie za za duże, próbuję jeszcze raz za 65 s…")
+                time.sleep(65)
+                continue
             if za_duze:
-                # nie ma sensu pytać dalej: każde pytanie skończy się tak samo, a przerwy zajęłyby kilkanaście minut
+                wymagane = re.search(r"Requested (\d+)", e.szczegoly)
                 raise SystemExit(
-                    "Groq odrzucił zapytanie jako za duże na limit darmowego klucza (8 tys. tokenów na minutę).\n"
-                    f"Odpowiedź Groq: {e.szczegoly[:200]}\n"
-                    "Pełny prompt A3 ma ok. 7,4 tys. tokenów (A2 z rundy 2: ok. 6,8 tys.), a do limitu liczy się też "
-                    "zarezerwowana odpowiedź. Nic nie zapisano w kolumnie B. Napisz o tym w rozmowie z Claude: "
-                    "trzeba skrócić A3 albo zmienić ustawienia testu, a to decyzja zespołu.")
+                    "Groq dwa razy odrzucił zapytanie jako za duże na limit darmowego klucza (8 tys. tokenów na minutę"
+                    + (f", zapytanie: {wymagane.group(1)}" if wymagane else "") + ").\n"
+                    "Odpowiedzi zapisane do tej pory zostają w pliku; ponowne uruchomienie zacznie od brakujących pytań.\n"
+                    "Jeśli błąd się powtarza, pełny prompt A3 jest za blisko limitu: napisz o tym w rozmowie z Claude "
+                    "(trzeba skrócić A3 albo zmienić ustawienia testu, a to decyzja zespołu).")
             return f"[BŁĄD: {e.rodzaj} {e.szczegoly[:150]}]"
 
 
