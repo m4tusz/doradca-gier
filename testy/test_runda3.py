@@ -19,7 +19,8 @@ razem ok. 12 minut. Przerwany test można uruchomić ponownie: pytania z odpowie
 Klucz jest czytany tylko ze zmiennej DORADCA_KLUCZ i nigdzie nie jest zapisywany.
 
 Dodatkowo:
-    python testy/test_runda3.py --zapisz-prompt   składa prompty/prompt_A3.md z pól A3 (bez modelu)
+    python testy/test_runda3.py --zapisz-prompt   składa prompty/prompt_A3.md z pól A3 oraz
+                                                   prompty/prompt_A3_pelny_do_testu.md z aktualnego katalogu (bez modelu)
     python testy/test_runda3.py --sprawdz          tylko sprawdza zgodność pól i promptów (bez modelu)
 """
 import argparse
@@ -123,6 +124,15 @@ def z_informacjami(prompt, informacje):
                   flags=re.S)
 
 
+def informacje_aktualne(r2):
+    """Informacje z bieżącego katalogu w formacie rundy 2: dwie linie o wsparciu i przycisku, potem katalog
+    z generatora pracowni (testy/pracownia_buduj.py, ten sam, który zbudował informacje rundy 2)."""
+    sys.path.insert(0, str(TESTY))
+    import pracownia_buduj  # noqa: E402
+    naglowek = "\n".join(r2["v"]["B"]["informacje"].split("\n")[:2])
+    return naglowek + "\n" + pracownia_buduj.KATALOG_TEKST
+
+
 def sprawdz(r2):
     a2_tekst = (PROMPTY / "prompt_A2.md").read_text(encoding="utf-8")
     a2_pelny = (PROMPTY / "prompt_A2_pelny_do_testu.md").read_text(encoding="utf-8")
@@ -193,8 +203,11 @@ def main():
 
     if a.zapisz_prompt:
         a2_tekst = (PROMPTY / "prompt_A2.md").read_text(encoding="utf-8")
-        (PROMPTY / "prompt_A3.md").write_text(prompt_z_pol(pola_a3(r2["v"]["B"]), a2_tekst), encoding="utf-8")
-        print("Zapisano prompty/prompt_A3.md z pól A3.")
+        a3_tekst = prompt_z_pol(pola_a3(r2["v"]["B"]), a2_tekst)
+        (PROMPTY / "prompt_A3.md").write_text(a3_tekst, encoding="utf-8")
+        (PROMPTY / "prompt_A3_pelny_do_testu.md").write_text(z_informacjami(a3_tekst, informacje_aktualne(r2)),
+                                                            encoding="utf-8")
+        print("Zapisano prompty/prompt_A3.md (z pól A3) i prompty/prompt_A3_pelny_do_testu.md (z aktualnego katalogu).")
         return
     a3, prompt = sprawdz(r2)
     print(f"Zgodność sprawdzona: pola A2 → prompt_A2.md, pola A3 → prompt_A3.md. Pełny prompt A3: {len(prompt)} znaków.")
