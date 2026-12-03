@@ -13,7 +13,8 @@ Tryby (--tryb albo zmienna FALSZYWY_TRYB):
 - limit_raz   pierwsze zapytanie dostaje HTTP 429 z czekaniem 1 s, potem ok,
 - limit_dlugi HTTP 429 z czekaniem 5 minut,
 - wolno       odpowiedź modelu (nie rozpoznanie) po 15 s: okno ma po 10 s pokazać „Jeszcze chwilę…”,
-- zawieszony  każda odpowiedź po 60 s: po 45 s ma się pojawić komunikat o awarii.
+- zawieszony  każda odpowiedź po 60 s: po 45 s ma się pojawić komunikat o awarii,
+- za_duze     HTTP 413 „Request too large” (zapytanie przekracza limit tokenów na minutę).
 Klucz „zly” zawsze dostaje HTTP 401. --opoznienie 2 udaje wolny model (np. do sprawdzenia animacji „pisze”).
 Odpowiedzi są proste i oparte na słowach kluczowych. To nie jest model językowy, tylko atrapa do testów.
 """
@@ -118,6 +119,9 @@ class Obsluga(BaseHTTPRequestHandler):
             nr, tryb = TRYB["zapytania"], TRYB["tryb"]
         if tryb == "awaria":
             return self._wyslij(500, {"error": {"message": "internal error"}})
+        if tryb == "za_duze":
+            return self._wyslij(413, {"error": {"message": "Request too large for model on tokens per minute (TPM): "
+                                                           "Limit 8000, Requested 8558, please reduce your message size."}})
         if tryb == "limit_dlugi" or (tryb == "limit_raz" and nr == 1):
             czekaj = "5m0s" if tryb == "limit_dlugi" else "1s"
             return self._wyslij(429, {"error": {"message": f"Rate limit reached. Please try again in {czekaj}."}})
@@ -138,7 +142,7 @@ def main():
     p = argparse.ArgumentParser(description="Fałszywy serwer modelu do testów")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--tryb", default=TRYB["tryb"],
-                   choices=["ok", "zly_tytul", "zawsze_zly", "awaria", "limit_raz", "limit_dlugi", "wolno", "zawieszony"])
+                   choices=["ok", "zly_tytul", "zawsze_zly", "awaria", "limit_raz", "limit_dlugi", "wolno", "zawieszony", "za_duze"])
     p.add_argument("--opoznienie", type=float, default=0.0, help="sekundy czekania przed każdą odpowiedzią")
     a = p.parse_args()
     TRYB["tryb"], TRYB["opoznienie"] = a.tryb, a.opoznienie
