@@ -1,7 +1,7 @@
 {
  "meta": {
   "opis": "Katalog gier dla chatbota Doradca gier (zespół Jakuby). Wersja robocza 1.",
-  "data": "2026-11-12",
+  "data": "2026-12-02",
   "liczba_gier": 60,
   "skala": {
    "tempo": {
@@ -88,7 +88,7 @@
     "single"
    ],
    "dlugosc_glowna_h": 3.5,
-   "dlugosc_pelna_h": 4.5,
+   "dlugosc_pelna_h": 4,
    "bez_konca": false,
    "sesja_min": 20,
    "przerwanie": true,
@@ -100,8 +100,8 @@
     "emocje"
    ],
    "opis": "Rozpakowujesz kartony w kolejnych mieszkaniach bohaterki i z przedmiotów poznajesz jej życie. Bez presji czasu i bez porażek.",
-   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
-   "dlugosc_sprawdzona": false
+   "zrodlo_dlugosci": "https://howlongtobeat.com/game/69666 (sprawdzone 2.12.2026)",
+   "dlugosc_sprawdzona": true
   },
   {
    "id": "G003",
@@ -117,7 +117,7 @@
     "single"
    ],
    "dlugosc_glowna_h": 1.5,
-   "dlugosc_pelna_h": 3,
+   "dlugosc_pelna_h": 2,
    "bez_konca": false,
    "sesja_min": 30,
    "przerwanie": true,
@@ -128,8 +128,8 @@
     "odprezenie"
    ],
    "opis": "Krótka wędrówka na szczyt góry w parku krajobrazowym. Do skończenia w jeden wieczór.",
-   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
-   "dlugosc_sprawdzona": false
+   "zrodlo_dlugosci": "https://howlongtobeat.com/game/66152 (sprawdzone 2.12.2026)",
+   "dlugosc_sprawdzona": true
   },
   {
    "id": "G004",
@@ -259,8 +259,8 @@
     "single",
     "co-op"
    ],
-   "dlugosc_glowna_h": 26,
-   "dlugosc_pelna_h": 40,
+   "dlugosc_glowna_h": 38,
+   "dlugosc_pelna_h": 48,
    "bez_konca": false,
    "sesja_min": 20,
    "przerwanie": true,
@@ -271,8 +271,8 @@
     "odprezenie"
    ],
    "opis": "Myjesz myjką ciśnieniową domy, pojazdy i place zabaw. Satysfakcjonująca i całkowicie bez stresu.",
-   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
-   "dlugosc_sprawdzona": false
+   "zrodlo_dlugosci": "https://howlongtobeat.com/game/92511 (sprawdzone 2.12.2026)",
+   "dlugosc_sprawdzona": true
   },
   {
    "id": "G009",
@@ -415,8 +415,8 @@
     "emocje"
    ],
    "opis": "Zwiedzasz rodzinny dom i poznajesz historie kolejnych członków rodziny. Krótka i bardzo pomysłowa.",
-   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
-   "dlugosc_sprawdzona": false
+   "zrodlo_dlugosci": "https://howlongtobeat.com/game/45392 (sprawdzone 2.12.2026)",
+   "dlugosc_sprawdzona": true
   },
   {
    "id": "G014",
@@ -492,8 +492,8 @@
    "tryb": [
     "single"
    ],
-   "dlugosc_glowna_h": 9,
-   "dlugosc_pelna_h": 11,
+   "dlugosc_glowna_h": 8,
+   "dlugosc_pelna_h": 9.5,
    "bez_konca": false,
    "sesja_min": 45,
    "przerwanie": true,
@@ -504,8 +504,8 @@
     "wciagniecie"
    ],
    "opis": "Ustalasz losy załogi statku-widma na podstawie scen z przeszłości. Trzeba notować i wyciągać wnioski.",
-   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
-   "dlugosc_sprawdzona": false
+   "zrodlo_dlugosci": "https://howlongtobeat.com/game/61882 (sprawdzone 2.12.2026)",
+   "dlugosc_sprawdzona": true
   },
   {
    "id": "G017",
@@ -551,7 +551,7 @@
     "single"
    ],
    "dlugosc_glowna_h": 14,
-   "dlugosc_pelna_h": 16,
+   "dlugosc_pelna_h": 16.5,
    "bez_konca": false,
    "sesja_min": 60,
    "przerwanie": true,
@@ -563,8 +563,8 @@
     "wciagniecie"
    ],
    "opis": "Studentka fotografii odkrywa, że potrafi cofać czas. Podzielona na odcinki, każdy na jeden wieczór.",
-   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
-   "dlugosc_sprawdzona": false
+   "zrodlo_dlugosci": "HowLongToBeat, dane podane na https://www.dekudeals.com/items/life-is-strange-complete-season-episodes-1-5 (sprawdzone 2.12.2026)",
+   "dlugosc_sprawdzona": true
   },
   {
    "id": "G019",
@@ -755,8 +755,8 @@
     "single",
     "multiplayer"
    ],
-   "dlugosc_glowna_h": 4,
-   "dlugosc_pelna_h": 10,
+   "dlugosc_glowna_h": 3.5,
+   "dlugosc_pelna_h": 8.5,
    "bez_konca": false,
    "sesja_min": 10,
    "przerwanie": true,
@@ -768,8 +768,8 @@
     "wyzwanie"
    ],
    "opis": "Tetris z muzyką i efektami, które zmieniają się z każdym poziomem. Idealny na krótką chwilę.",
-   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
-   "dlugosc_sprawdzona": false
+   "zrodlo_dlugosci": "HowLongToBeat, dane podane na https://www.dekudeals.com/items/tetris-effect-connected (sprawdzone 2.12.2026)",
+   "dlugosc_sprawdzona": true
   },
   {
    "id": "G026",
@@ -1441,8 +1441,8 @@
    "tryb": [
     "single"
    ],
-   "dlugosc_glowna_h": 23,
-   "dlugosc_pelna_h": 40,
+   "dlugosc_glowna_h": 23.5,
+   "dlugosc_pelna_h": 41,
    "bez_konca": false,
    "sesja_min": 60,
    "przerwanie": true,
@@ -1453,8 +1453,8 @@
     "wciagniecie"
    ],
    "opis": "Piracka przygoda na Karaibach z bitwami morskimi i eksploracją wysp.",
-   "zrodlo_dlugosci": "HowLongToBeat, wartość przybliżona, do sprawdzenia",
-   "dlugosc_sprawdzona": false
+   "zrodlo_dlugosci": "https://howlongtobeat.com/game/12707 (sprawdzone 2.12.2026)",
+   "dlugosc_sprawdzona": true
   },
   {
    "id": "G049",
