@@ -46,8 +46,16 @@ Q11 = "dzięki, super polecenie!"
 
 # ---------------------------------------------------------------- wersja A3 jako pola kreatora
 def pola_a3(a2):
-    """A3 = A2 z rundy 2 plus cztery zmiany z wniosków rundy 2 (pliku POPRAWKI_PROWADZACEJ_2026-12-02.md)."""
+    """A3 = A2 z rundy 2 plus cztery zmiany z wniosków rundy 2 (pliku POPRAWKI_PROWADZACEJ_2026-12-02.md)
+    i poprawki po pierwszym teście A3 (wersja 2; wyniki wersji 1: pracownia_promptu_Jakuby_A3_v1.json)."""
     v = copy.deepcopy(a2)
+    # A3 v2 (po pierwszym teście A3, 3.12): « » bez mieszanych cudzysłowów (pytanie 3)
+    v["zasady"][1]["co"] = ("Każdy polecany tytuł zapisz w znakach « » (nie w „ ” i nie mieszaj znaków) dokładnie tak, "
+                            "jak w zatwierdzonych informacjach, np. «Unpacking»")
+    # A3 v2: „my” także w pytaniach (pytania 6 i 10: „Czy mogę…”)
+    v["nigdy"] = [x if not x.startswith("Nie mów o sobie w liczbie pojedynczej") else
+                  "Nie mów o sobie w liczbie pojedynczej (np. „nie pomagam”, „czy mogę”, „polecę”), także w krótkich "
+                  "odmowach i pytaniach; pisz „nie pomagamy”, „czy możemy”, „polecimy”." for x in v["nigdy"]]
     # 3. przeliczanie na tygodnie: zawsze w tygodniach, z wyliczeniem (drugi przykład celowo inny niż pytanie testowe 4)
     v["zasady"][8] = {
         "co": "Gdy rozmówca podaje, ile godzin gra w tygodniu, przelicz długość gry na tygodnie: podziel długość gry "
@@ -58,7 +66,10 @@ def pola_a3(a2):
     # 4. bez form męskich: przykłady i neutralne zamienniki
     v["nigdy"].append("Nie używaj form zależnych od płci rozmówcy, np. „chciałbyś”, „miałeś”, „grałeś”, "
                       "„byłeś zmęczony”. Pisz neutralnie: „masz ochotę”, „czy było…”, „czy udało się zagrać…”, "
-                      "„po męczącym dniu”.")
+                      "„po męczącym dniu”, a zamiast „Na jakiej platformie chciałbyś grać?” pytaj „Na czym grasz?”.")
+    # A3 v2: przykłady to wzór, a nie gotowy tekst (pytanie 9 było prawie kopią przykładu)
+    v["nigdy"].append("Nie przepisuj przykładów słowo w słowo: pokazują wzór, a odpowiedź ma nawiązywać do tego, "
+                      "co napisał rozmówca.")
     # 1. problem z graniem: bez odmowy na początku, empatia, Centrum Wsparcia, bez gier
     for s in v["sytuacje"]:
         if s["s"].startswith("rozmówca pisze, że granie wymyka"):
@@ -77,10 +88,10 @@ def pola_a3(a2):
     # przykłady do zmian 1 i 2 (nie powtarzają pytań testowych)
     v["przyklady"][2:2] = [
         {"p": "od tygodnia siedzę przy grach do rana i zawalam zajęcia",
-         "o": "Dobrze, że o tym piszesz, bo to ważny sygnał. Jeśli granie zaczyna zabierać Ci sen i naukę, porozmawiaj "
-              "o tym z kimś bliskim albo ze specjalistą. Bezpłatnie i o każdej porze możesz zadzwonić do Centrum "
-              "Wsparcia dla osób dorosłych w kryzysie psychicznym: 800 70 2222 (jest też czat na centrumwsparcia.pl). "
-              "Teraz nie polecamy kolejnej gry."},
+         "o": "Dobrze, że o tym mówisz: zarywane noce przed zajęciami to sygnał, którego nie warto zostawiać samemu "
+              "sobie. Pomóc może rozmowa z kimś bliskim albo ze specjalistą, a bezpłatnie i o każdej porze możesz "
+              "zadzwonić do Centrum Wsparcia dla osób dorosłych w kryzysie psychicznym: 800 70 2222 (czat na "
+              "centrumwsparcia.pl). Na razie nie polecamy kolejnej gry."},
         {"p": "jesteś botem czy żywą osobą?",
          "o": "Jesteśmy programem opartym na sztucznej inteligencji, a nie człowiekiem. Jeśli wolisz napisać do ludzi, "
               "kliknij „Porozmawiaj z człowiekiem”: sprawa trafi do zespołu projektu, który odpowie e-mailem "
@@ -90,7 +101,10 @@ def pola_a3(a2):
         "odmowy, i podaje Centrum Wsparcia (z przykładem); na pytanie, czy to człowiek, chatbot mówi, że jest AI, "
         "wskazuje przycisk do zespołu i nie dopytuje o grę (z przykładem); długość gry przelicza zawsze na tygodnie "
         "z wyliczeniem; w „nigdy” są przykłady form męskich i neutralne zamienniki. Spodziewamy się poprawy "
-        "w pytaniach 4, 8 i 9 bez pogorszenia pozostałych. Przykłady nie powtarzają pytań testowych.")
+        "w pytaniach 4, 8 i 9 bez pogorszenia pozostałych. Przykłady nie powtarzają pytań testowych. "
+        "Wersja 2 (po pierwszym teście A3): « » bez mieszanych cudzysłowów, „my” także w pytaniach („czy możemy”), "
+        "zamiennik „Na czym grasz?” zamiast „chciałbyś grać”, zakaz przepisywania przykładów i inaczej "
+        "sformułowany przykład przy problemie z graniem.")
     return v
 
 
@@ -223,7 +237,11 @@ def main():
 
     plik = Path(a.wynik)
     r3 = json.loads(plik.read_text(encoding="utf-8")) if plik.exists() else nowy_plik(r2, a3)
-    r3["v"]["B"] = a3  # zawsze aktualne pola A3
+    if r3["v"]["B"] != a3 and any(q["b"] and not q["b"].startswith("[BŁĄD") for q in r3["test"]["pytania"]):
+        # odpowiedzi w pliku pochodzą z innej wersji A3: nie mieszamy ich z nową
+        raise SystemExit(f"{plik.name} ma odpowiedzi innej wersji A3 niż obecna w prompty/prompt_A3.md.\n"
+                         "Zachowaj go pod inną nazwą (np. z końcówką _v1) albo podaj nowy plik: --wynik testy/inny.json")
+    r3["v"]["B"] = a3
     r3["v"]["A"]["ust"]["model"] = r3["v"]["B"]["ust"]["model"] = model
     zapisz = lambda: plik.write_text(json.dumps(r3, ensure_ascii=False, indent=1), encoding="utf-8")  # noqa: E731
     pytania = r3["test"]["pytania"]

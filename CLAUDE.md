@@ -156,7 +156,8 @@ Odtwórz zestaw testów na fałszywym serwerze modelu (punkt 6). Testy mają prz
 ## 12. Stan prac (3.12.2026)
 - Zrobione: Z1 (GitHub), Z2 (Streamlit: okno ustawień zamiast panelu, kafelki, karty gier z okładkami ze Steama, półka z grami z lotem okładki, wygląd w `wyglad.py`/`wyglad.css`).
 - Poprawki prowadzącej z 2.12 (`POPRAWKI_PROWADZACEJ_2026-12-02.md`): długości 17 gier sprawdzone w HowLongToBeat; czasy oczekiwania 10 s / 45 s (US_020) w kodzie i w `testy/test_czasu.py`; prompt A3 (Z4) jako pola kreatora w `testy/test_runda3.py`, z których składa się `prompty/prompt_A3.md`; skrypt rundy 3.
-- Czeka na Jakuba: uruchomienie `testy/test_runda3.py` z kluczem i ocena na stronie pracowni. Ryzyko: pełny prompt A3 ma ok. 7,4 tys. tokenów (A2 ok. 6,8 tys.), a limit to 8 tys. na minutę razem z rezerwą na odpowiedź; przy HTTP 413 skrypt kończy z wyjaśnieniem.
+- Test A3 wersja 1 (3.12, uruchomił Jakub): `testy/pracownia_promptu_Jakuby_A3_v1.json`, 11 odpowiedzi, bez odrzucenia za limit (prompt ok. 7,4 tys. tokenów przeszedł). Widoczne błędy: „chciałbyś” (5), „czy mogę” (6, 10), mieszane cudzysłowy przy tytułach (3), odpowiedź 9 prawie kopią przykładu.
+- A3 wersja 2 (poprawki tych błędów, ok. 7,5 tys. tokenów) czeka na ponowny test: `DORADCA_KLUCZ=… python testy/test_runda3.py` (wynik w `pracownia_promptu_Jakuby_A3.json`), potem ocena zespołu na stronie pracowni.
 - A3 jest do wyboru w oknie ustawień; domyślna zostaje A2, dopóki test rundy 3 nie pokaże, że A3 jest lepsza.
 - Zdanie „podaj kontakt do pracownika” w A2/A3 pochodzi ze stałego szablonu kreatora (pole `ai`), więc w A3 zasada „przycisk do zespołu, bez pytania o grę” jest w „Trudnych sytuacjach” i w przykładzie.
 - Dalej według listy: Z3 (FR_001–FR_009), Z5 (testy automatyczne), Z6 (wdrożenie na Streamlit Community Cloud).
