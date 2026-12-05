@@ -714,6 +714,14 @@ class Poprawki(ZSerwerem):
         self.assertIn('href="https://www.minecraft.net/"', html)
         self.assertIn('rel="noopener noreferrer"', html)
 
+    def test_a4_krotsza_od_a3_i_zgodna_z_polami(self):  # Z8: poprawki A3 bez wydłużania promptu
+        wynik = subprocess.run([sys.executable, str(KATALOG / "test_runda4.py"), "--sprawdz"], capture_output=True,
+                               text=True, cwd=KATALOG.parent)
+        self.assertEqual(wynik.returncode, 0, wynik.stdout + wynik.stderr)
+        self.assertLess(len(chatbot.PROMPTY["A4"]), len(chatbot.PROMPTY["A3"]))
+        self.assertIn("{{informacje}}", chatbot.PROMPTY["A4"])
+        self.assertIn("nie zakładaj żadnego czasu tygodniowego", chatbot.PROMPTY["A4"])
+
     def test_us029_zadna_posiadana_nie_pasuje_mowi_to(self):
         # Baldur's Gate 3: sesja 120 min, skupienie 3; przy 15 min i dużym zmęczeniu nie pasuje
         nlu = nlu_wynik(czas_min=15, zmeczenie="wysokie", platformy=["PC"], posiadane_gry=["Baldur's Gate 3"])
