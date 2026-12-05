@@ -71,7 +71,7 @@ class ZSerwerem(unittest.TestCase):
         cls.serwer.shutdown()
 
     def setUp(self):
-        falszywy_serwer.TRYB.update(tryb="ok", zapytania=0, opoznienie=0.0)
+        falszywy_serwer.TRYB.update(tryb="ok", zapytania=0, opoznienie=0.0, za_duze_bylo=False, dlugosci=[])
         self.stan = chatbot.nowy_stan()
 
     def napisz(self, wiadomosc, klucz="test"):
@@ -516,9 +516,27 @@ class Awarie(ZSerwerem):
         self.assertEqual(w["tekst"], T["awaria"])
         self.assertTrue(w["czlowiek"])
 
-    def test_za_duze_zapytanie(self):
+    def test_za_duze_zapytanie(self):  # 413 także po ponowieniu: komunikat o awarii, nie wyjątek
         falszywy_serwer.TRYB["tryb"] = "za_duze"
         self.assertEqual(self.napisz("mam godzinę, gram na PC")["tekst"], T["awaria"])
+
+    def test_za_duze_raz_ponawia_krocej(self):  # INNE-6
+        falszywy_serwer.TRYB["tryb"] = "za_duze_raz"
+        for _ in range(3):  # dłuższa historia rozmowy
+            self.napisz("mam godzinę, gram na PC, chcę się odprężyć")
+        falszywy_serwer.TRYB.update(za_duze_bylo=False, dlugosci=[])
+        w = self.napisz("coś innego")
+        self.assertTrue(w["propozycje"])
+        pierwsze, drugie = falszywy_serwer.TRYB["dlugosci"][:2]
+        self.assertLess(drugie, pierwsze * 0.9)  # ponowione zapytanie jest krótsze (o ok. 15%: 3 opisy gier i 6 wiadomości mniej)
+
+    def test_skroc_informacje_zostawia_trzy_gry(self):
+        stan = stan_z(platformy=["PC"], czas_min=60)
+        kand = chatbot.dobierz(stan)
+        info = "Uwaga dla modelu.\n" + "\n".join(chatbot.opis_gry(g, stan) for g in kand)
+        krotkie = chatbot.skroc_informacje(info, kand)
+        self.assertTrue(krotkie.startswith("Uwaga dla modelu."))
+        self.assertEqual(krotkie.count("«"), 3)
 
     def test_krotki_limit_czeka_i_ponawia(self):
         falszywy_serwer.TRYB["tryb"] = "limit_raz"
@@ -765,6 +783,77 @@ class Poprawki(ZSerwerem):
 
     def test_us011_przycisk_z_gra_spoza_ostatnich_idzie_do_nlu(self):
         self.assertIsNone(chatbot._z_przycisku(self.stan, "Nie chcę «Hades»"))
+
+
+class ZmianaWzgledna(ZSerwerem):
+    """US_012: „coś spokojniejszego / krótszego” względem poprzednich propozycji."""
+
+    def pierwsze(self, **sloty):
+        sloty = {"platformy": ["PC"], "czas_min": 60, **sloty}
+        w = self.z_nlu("mam godzinę, gram na PC", nlu_wynik(**sloty))
+        self.assertTrue(w["propozycje"])
+        return [G(t) for t in w["propozycje"]]
+
+    def test_spokojniejsze_ma_nizsze_tempo(self):
+        poprzednie = self.pierwsze(nastroj=["wyzwanie"])
+        ref = max(g["tempo"] for g in poprzednie)
+        self.assertEqual(ref, 3)  # propozycje „na wyzwanie” to gry akcji
+        w = self.z_nlu("coś spokojniejszego", nlu_wynik("popraw_propozycje"))
+        self.assertTrue(w["propozycje"])
+        for t in w["propozycje"]:
+            self.assertLess(G(t)["tempo"], ref, t)
+            self.assertNotIn(G(t)["id"], [g["id"] for g in poprzednie])
+        self.assertIn("tempo niższe niż 3/3", w["profil"])
+
+    def test_krotsza_gra_ma_krotszy_watek_glowny(self):
+        poprzednie = self.pierwsze(nastroj=["wciagniecie"])
+        ref = max(g["dlugosc_glowna_h"] for g in poprzednie if not g["bez_konca"])
+        w = self.z_nlu("a coś krótszego?", nlu_wynik("popraw_propozycje"))
+        self.assertTrue(w["propozycje"])
+        for t in w["propozycje"]:
+            self.assertFalse(G(t)["bez_konca"], t)
+            self.assertLess(G(t)["dlugosc_glowna_h"], ref, t)
+
+    def test_krotsza_sesja(self):
+        poprzednie = self.pierwsze()
+        ref = max(g["sesja_min"] for g in poprzednie)
+        w = self.z_nlu("wolę krótsze sesje", nlu_wynik("popraw_propozycje"))
+        self.assertEqual(list(self.stan["limity"]), ["sesja_min"])  # krótsza sesja to nie krótsza gra
+        for t in w["propozycje"]:
+            self.assertLess(G(t)["sesja_min"], ref, t)
+
+    def test_warunek_zostaje_i_mozna_go_znieść(self):
+        self.pierwsze(nastroj=["wyzwanie"])
+        self.z_nlu("coś spokojniejszego", nlu_wynik("popraw_propozycje"))
+        w = self.z_nlu("coś innego", nlu_wynik("popraw_propozycje"))
+        self.assertTrue(all(G(t)["tempo"] < 3 for t in w["propozycje"]))
+        self.z_nlu("jednak coś bardziej dynamicznego", nlu_wynik("popraw_propozycje"))
+        self.assertEqual(self.stan["limity"], {})
+
+    def test_bez_poprzednich_propozycji_nie_ma_warunku(self):
+        self.z_nlu("coś spokojniejszego na PC", nlu_wynik(platformy=["PC"], czas_min=60))
+        self.assertEqual(self.stan["limity"], {})
+
+    def test_negatywny_nie_ma_spokojniejszej_pyta_o_warunek(self):
+        self.pierwsze(nastroj=["odprezenie"], zmeczenie="wysokie")
+        self.stan["ostatnie"] = [G("A Short Hike")["id"], G("Unpacking")["id"]]  # tempo 1/3: spokojniej się nie da
+        w = self.z_nlu("coś spokojniejszego", nlu_wynik("popraw_propozycje"))
+        self.assertEqual(w["intencja"], "brak_gier")
+        self.assertIn("nie ma spokojniejszej gry", w["tekst"])
+        self.assertIn("(czas na sesję: ok. 60 min; zmęczenie: wysokie; nastrój: odprężenie; platformy: PC)", w["tekst"])
+        self.assertIn("Z którego warunku możesz zrezygnować?", w["tekst"])
+        self.assertEqual(w["przyciski"], ["Nie musi być spokojniejsza"])
+        self.assertEqual(w["propozycje"], [])
+        zapytania = falszywy_serwer.TRYB["zapytania"]
+        w = self.napisz("Nie musi być spokojniejsza")  # przycisk działa bez rozpoznawania przez model
+        self.assertEqual(falszywy_serwer.TRYB["zapytania"], zapytania + 1)
+        self.assertEqual(self.stan["limity"], {})
+        self.assertTrue(w["propozycje"])
+
+    def test_teksty_bez_form_meskich(self):
+        for z in chatbot.ZMIANY:
+            self.assertNotRegex(z[3], r"(ł|ny|ty)eś\b")
+        self.assertIn("nie proponowaliśmy", T["brak_zmiany"])
 
 
 class Gatunek(ZSerwerem):

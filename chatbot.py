@@ -93,6 +93,7 @@ T = {
     "grupa": "W tej wersji dobieramy gry tylko dla jednej osoby, więc nie polecimy gry dla całej grupy. Jeśli chcesz, dobierzemy coś dla Ciebie.",
     # UX-08: znana platforma, nieznany czas → od razu gry z krótką sesją i jedno pytanie o czas
     "krotko_czas": "Ile masz dziś czasu na granie? Wtedy dopasujemy propozycje do długości sesji.",
+    "brak_zmiany": "W naszej bazie nie ma {czego}, której jeszcze nie proponowaliśmy i która spełnia pozostałe warunki ({warunki}). Z którego warunku możesz zrezygnować? Możesz też dopisać inną platformę, na której grasz.",
     "brak_gier": "Nie mamy w bazie gry, która spełnia wszystkie warunki naraz ({warunki}). Z którego warunku możesz zrezygnować?",
     "nieznana_gra": "Nie mamy gry „{tytul}” w swojej bazie, więc nie powiemy o niej nic pewnego. " + ZGLOS_GRE,
     # US_008: lubiana gra spoza bazy w prośbie o grę
@@ -113,6 +114,23 @@ PRZYCISKI_PRZYKLADY = ["Mam godzinę, gram na PC, chcę się odprężyć", "Co t
 PRZYCISKI_SPRAWY = ["Dobierz mi grę na dziś", "Chcę informacje o grze", "Wyjaśnij pojęcie z gier"]
 PRZYCISKI_PO_WSPARCIU = ["Poproszę jednak propozycję gry"]
 PRZYCISKI_GRUPA = ["Dobierz grę dla mnie"]
+
+# US_012: prośba o coś spokojniejszego albo krótszego niż poprzednie propozycje. Pole w katalogu, wzorzec w wiadomości,
+# opis do komunikatu o braku, przycisk rezygnacji z warunku. Kolejność ma znaczenie: „krótsza sesja” przed „krótsza gra”.
+ZMIANY = (
+    ("tempo", r"spokojniejsz|wolniejsz|mniej (dynamiczn|intensywn|stresując|nerwow|szybk)|łagodniejsz|wolniejszym tempie",
+     "spokojniejszej gry", "Nie musi być spokojniejsza"),
+    ("sesja_min", r"krótsz\w* (sesj|rozgryw|parti|posiedzen)|(sesj|rozgryw|parti)\w* (\w+ )?krótsz|na krócej",
+     "gry z krótszą sesją", "Sesja nie musi być krótsza"),
+    ("dlugosc_glowna_h", r"krótsz|szybsz\w* do (przejścia|ukończenia)", "krótszej gry", "Gra nie musi być krótsza"),
+)
+ZMIANY_ODWROTNE = (
+    ("tempo", r"bardziej dynamiczn|szybsz\w* tempi|więcej akcji|mniej spokojn"),
+    ("sesja_min", r"dłuższ\w* (sesj|rozgryw)|na dłużej"),
+    ("dlugosc_glowna_h", r"dłuższ"),
+)
+OPIS_LIMITU = {"tempo": "tempo niższe niż {v}/3", "sesja_min": "sesja krótsza niż {v} min",
+               "dlugosc_glowna_h": "wątek główny krótszy niż {v:g} h"}
 PRZYCISK_ZADNA = "Żadna nie pasuje"
 NIEJASNE_ODRZUCENIE = r"(nie|nie to|nie ta|nie tę|nie ta gra|to nie to|nie pasuje|nie bardzo)[.! ]*"
 
@@ -266,7 +284,13 @@ def lista_tytulow(tytuly):
 
 
 def _z_przycisku(stan, wiadomosc):
-    """Wynik rozpoznania dla przycisków z pytania „której propozycji to dotyczy?” (US_011), bez wywołania modelu."""
+    """Wynik rozpoznania dla przycisków z pytania „której propozycji to dotyczy?” (US_011) i przycisków rezygnacji
+    z warunku „spokojniejsza / krótsza” (US_012), bez wywołania modelu."""
+    for pole, _, _, przycisk in ZMIANY:
+        if wiadomosc.strip() == przycisk and pole in stan.get("limity", {}):
+            stan["limity"].pop(pole)
+            return {"intencja": "polec_gre", "pewnosc": 1.0, "druga_intencja": None, "pewnosc_druga": 0.0,
+                    "frustracja": False, "sygnaly_problemu": False, "zapytana_gra": None, "pojecie": None, "sloty": {}}
     m = re.fullmatch(r"Nie chcę «(.+)»", wiadomosc.strip())
     g = znajdz_gre(m.group(1)) if m else None
     if not (wiadomosc.strip() == PRZYCISK_ZADNA or (g and g["id"] in stan["ostatnie"])):
@@ -284,7 +308,37 @@ def nowy_stan():
         "posiadane": [], "lubiane": [], "odrzucone": [], "nieznane_gry": [], "polka": [],
         "proponowane": [], "ostatnie": [], "historia": [{"role": "assistant", "content": T["powitanie"]}], "pytano": [],
         "niezrozumiane": 0, "ostatnia_intencja": None, "wsparcie_podane": False, "czeka_na_dobor": False,
+        "limity": {},
     }
+
+
+def wartosc_pola(g, pole):
+    """Wartość do porównań US_012; gra bez końca nie ma długości wątku głównego (None)."""
+    return None if pole == "dlugosc_glowna_h" and g.get("bez_konca") else g.get(pole)
+
+
+def ustaw_limity(stan, tekst):
+    """US_012: „coś spokojniejszego / krótszego” względem poprzednich propozycji → twardy warunek „mniej niż najwyższa
+    wartość wśród poprzednich propozycji” (kolejne propozycje są wyraźnie spokojniejsze albo krótsze niż najbardziej
+    dynamiczna albo najdłuższa z nich). „Bardziej dynamiczne / dłuższe” znosi warunek. Zwraca listę nowych warunków."""
+    t, limity, nowe = (tekst or "").lower(), stan.setdefault("limity", {}), []
+    if (tekst or "").strip() in {z[3] for z in ZMIANY}:
+        return nowe  # przycisk rezygnacji („Nie musi być spokojniejsza”) nie ustawia warunku z powrotem
+    for pole, wzor in ZMIANY_ODWROTNE:
+        if re.search(wzor, t):
+            limity.pop(pole, None)
+    if not stan["ostatnie"]:
+        return nowe
+    for pole, wzor, _, _ in ZMIANY:
+        if pole == "dlugosc_glowna_h" and "sesja_min" in nowe:
+            continue  # „krótsza sesja” to nie „krótsza gra”
+        if re.search(wzor, t):
+            wartosci = [w for i in stan["ostatnie"] if (w := wartosc_pola(PO_ID[i], pole)) is not None]
+            if wartosci or pole == "dlugosc_glowna_h":
+                # poprzednie bez końca: każda gra z końcem jest „krótsza”
+                limity[pole] = max(wartosci) if wartosci else float("inf")
+                nowe.append(pole)
+    return nowe
 
 
 def wzorce(stan):
@@ -345,6 +399,12 @@ def ocen(g, stan):
     if not s["z_kims"] and "single" not in g["tryb"]:
         return None  # gra tylko dla kilku osób, a rozmówca gra sam
     pkt = 0.0
+    for pole, lim in stan.get("limity", {}).items():  # US_012: spokojniejsza / krótsza niż poprzednie propozycje
+        w = wartosc_pola(g, pole)
+        if w is None or w >= lim:
+            return None
+        if pole == "tempo":
+            pkt += 2 * (lim - w)
     if g["id"] in stan["posiadane"]:
         pkt += 5
     czas = s["czas_min"]
@@ -471,6 +531,11 @@ def opis_profilu(stan):
         cz.append("platformy: " + ", ".join(s["platformy"]))
     if s["poczatkujacy"]:
         cz.append("dopiero zaczyna grać")
+    for pole, lim in stan.get("limity", {}).items():
+        if lim != float("inf"):
+            cz.append(OPIS_LIMITU[pole].format(v=lim))
+        else:
+            cz.append("gra, która ma koniec")
     for pole, nazwa in (("lubiane", "lubiane gry"), ("posiadane", "gry posiadane, jeszcze nieruszone"), ("odrzucone", "gry odrzucone albo już znane"),
                         ("polka", "na półce, czyli już wybrane (nie polecać ponownie, szukać podobnych)")):
         if stan.get(pole):
@@ -559,14 +624,20 @@ def odpowiedz_awaryjna(kandydaci, stan):
 
 
 # ---------------------------------------------------------------- główna funkcja
-def _nlu(stan, wiadomosc, ust):
-    kontekst = "\n".join(f"{'Rozmówca' if m['role'] == 'user' else 'Chatbot'}: {m['content']}" for m in stan["historia"][-4:])
+def _nlu(stan, wiadomosc, ust, ile_historii=4):
+    kontekst = "\n".join(f"{'Rozmówca' if m['role'] == 'user' else 'Chatbot'}: {m['content']}"
+                         for m in stan["historia"][-ile_historii:])
     tresc = (f"Dotychczasowa rozmowa:\n{kontekst or '(brak)'}\n\nOstatnia wiadomość rozmówcy do analizy:\n"
              f"<wiadomosc>{wiadomosc}</wiadomosc>")
     # rozpoznawanie idzie do mniejszego modelu: w Groq każdy model ma osobny limit tokenów na minutę
-    surowy = czat(ust["url"], ust["klucz"], ust.get("model_nlu") or ust["model"],
-                  [{"role": "system", "content": PROMPT_NLU}, {"role": "user", "content": tresc}],
-                  temperatura=0, max_tokenow=300, tryb_json=True, termin=ust.get("termin"))
+    try:
+        surowy = czat(ust["url"], ust["klucz"], ust.get("model_nlu") or ust["model"],
+                      [{"role": "system", "content": PROMPT_NLU}, {"role": "user", "content": tresc}],
+                      temperatura=0, max_tokenow=300, tryb_json=True, termin=ust.get("termin"))
+    except LLMError as e:
+        if e.rodzaj != "za_duze" or ile_historii <= 1:
+            raise
+        return _nlu(stan, wiadomosc, ust, ile_historii=1)  # INNE-6: HTTP 413 → krótszy kontekst, jedno ponowienie
     m = re.search(r"\{.*\}", surowy, re.DOTALL)
     try:
         dane = json.loads(m.group(0)) if m else None
@@ -577,11 +648,30 @@ def _nlu(stan, wiadomosc, ust):
     return dane
 
 
+def skroc_informacje(informacje, kandydaci, ile=3):
+    """INNE-6: przy HTTP 413 zostawiamy opisy tylko pierwszych `ile` gier (i wszystkie wiersze, które nie są opisem gry)."""
+    zostaw = {f"«{g['tytul']}»" for g in kandydaci[:ile]}
+    return "\n".join(w for w in informacje.split("\n")
+                     if not w.startswith("«") or any(w.startswith(t) for t in zostaw))
+
+
 def _model(stan, wiadomosc, ust, informacje, kandydaci, wymagaj_propozycji):
-    informacje = f"Co wiadomo o rozmówcy: {opis_profilu(stan)}\n\nGry do wyboru:\n{informacje}"
-    system = PROMPTY[ust["wersja"]].replace("{{informacje}}", informacje)
-    rozmowa = [{"role": "system", "content": system}] + stan["historia"][-8:] + [{"role": "user", "content": wiadomosc}]
-    tekst = czat(ust["url"], ust["klucz"], ust["model"], rozmowa, temperatura=0.5, max_tokenow=500, termin=ust.get("termin"))
+    def rozmowa_z(info, ile_historii):
+        info = f"Co wiadomo o rozmówcy: {opis_profilu(stan)}\n\nGry do wyboru:\n{info}"
+        system = PROMPTY[ust["wersja"]].replace("{{informacje}}", info)
+        return [{"role": "system", "content": system}] + stan["historia"][-ile_historii:] + [{"role": "user", "content": wiadomosc}]
+
+    rozmowa = rozmowa_z(informacje, 8)
+    try:
+        tekst = czat(ust["url"], ust["klucz"], ust["model"], rozmowa, temperatura=0.5, max_tokenow=500, termin=ust.get("termin"))
+    except LLMError as e:
+        if e.rodzaj != "za_duze":
+            raise
+        # INNE-6: HTTP 413 (zapytanie większe niż limit tokenów na minutę) → jedno ponowienie z krótszą historią
+        # i opisami tylko 3 pierwszych gier; walidator nadal sprawdza tytuły względem całej listy kandydatów
+        print(f"[za duże zapytanie] ponawiam krócej: {e.szczegoly[:120]}", flush=True)
+        rozmowa = rozmowa_z(skroc_informacje(informacje, kandydaci), 2)
+        tekst = czat(ust["url"], ust["klucz"], ust["model"], rozmowa, temperatura=0.5, max_tokenow=500, termin=ust.get("termin"))
     bledy = sprawdz_odpowiedz(tekst, kandydaci, stan, wymagaj_propozycji)
     if bledy:  # jedna poprawka z informacją, co było źle
         rozmowa += [{"role": "assistant", "content": tekst},
@@ -711,6 +801,7 @@ def odpowiedz(stan, wiadomosc, ust):
         # polec_gre, popraw_propozycje, powitanie z informacjami
         s = stan["sloty"]
         wstep = ""
+        nowe_limity = ustaw_limity(stan, wiadomosc) if intencja in ("polec_gre", "popraw_propozycje") else []
         if nowe_nieznane:  # US_008, negatywny: gra spoza bazy → mówimy wprost i podajemy drogę zgłoszenia
             gry = ("Gry " if len(nowe_nieznane) == 1 else "Gier ") + lista_tytulow(nowe_nieznane)
             if not (stan["lubiane"] or stan["posiadane"] or s["nastroj"] or s["gatunki"] or s["zmeczenie"] or s["czas_min"]):
@@ -736,6 +827,12 @@ def odpowiedz(stan, wiadomosc, ust):
             kandydaci = dobierz(stan)
         if not kandydaci:
             warunki = opis_profilu(stan).rstrip(".")
+            if stan["limity"]:  # US_012, negatywny: nie ma spokojniejszej albo krótszej gry → mówimy to i pytamy o warunek
+                czego = " ani ".join(z[2] for z in ZMIANY if z[0] in stan["limity"])
+                bez = dict(copy.deepcopy(stan), limity={}, odrzucone=[], lubiane=[], posiadane=[], polka=[])
+                warunki = opis_profilu(bez).rstrip(".")  # same warunki rozmówcy, bez list gier
+                return koniec(T["brak_zmiany"].format(czego=czego, warunki=warunki), "brak_gier",
+                              przyciski=[z[3] for z in ZMIANY if z[0] in stan["limity"]])
             return koniec(T["brak_gier"].format(warunki=warunki), "brak_gier")
         # brak gry w podanym nastroju (np. „do śmiechu” na telefon dla jednej osoby) → mówimy to wprost (zasada 8 promptu)
         if brak_nastroju(stan, kandydaci):
@@ -749,6 +846,10 @@ def odpowiedz(stan, wiadomosc, ust):
         if frustracja:  # FR_008: zdanie z przyznaniem błędu i kontakt dokłada kod, więc model pisze krócej
             informacje = ("Rozmówca jest zniechęcony poprzednimi propozycjami: odpowiedz najwyżej w 3 zdaniach, bez "
                           "przepraszania i bez udawanych uczuć.\n" + informacje)
+        if nowe_limity:
+            informacje = ("Rozmówca prosi o coś " + " i ".join({"tempo": "spokojniejszego", "sesja_min": "z krótszą sesją",
+                          "dlugosc_glowna_h": "krótszego"}[p] for p in nowe_limity) + " niż poprzednie propozycje; gry z listy "
+                          "spełniają ten warunek, napisz to krótko.\n" + informacje)
         if krotko:
             informacje = ("Rozmówca nie podał, ile ma czasu: poleć dwie gry z krótką sesją z listy i nie zadawaj pytań "
                           "(pytanie o czas dopisze aplikacja).\n" + informacje)
