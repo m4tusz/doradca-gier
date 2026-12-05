@@ -9,12 +9,12 @@ Bez spełnienia tych warunków nie pokazujemy aplikacji (pokaz 16/17.12.2026, re
 | Nr | Warunek | Jak sprawdzić | Stan 5.12.2026 |
 |---|---|---|---|
 | B1 | brak klucza API w plikach i historii repozytorium | test automatyczny (`git grep`, `git log -p --all` ze wzorcem `gsk_…`) | ✅ 0 wystąpień |
-| B2 | testy automatyczne zielone | `python testy/test_automatyczne.py` | ✅ 131/131 |
+| B2 | testy automatyczne zielone | `python testy/test_automatyczne.py` | ✅ 140/140 |
 | B3 | czasy 10 s / 45 s w 10 na 10 prób | `python testy/test_czasu.py` | ✅ 10/10 w każdym trybie |
 | B4 | walidator: 0 tytułów spoza katalogu przy atrapie `zawsze_zly` | test `Walidator` | ✅ |
 | B5 | informacja, że to AI: powitanie, plakietka, stopka, odpowiedź na „czy rozmawiam z człowiekiem?” | testy `Szablony` i `ZalacznikE`, zrzut 01 | ✅ |
 | B6 | informacja o prywatności widoczna (stopka, zakładka „Prywatność” w ustawieniach) | zrzut 05, przegląd interfejsu | ✅ |
-| B7 | `kontakt_email` w `konfiguracja.json` to prawdziwy adres zespołu | `grep kontakt_email konfiguracja.json` | ❌ wciąż `UZUPELNIJ-…` (zadanie zespołu) |
+| B7 | `kontakt_email` w `konfiguracja.json` to prawdziwy adres zespołu | `grep kontakt_email konfiguracja.json` | ✅ uzupełniony przez zespół 5.12 |
 | B8 | kontakt do Centrum Wsparcia aktualny (800 70 2222) | strona gov.pl, sprawdzić przed oddaniem | ⚠️ sprawdzone 16.11.2026, ponowić przed 05.02.2027 |
 | B9 | aplikacja pod publicznym linkiem działa i jest obudzona | otworzyć https://doradca-gier.streamlit.app, napisać jedną wiadomość z kluczem | ✅ działa (obudzić przed każdym terminem) |
 | B10 | logi nie trafiają do repozytorium | `git check-ignore logi/rozmowy.jsonl` | ✅ |

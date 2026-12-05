@@ -31,11 +31,11 @@ Zatrzymanie: Ctrl+C w terminalu.
 
 W jednym terminalu `python testy/falszywy_serwer.py`, w drugim `DORADCA_API_URL=http://127.0.0.1:8765 streamlit run app.py`.
 Jako klucz wpisz cokolwiek (klucz `zly` sprawdza komunikat o złym kluczu). Odpowiedzi atrapy nie są odpowiedziami modelu.
-Tryby atrapy (`--tryb`): `ok`, `zly_tytul`, `zawsze_zly`, `awaria`, `limit_raz`, `limit_dlugi`, `wolno` (odpowiedź po 15 s), `zawieszony` (po 60 s), `za_duze` (HTTP 413).
+Tryby atrapy (`--tryb`): `ok`, `zly_tytul`, `zawsze_zly`, `awaria`, `limit_raz`, `limit_dlugi`, `wolno` (odpowiedź po 15 s), `zawieszony` (po 60 s), `za_duze` (HTTP 413 zawsze), `za_duze_raz` (HTTP 413 przy pierwszym zapytaniu o odpowiedź).
 
 ### Testy automatyczne
 
-Przed każdym commitem: `python testy/test_automatyczne.py` (131 testów na atrapie, bez klucza, kilka sekund). Dobór gier na 50 rozmowach „wieczór po pracy”: `python testy/ocena_wieczor.py`. Kontrast kolorów: `python testy/kontrast.py`. Czasy odpowiedzi i oceny z logów: `python testy/raport_logow.py`.
+Przed każdym commitem: `python testy/test_automatyczne.py` (140 testów na atrapie, bez klucza, kilka sekund). Dobór gier na 50 rozmowach „wieczór po pracy”: `python testy/ocena_wieczor.py`. Kontrast kolorów: `python testy/kontrast.py`. Czasy odpowiedzi i oceny z logów: `python testy/raport_logow.py`.
 
 ### Czasy oczekiwania (US_020)
 
