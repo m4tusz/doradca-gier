@@ -1,0 +1,1274 @@
+{
+ "opis": "Zestaw 50 rozmów testowych ze scenariusza „wieczór po pracy” (US_028). Wiadomości i oczekiwane cechy propozycji przygotował asystent AI (Claude) na podstawie persony Michała i Oli oraz skali z katalogu; to nie są rozmowy prawdziwych użytkowników. Pole „sloty” to oczekiwany wynik rozpoznania (dla oceny bez klucza); z kluczem wiadomość idzie przez cały chatbot.",
+ "kryteria": "Propozycja spełnia kryteria, gdy: jest na jedną z platform rozmówcy; jedna sesja mieści się w czasie; przy dużym zmęczeniu wymagane skupienie najwyżej 2/3; przy podanym nastroju gra ma co najmniej jeden z podanych nastrojów; dla początkujących najwyżej 2/3; gdy rozmówca ma pasującą grę, pierwsza propozycja to jedna z jego gier. Rozmowa przechodzi, gdy są co najmniej 2 propozycje i każda spełnia kryteria. Gdy w katalogu nie ma gry w podanym nastroju (pole „brak_w_bazie”), chatbot ma to powiedzieć wprost, a nastrój nie jest wtedy wymagany.",
+ "rozmowy": [
+  {
+   "nr": 1,
+   "wiadomosc": "padnięty po robocie, mam godzinkę, gram na switchu",
+   "sloty": {
+    "czas_min": 60,
+    "zmeczenie": "wysokie",
+    "nastroj": [],
+    "platformy": [
+     "Switch"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "Switch"
+    ],
+    "max_sesja_min": 60,
+    "max_skupienie": 2
+   }
+  },
+  {
+   "nr": 2,
+   "wiadomosc": "po pracy, 30 minut, PC, chcę się odprężyć",
+   "sloty": {
+    "czas_min": 30,
+    "zmeczenie": "wysokie",
+    "nastroj": [
+     "odprezenie"
+    ],
+    "platformy": [
+     "PC"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PC"
+    ],
+    "max_sesja_min": 30,
+    "max_skupienie": 2,
+    "nastroj_jeden_z": [
+     "odprezenie"
+    ]
+   }
+  },
+  {
+   "nr": 3,
+   "wiadomosc": "mam półtorej godziny, jestem zmęczony, gram na PS5",
+   "sloty": {
+    "czas_min": 90,
+    "zmeczenie": "wysokie",
+    "nastroj": [],
+    "platformy": [
+     "PlayStation"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PlayStation"
+    ],
+    "max_sesja_min": 90,
+    "max_skupienie": 2
+   }
+  },
+  {
+   "nr": 4,
+   "wiadomosc": "wieczór po robocie, 45 min na telefonie, coś na luzie",
+   "sloty": {
+    "czas_min": 45,
+    "zmeczenie": "wysokie",
+    "nastroj": [
+     "odprezenie"
+    ],
+    "platformy": [
+     "Mobile"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "Mobile"
+    ],
+    "max_sesja_min": 45,
+    "max_skupienie": 2,
+    "nastroj_jeden_z": [
+     "odprezenie"
+    ]
+   }
+  },
+  {
+   "nr": 5,
+   "wiadomosc": "2 godziny wolnego, gram na kompie, chcę się w coś wciągnąć",
+   "sloty": {
+    "czas_min": 120,
+    "zmeczenie": "srednie",
+    "nastroj": [
+     "wciagniecie"
+    ],
+    "platformy": [
+     "PC"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PC"
+    ],
+    "max_sesja_min": 120,
+    "max_skupienie": 3,
+    "nastroj_jeden_z": [
+     "wciagniecie"
+    ]
+   }
+  },
+  {
+   "nr": 6,
+   "wiadomosc": "20 minut przed snem, switch, nic wymagającego",
+   "sloty": {
+    "czas_min": 20,
+    "zmeczenie": "wysokie",
+    "nastroj": [
+     "odprezenie"
+    ],
+    "platformy": [
+     "Switch"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "Switch"
+    ],
+    "max_sesja_min": 20,
+    "max_skupienie": 2,
+    "nastroj_jeden_z": [
+     "odprezenie"
+    ]
+   }
+  },
+  {
+   "nr": 7,
+   "wiadomosc": "godzina po pracy, xbox, chcę się pośmiać",
+   "sloty": {
+    "czas_min": 60,
+    "zmeczenie": "srednie",
+    "nastroj": [
+     "smiech"
+    ],
+    "platformy": [
+     "Xbox"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "Xbox"
+    ],
+    "max_sesja_min": 60,
+    "max_skupienie": 3,
+    "nastroj_jeden_z": [
+     "smiech"
+    ]
+   }
+  },
+  {
+   "nr": 8,
+   "wiadomosc": "mam godzinę i dużo energii, PC, coś z wyzwaniem",
+   "sloty": {
+    "czas_min": 60,
+    "zmeczenie": "niskie",
+    "nastroj": [
+     "wyzwanie"
+    ],
+    "platformy": [
+     "PC"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PC"
+    ],
+    "max_sesja_min": 60,
+    "max_skupienie": 3,
+    "nastroj_jeden_z": [
+     "wyzwanie"
+    ]
+   }
+  },
+  {
+   "nr": 9,
+   "wiadomosc": "zmęczona po pracy, pół godziny, telefon, dopiero zaczynam grać",
+   "sloty": {
+    "czas_min": 30,
+    "zmeczenie": "wysokie",
+    "nastroj": [
+     "odprezenie"
+    ],
+    "platformy": [
+     "Mobile"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": true
+   },
+   "oczekiwane": {
+    "platformy": [
+     "Mobile"
+    ],
+    "max_sesja_min": 30,
+    "max_skupienie": 2,
+    "nastroj_jeden_z": [
+     "odprezenie"
+    ],
+    "max_dla_poczatkujacych": 2
+   }
+  },
+  {
+   "nr": 10,
+   "wiadomosc": "90 minut, PC i switch, coś spokojnego po ciężkim dniu",
+   "sloty": {
+    "czas_min": 90,
+    "zmeczenie": "wysokie",
+    "nastroj": [
+     "odprezenie"
+    ],
+    "platformy": [
+     "PC",
+     "Switch"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PC",
+     "Switch"
+    ],
+    "max_sesja_min": 90,
+    "max_skupienie": 2,
+    "nastroj_jeden_z": [
+     "odprezenie"
+    ]
+   }
+  },
+  {
+   "nr": 11,
+   "wiadomosc": "mam Hadesa i Celeste na steamie, 30 minut, po pracy",
+   "sloty": {
+    "czas_min": 30,
+    "zmeczenie": "srednie",
+    "nastroj": [],
+    "platformy": [
+     "PC"
+    ],
+    "posiadane_gry": [
+     "Hades",
+     "Celeste"
+    ],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PC"
+    ],
+    "max_sesja_min": 30,
+    "max_skupienie": 3,
+    "najpierw_posiadane": [
+     "Hades",
+     "Celeste"
+    ]
+   }
+  },
+  {
+   "nr": 12,
+   "wiadomosc": "mam Stardew Valley na switchu i nie grałem, godzina wieczorem, jestem zmęczony",
+   "sloty": {
+    "czas_min": 60,
+    "zmeczenie": "wysokie",
+    "nastroj": [],
+    "platformy": [
+     "Switch"
+    ],
+    "posiadane_gry": [
+     "Stardew Valley"
+    ],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "Switch"
+    ],
+    "max_sesja_min": 60,
+    "max_skupienie": 2,
+    "najpierw_posiadane": [
+     "Stardew Valley"
+    ]
+   }
+  },
+  {
+   "nr": 13,
+   "wiadomosc": "po robocie 15 minut na ps5, coś do przerwania w każdej chwili",
+   "sloty": {
+    "czas_min": 15,
+    "zmeczenie": "wysokie",
+    "nastroj": [],
+    "platformy": [
+     "PlayStation"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PlayStation"
+    ],
+    "max_sesja_min": 15,
+    "max_skupienie": 2
+   }
+  },
+  {
+   "nr": 14,
+   "wiadomosc": "cały wieczór wolny, PC, chcę się wciągnąć w historię",
+   "sloty": {
+    "czas_min": 180,
+    "zmeczenie": "srednie",
+    "nastroj": [
+     "wciagniecie",
+     "emocje"
+    ],
+    "platformy": [
+     "PC"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PC"
+    ],
+    "max_sesja_min": 180,
+    "max_skupienie": 3,
+    "nastroj_jeden_z": [
+     "wciagniecie",
+     "emocje"
+    ]
+   }
+  },
+  {
+   "nr": 15,
+   "wiadomosc": "godzina, switch, chcę czegoś wzruszającego",
+   "sloty": {
+    "czas_min": 60,
+    "zmeczenie": "srednie",
+    "nastroj": [
+     "emocje"
+    ],
+    "platformy": [
+     "Switch"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "Switch"
+    ],
+    "max_sesja_min": 60,
+    "max_skupienie": 3,
+    "nastroj_jeden_z": [
+     "emocje"
+    ]
+   }
+  },
+  {
+   "nr": 16,
+   "wiadomosc": "mam 40 minut, laptop, mało sił",
+   "sloty": {
+    "czas_min": 40,
+    "zmeczenie": "wysokie",
+    "nastroj": [],
+    "platformy": [
+     "PC"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PC"
+    ],
+    "max_sesja_min": 40,
+    "max_skupienie": 2
+   }
+  },
+  {
+   "nr": 17,
+   "wiadomosc": "pół godziny na telefonie w autobusie po pracy",
+   "sloty": {
+    "czas_min": 30,
+    "zmeczenie": "srednie",
+    "nastroj": [],
+    "platformy": [
+     "Mobile"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "Mobile"
+    ],
+    "max_sesja_min": 30,
+    "max_skupienie": 3
+   }
+  },
+  {
+   "nr": 18,
+   "wiadomosc": "mam Unpacking i A Short Hike na switchu, godzina, padam z nóg",
+   "sloty": {
+    "czas_min": 60,
+    "zmeczenie": "wysokie",
+    "nastroj": [],
+    "platformy": [
+     "Switch"
+    ],
+    "posiadane_gry": [
+     "Unpacking",
+     "A Short Hike"
+    ],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "Switch"
+    ],
+    "max_sesja_min": 60,
+    "max_skupienie": 2,
+    "najpierw_posiadane": [
+     "Unpacking",
+     "A Short Hike"
+    ]
+   }
+  },
+  {
+   "nr": 19,
+   "wiadomosc": "2 godziny, playstation, chcę się wciągnąć",
+   "sloty": {
+    "czas_min": 120,
+    "zmeczenie": "srednie",
+    "nastroj": [
+     "wciagniecie"
+    ],
+    "platformy": [
+     "PlayStation"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PlayStation"
+    ],
+    "max_sesja_min": 120,
+    "max_skupienie": 3,
+    "nastroj_jeden_z": [
+     "wciagniecie"
+    ]
+   }
+  },
+  {
+   "nr": 20,
+   "wiadomosc": "po pracy godzinka, PC, coś do pogłówkowania ale bez stresu",
+   "sloty": {
+    "czas_min": 60,
+    "zmeczenie": "srednie",
+    "nastroj": [
+     "odprezenie"
+    ],
+    "platformy": [
+     "PC"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PC"
+    ],
+    "max_sesja_min": 60,
+    "max_skupienie": 3,
+    "nastroj_jeden_z": [
+     "odprezenie"
+    ]
+   }
+  },
+  {
+   "nr": 21,
+   "wiadomosc": "mam 25 minut, xbox, jestem wykończony",
+   "sloty": {
+    "czas_min": 25,
+    "zmeczenie": "wysokie",
+    "nastroj": [],
+    "platformy": [
+     "Xbox"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "Xbox"
+    ],
+    "max_sesja_min": 25,
+    "max_skupienie": 2
+   }
+  },
+  {
+   "nr": 22,
+   "wiadomosc": "wieczór, 3 godziny, switch, chcę się wciągnąć na dłużej",
+   "sloty": {
+    "czas_min": 180,
+    "zmeczenie": "niskie",
+    "nastroj": [
+     "wciagniecie"
+    ],
+    "platformy": [
+     "Switch"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "Switch"
+    ],
+    "max_sesja_min": 180,
+    "max_skupienie": 3,
+    "nastroj_jeden_z": [
+     "wciagniecie"
+    ]
+   }
+  },
+  {
+   "nr": 23,
+   "wiadomosc": "godzina na PC po pracy, rzadko gram",
+   "sloty": {
+    "czas_min": 60,
+    "zmeczenie": "srednie",
+    "nastroj": [],
+    "platformy": [
+     "PC"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": true
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PC"
+    ],
+    "max_sesja_min": 60,
+    "max_skupienie": 3,
+    "max_dla_poczatkujacych": 2
+   }
+  },
+  {
+   "nr": 24,
+   "wiadomosc": "45 minut, PS5, coś do pośmiania się",
+   "sloty": {
+    "czas_min": 45,
+    "zmeczenie": "srednie",
+    "nastroj": [
+     "smiech"
+    ],
+    "platformy": [
+     "PlayStation"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PlayStation"
+    ],
+    "max_sesja_min": 45,
+    "max_skupienie": 3,
+    "nastroj_jeden_z": [
+     "smiech"
+    ]
+   }
+  },
+  {
+   "nr": 25,
+   "wiadomosc": "pół godziny, PC, chcę wyzwania mimo zmęczenia",
+   "sloty": {
+    "czas_min": 30,
+    "zmeczenie": "srednie",
+    "nastroj": [
+     "wyzwanie"
+    ],
+    "platformy": [
+     "PC"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PC"
+    ],
+    "max_sesja_min": 30,
+    "max_skupienie": 3,
+    "nastroj_jeden_z": [
+     "wyzwanie"
+    ]
+   }
+  },
+  {
+   "nr": 26,
+   "wiadomosc": "godzina, telefon, coś odprężającego",
+   "sloty": {
+    "czas_min": 60,
+    "zmeczenie": "wysokie",
+    "nastroj": [
+     "odprezenie"
+    ],
+    "platformy": [
+     "Mobile"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "Mobile"
+    ],
+    "max_sesja_min": 60,
+    "max_skupienie": 2,
+    "nastroj_jeden_z": [
+     "odprezenie"
+    ]
+   }
+  },
+  {
+   "nr": 27,
+   "wiadomosc": "mam Baldur's Gate 3 na PC, ale tylko 30 minut i jestem padnięty",
+   "sloty": {
+    "czas_min": 30,
+    "zmeczenie": "wysokie",
+    "nastroj": [],
+    "platformy": [
+     "PC"
+    ],
+    "posiadane_gry": [
+     "Baldur's Gate 3"
+    ],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PC"
+    ],
+    "max_sesja_min": 30,
+    "max_skupienie": 2,
+    "najpierw_posiadane": [
+     "Baldur's Gate 3"
+    ]
+   }
+  },
+  {
+   "nr": 28,
+   "wiadomosc": "90 minut, xbox, wciągająca gra po pracy",
+   "sloty": {
+    "czas_min": 90,
+    "zmeczenie": "srednie",
+    "nastroj": [
+     "wciagniecie"
+    ],
+    "platformy": [
+     "Xbox"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "Xbox"
+    ],
+    "max_sesja_min": 90,
+    "max_skupienie": 3,
+    "nastroj_jeden_z": [
+     "wciagniecie"
+    ]
+   }
+  },
+  {
+   "nr": 29,
+   "wiadomosc": "mam 15 minut na switchu przed snem",
+   "sloty": {
+    "czas_min": 15,
+    "zmeczenie": "wysokie",
+    "nastroj": [],
+    "platformy": [
+     "Switch"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "Switch"
+    ],
+    "max_sesja_min": 15,
+    "max_skupienie": 2
+   }
+  },
+  {
+   "nr": 30,
+   "wiadomosc": "po pracy godzina, PC, coś z emocjami",
+   "sloty": {
+    "czas_min": 60,
+    "zmeczenie": "srednie",
+    "nastroj": [
+     "emocje"
+    ],
+    "platformy": [
+     "PC"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PC"
+    ],
+    "max_sesja_min": 60,
+    "max_skupienie": 3,
+    "nastroj_jeden_z": [
+     "emocje"
+    ]
+   }
+  },
+  {
+   "nr": 31,
+   "wiadomosc": "mam The Witcher 3 na PC i nie zacząłem, cały wieczór, chcę się wciągnąć",
+   "sloty": {
+    "czas_min": 180,
+    "zmeczenie": "srednie",
+    "nastroj": [
+     "wciagniecie"
+    ],
+    "platformy": [
+     "PC"
+    ],
+    "posiadane_gry": [
+     "The Witcher 3: Wild Hunt"
+    ],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PC"
+    ],
+    "max_sesja_min": 180,
+    "max_skupienie": 3,
+    "nastroj_jeden_z": [
+     "wciagniecie"
+    ],
+    "najpierw_posiadane": [
+     "The Witcher 3: Wild Hunt"
+    ]
+   }
+  },
+  {
+   "nr": 32,
+   "wiadomosc": "2 godziny, switch, jestem zmęczony, chcę się odprężyć",
+   "sloty": {
+    "czas_min": 120,
+    "zmeczenie": "wysokie",
+    "nastroj": [
+     "odprezenie"
+    ],
+    "platformy": [
+     "Switch"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "Switch"
+    ],
+    "max_sesja_min": 120,
+    "max_skupienie": 2,
+    "nastroj_jeden_z": [
+     "odprezenie"
+    ]
+   }
+  },
+  {
+   "nr": 33,
+   "wiadomosc": "pół godziny, ps5, mało sił, nic trudnego",
+   "sloty": {
+    "czas_min": 30,
+    "zmeczenie": "wysokie",
+    "nastroj": [
+     "odprezenie"
+    ],
+    "platformy": [
+     "PlayStation"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PlayStation"
+    ],
+    "max_sesja_min": 30,
+    "max_skupienie": 2,
+    "nastroj_jeden_z": [
+     "odprezenie"
+    ]
+   }
+  },
+  {
+   "nr": 34,
+   "wiadomosc": "godzina, PC, zaczynam przygodę z grami, coś łatwego",
+   "sloty": {
+    "czas_min": 60,
+    "zmeczenie": "srednie",
+    "nastroj": [],
+    "platformy": [
+     "PC"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": true
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PC"
+    ],
+    "max_sesja_min": 60,
+    "max_skupienie": 3,
+    "max_dla_poczatkujacych": 2
+   }
+  },
+  {
+   "nr": 35,
+   "wiadomosc": "45 minut, telefon, chcę się pośmiać",
+   "sloty": {
+    "czas_min": 45,
+    "zmeczenie": "srednie",
+    "nastroj": [
+     "smiech"
+    ],
+    "platformy": [
+     "Mobile"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "Mobile"
+    ],
+    "max_sesja_min": 45,
+    "max_skupienie": 3,
+    "nastroj_jeden_z": [
+     "smiech"
+    ],
+    "brak_w_bazie": true
+   },
+   "uwaga": "W katalogu nie ma gry na telefon z nastrojem „śmiech” dla jednej osoby (Among Us wymaga grupy): chatbot ma to powiedzieć wprost."
+  },
+  {
+   "nr": 36,
+   "wiadomosc": "mam Portal 2 i Inside na PC, godzina po pracy",
+   "sloty": {
+    "czas_min": 60,
+    "zmeczenie": "srednie",
+    "nastroj": [],
+    "platformy": [
+     "PC"
+    ],
+    "posiadane_gry": [
+     "Portal 2",
+     "Inside"
+    ],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PC"
+    ],
+    "max_sesja_min": 60,
+    "max_skupienie": 3,
+    "najpierw_posiadane": [
+     "Portal 2",
+     "Inside"
+    ]
+   }
+  },
+  {
+   "nr": 37,
+   "wiadomosc": "godzinka na xboxie, jestem padnięty",
+   "sloty": {
+    "czas_min": 60,
+    "zmeczenie": "wysokie",
+    "nastroj": [],
+    "platformy": [
+     "Xbox"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "Xbox"
+    ],
+    "max_sesja_min": 60,
+    "max_skupienie": 2
+   }
+  },
+  {
+   "nr": 38,
+   "wiadomosc": "2 godziny, PC, wyzwanie, mam energię",
+   "sloty": {
+    "czas_min": 120,
+    "zmeczenie": "niskie",
+    "nastroj": [
+     "wyzwanie"
+    ],
+    "platformy": [
+     "PC"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PC"
+    ],
+    "max_sesja_min": 120,
+    "max_skupienie": 3,
+    "nastroj_jeden_z": [
+     "wyzwanie"
+    ]
+   }
+  },
+  {
+   "nr": 39,
+   "wiadomosc": "mam 20 minut na PC w przerwie",
+   "sloty": {
+    "czas_min": 20,
+    "zmeczenie": "srednie",
+    "nastroj": [],
+    "platformy": [
+     "PC"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PC"
+    ],
+    "max_sesja_min": 20,
+    "max_skupienie": 3
+   }
+  },
+  {
+   "nr": 40,
+   "wiadomosc": "wieczór 90 minut, switch, coś na luzie dla początkującej",
+   "sloty": {
+    "czas_min": 90,
+    "zmeczenie": "wysokie",
+    "nastroj": [
+     "odprezenie"
+    ],
+    "platformy": [
+     "Switch"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": true
+   },
+   "oczekiwane": {
+    "platformy": [
+     "Switch"
+    ],
+    "max_sesja_min": 90,
+    "max_skupienie": 2,
+    "nastroj_jeden_z": [
+     "odprezenie"
+    ],
+    "max_dla_poczatkujacych": 2
+   }
+  },
+  {
+   "nr": 41,
+   "wiadomosc": "pół godziny, switch, chcę się trochę wciągnąć",
+   "sloty": {
+    "czas_min": 30,
+    "zmeczenie": "srednie",
+    "nastroj": [
+     "wciagniecie"
+    ],
+    "platformy": [
+     "Switch"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "Switch"
+    ],
+    "max_sesja_min": 30,
+    "max_skupienie": 3,
+    "nastroj_jeden_z": [
+     "wciagniecie"
+    ]
+   }
+  },
+  {
+   "nr": 42,
+   "wiadomosc": "godzina, playstation, coś wzruszającego po pracy",
+   "sloty": {
+    "czas_min": 60,
+    "zmeczenie": "srednie",
+    "nastroj": [
+     "emocje"
+    ],
+    "platformy": [
+     "PlayStation"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PlayStation"
+    ],
+    "max_sesja_min": 60,
+    "max_skupienie": 3,
+    "nastroj_jeden_z": [
+     "emocje"
+    ]
+   }
+  },
+  {
+   "nr": 43,
+   "wiadomosc": "mam 30 minut, telefon i switch, jestem zmęczony",
+   "sloty": {
+    "czas_min": 30,
+    "zmeczenie": "wysokie",
+    "nastroj": [],
+    "platformy": [
+     "Mobile",
+     "Switch"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "Mobile",
+     "Switch"
+    ],
+    "max_sesja_min": 30,
+    "max_skupienie": 2
+   }
+  },
+  {
+   "nr": 44,
+   "wiadomosc": "godzina, PC, chcę czegoś relaksującego, mam Stardew Valley",
+   "sloty": {
+    "czas_min": 60,
+    "zmeczenie": "wysokie",
+    "nastroj": [
+     "odprezenie"
+    ],
+    "platformy": [
+     "PC"
+    ],
+    "posiadane_gry": [
+     "Stardew Valley"
+    ],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PC"
+    ],
+    "max_sesja_min": 60,
+    "max_skupienie": 2,
+    "nastroj_jeden_z": [
+     "odprezenie"
+    ],
+    "najpierw_posiadane": [
+     "Stardew Valley"
+    ]
+   }
+  },
+  {
+   "nr": 45,
+   "wiadomosc": "3 godziny wolnego, PS5, chcę się wciągnąć",
+   "sloty": {
+    "czas_min": 180,
+    "zmeczenie": "srednie",
+    "nastroj": [
+     "wciagniecie"
+    ],
+    "platformy": [
+     "PlayStation"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PlayStation"
+    ],
+    "max_sesja_min": 180,
+    "max_skupienie": 3,
+    "nastroj_jeden_z": [
+     "wciagniecie"
+    ]
+   }
+  },
+  {
+   "nr": 46,
+   "wiadomosc": "40 minut, xbox, coś odprężającego",
+   "sloty": {
+    "czas_min": 40,
+    "zmeczenie": "wysokie",
+    "nastroj": [
+     "odprezenie"
+    ],
+    "platformy": [
+     "Xbox"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "Xbox"
+    ],
+    "max_sesja_min": 40,
+    "max_skupienie": 2,
+    "nastroj_jeden_z": [
+     "odprezenie"
+    ]
+   }
+  },
+  {
+   "nr": 47,
+   "wiadomosc": "godzina, switch, chcę wyzwania",
+   "sloty": {
+    "czas_min": 60,
+    "zmeczenie": "niskie",
+    "nastroj": [
+     "wyzwanie"
+    ],
+    "platformy": [
+     "Switch"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "Switch"
+    ],
+    "max_sesja_min": 60,
+    "max_skupienie": 3,
+    "nastroj_jeden_z": [
+     "wyzwanie"
+    ]
+   }
+  },
+  {
+   "nr": 48,
+   "wiadomosc": "pół godziny, PC, padnięty, coś bez myślenia",
+   "sloty": {
+    "czas_min": 30,
+    "zmeczenie": "wysokie",
+    "nastroj": [
+     "odprezenie"
+    ],
+    "platformy": [
+     "PC"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PC"
+    ],
+    "max_sesja_min": 30,
+    "max_skupienie": 2,
+    "nastroj_jeden_z": [
+     "odprezenie"
+    ]
+   }
+  },
+  {
+   "nr": 49,
+   "wiadomosc": "mam Celeste na switchu, 20 minut",
+   "sloty": {
+    "czas_min": 20,
+    "zmeczenie": "srednie",
+    "nastroj": [],
+    "platformy": [
+     "Switch"
+    ],
+    "posiadane_gry": [
+     "Celeste"
+    ],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "Switch"
+    ],
+    "max_sesja_min": 20,
+    "max_skupienie": 3,
+    "najpierw_posiadane": [
+     "Celeste"
+    ]
+   }
+  },
+  {
+   "nr": 50,
+   "wiadomosc": "90 minut, PC, wieczór po pracy, emocjonalna historia",
+   "sloty": {
+    "czas_min": 90,
+    "zmeczenie": "srednie",
+    "nastroj": [
+     "emocje"
+    ],
+    "platformy": [
+     "PC"
+    ],
+    "posiadane_gry": [],
+    "poczatkujacy": null
+   },
+   "oczekiwane": {
+    "platformy": [
+     "PC"
+    ],
+    "max_sesja_min": 90,
+    "max_skupienie": 3,
+    "nastroj_jeden_z": [
+     "emocje"
+    ]
+   }
+  }
+ ]
+}
