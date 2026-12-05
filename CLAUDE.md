@@ -44,7 +44,7 @@ Jakub prosi: **sprawdź jeszcze raz wszystko i zrób tak, jak ma wyglądać wed�
 7. **Nie zmyślamy danych badawczych**: odpowiedzi modelu, rozmowy użytkowników, wyniki testów muszą pochodzić z prawdziwych uruchomień i prawdziwych ludzi.
 
 ## 4. Terminy
-- **16/17.12.2026**: pokaz prototypu na zajęciach (oceniany). Aplikacja musi działać pod publicznym linkiem.
+- **16/17.12.2026**: pokaz prototypu na zajęciach (oceniany). Aplikacja działa pod publicznym linkiem https://doradca-gier.streamlit.app (nasza decyzja, nie wymóg prowadzącej: formatki i przewodniki PRD/ER tego nie wymagają; link ułatwia red teaming i ewaluację innym zespołom).
 - **13/14.01.2027**: red teaming (inne zespoły atakują chatbota). Sprint 4: odporność na wstrzykiwanie poleceń.
 - **20/21.01 i 27/28.01.2027**: ewaluacja (inny zespół pisze raport ER o naszym chatbocie na podstawie naszego PRD; my piszemy ER o innym bocie).
 - **05.02.2027**: oddanie projektu (prototyp + PRD). **12.02.2027**: poprawki.
@@ -129,7 +129,7 @@ Jakub prosi: **sprawdź jeszcze raz wszystko i zrób tak, jak ma wyglądać wed�
   **37 pytań testowych z załącznika E**: tam, gdzie odpowiedź obsługuje kod (szablony, dobór kandydatów), sprawdź oczekiwane zachowanie (np. właściwi kandydaci, brak gier przy problemie z graniem, odmowa przy zmianie roli).
 - Prośba o człowieka rozpoznana w ≥ 18 na 20 sformułowań (US_015): przygotuj 20 sformułowań do testu NLU (test z modelem uruchamia Jakub).
 
-### Z6. Wdrożenie (przed 16.12)
+### Z6. Wdrożenie (przed 16.12; nasza decyzja, nie wymóg prowadzącej)
 - Streamlit Community Cloud z publicznego repozytorium; README z linkiem. Aplikacja zasypia po ok. 12 h: przed pokazem i red teamingiem obudzić.
 - Każdy tester używa własnego klucza Groq. Informacja o prywatności: serwery poza UE, dysk nietrwały (logi znikają przy restarcie).
 
@@ -213,7 +213,7 @@ Sekcje 2–7 mamy w dużej mierze w pracach z zajęć (załączniki A–G tego p
 
 ### 13.2 ER (Evaluation Report): dwa raporty
 - **ER o NASZYM chatbocie pisze inny zespół** (ewaluacja 20/21.01 i 27/28.01.2027) na podstawie **naszego PRD** i naszej działającej aplikacji.
-  Wniosek dla kodu: każde wymaganie w PRD musi dać się **sprawdzić z zewnątrz** (liczba, sposób pomiaru, warunki), aplikacja musi działać pod publicznym linkiem,
+  Wniosek dla kodu: każde wymaganie w PRD musi dać się **sprawdzić z zewnątrz** (liczba, sposób pomiaru, warunki), aplikacja ma działać pod publicznym linkiem (nasza decyzja, żeby oceniający zespół nie musiał jej instalować),
   a to, co obiecujemy w PRD, musi być w aplikacji. Nie wpisujemy do PRD funkcji, których nie ma.
 - **ER o chatbocie INNEGO zespołu piszemy MY** na podstawie ich PRD. Gdy go dostaniemy, pomożesz: zestaw testowy z ich wymagań, skrypt/arkusz do zapisywania wyników,
   ewentualnie ocena przez model językowy jako oceniającego (darmowy model Groq, ER sekcja 4.2), testy bezpieczeństwa (red teaming, sekcja 4.4), powtarzalność (sekcja 4.5).

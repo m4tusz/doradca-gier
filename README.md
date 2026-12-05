@@ -3,6 +3,14 @@
 Chatbot AI, który dobiera grę wideo do czasu, zmęczenia, nastroju, platformy i gustu rozmówcy.
 Projekt zespołu Jakuby (Jakub Matuszewski, Jakub Mojski) na zajęcia „Systemy chatbot oparte na sztucznej inteligencji”, 2026/2027.
 
+## Aplikacja w internecie
+
+**https://doradca-gier.streamlit.app** (Streamlit Community Cloud, darmowy plan, z tego repozytorium; aktualizuje się po każdym pushu na `main`).
+
+- Każdy użytkownik wpisuje własny darmowy klucz Groq: przycisk „Ustawienia” u góry, link „Weź darmowy klucz Groq”. Na serwerze nie ma żadnego klucza.
+- Aplikacja zasypia po ok. 12 godzinach bez ruchu. Pierwsze otwarcie po przerwie trwa do minuty (przycisk „Yes, get this app back up”).
+- Logi rozmów na serwerze są tymczasowe: znikają przy każdym restarcie aplikacji.
+
 ## Jak uruchomić
 
 1. Zainstaluj Pythona 3.10 lub nowszego (python.org). Sprawdzisz to w terminalu poleceniem `python --version`.
