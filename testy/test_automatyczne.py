@@ -704,6 +704,16 @@ class Poprawki(ZSerwerem):
             self.assertNotIn("@", T["nieznana_gra"])
             self.assertIn("Porozmawiaj z człowiekiem", T["nieznana_gra"])
 
+    def test_us006_kazda_gra_ma_link_do_strony(self):
+        import wyglad
+        for g in chatbot.KATALOG:
+            strona = wyglad.strona_gry(g)
+            self.assertIsNotNone(strona, g["tytul"])
+            self.assertTrue(strona[0].startswith("https://"), g["tytul"])
+        html = wyglad.karta(G("Minecraft"), {}, [])
+        self.assertIn('href="https://www.minecraft.net/"', html)
+        self.assertIn('rel="noopener noreferrer"', html)
+
     def test_us029_zadna_posiadana_nie_pasuje_mowi_to(self):
         # Baldur's Gate 3: sesja 120 min, skupienie 3; przy 15 min i dużym zmęczeniu nie pasuje
         nlu = nlu_wynik(czas_min=15, zmeczenie="wysokie", platformy=["PC"], posiadane_gry=["Baldur's Gate 3"])

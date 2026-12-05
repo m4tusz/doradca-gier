@@ -84,7 +84,7 @@ def nlu(wiadomosc):
         sloty["nastroj"].append("odprezenie")
     if "wciąg" in w:
         sloty["nastroj"].append("wciagniecie")
-    for slowo, p in (("pc", "PC"), ("steam", "PC"), ("switch", "Switch"), ("ps5", "PlayStation"),
+    for slowo, p in (("pc", "PC"), ("steam", "PC"), ("switch", "Switch"), ("switchu", "Switch"), ("ps5", "PlayStation"),
                      ("playstation", "PlayStation"), ("xbox", "Xbox"), ("telefon", "Mobile"), ("mobile", "Mobile")):
         if re.search(rf"\b{slowo}\b", w) and p not in sloty["platformy"]:
             sloty["platformy"].append(p)
