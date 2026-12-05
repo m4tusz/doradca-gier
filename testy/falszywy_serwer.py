@@ -33,7 +33,7 @@ _BLOKADA = threading.Lock()
 def nlu(wiadomosc):
     w = wiadomosc.lower()
     sloty = {"czas_min": None, "tygodniowo_h": None, "zmeczenie": None, "nastroj": [], "platformy": [],
-             "posiadane_gry": [], "lubiane_gry": [], "odrzucone_gry": [], "z_kims": None, "poczatkujacy": None}
+             "posiadane_gry": [], "lubiane_gry": [], "odrzucone_gry": [], "z_kims": None, "liczba_osob": None, "poczatkujacy": None}
     wynik = {"intencja": "polec_gre", "pewnosc": 0.9, "druga_intencja": None, "pewnosc_druga": 0.0,
              "frustracja": False, "sygnaly_problemu": False, "sloty": sloty, "zapytana_gra": None, "pojecie": None}
     if "xyzzy" in w:
@@ -74,6 +74,10 @@ def nlu(wiadomosc):
         sloty["czas_min"] = 60
     elif "wieczór" in w:
         sloty["czas_min"] = 180
+    if re.search(r"znajom|kilku osób|grup|multiplayer", w):
+        sloty["z_kims"] = True
+    elif re.search(r"z dziewczyną|z chłopakiem|we dwoje|z bratem|z siostrą", w):
+        sloty["z_kims"], sloty["liczba_osob"] = True, 2
     if "zmęczon" in w:
         sloty["zmeczenie"] = "wysokie"
     if "odpręż" in w:

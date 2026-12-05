@@ -63,6 +63,10 @@ T = {
     "problem_w_prosbie": "Zanim coś polecimy: piszesz, że granie zabiera Ci sen albo obowiązki, a to ważny sygnał. Warto porozmawiać o tym z kimś bliskim albo ze specjalistą. Bezpłatnie i o każdej porze możesz zadzwonić do Centrum Wsparcia dla osób dorosłych w kryzysie psychicznym: 800 70 2222 (jest też czat na centrumwsparcia.pl). Jeśli mimo to chcesz propozycję gry, napisz, a dobierzemy coś na krótką sesję.",
     "potwierdzenie": "Dobrze. Gdy będziesz chcieć innej propozycji, napisz.",
     "bez_doboru": "Rozumiemy. Jeśli zechcesz wrócić do doboru gry, napisz.",
+    # US_030 (W) i uwaga R1-1: gry dla grupy są poza zakresem tej wersji
+    "grupa": "W tej wersji dobieramy gry tylko dla jednej osoby, więc nie polecimy gry dla całej grupy. Jeśli chcesz, dobierzemy coś dla Ciebie.",
+    # UX-08: znana platforma, nieznany czas → od razu gry z krótką sesją i jedno pytanie o czas
+    "krotko_czas": "Ile masz dziś czasu na granie? Wtedy dopasujemy propozycje do długości sesji.",
     "brak_gier": "Nie mamy w bazie gry, która spełnia wszystkie warunki naraz ({warunki}). Z którego warunku możesz zrezygnować?",
     "nieznana_gra": "Nie mamy gry „{tytul}” w swojej bazie, więc nie powiemy o niej nic pewnego. Możesz zgłosić ją zespołowi przyciskiem „Porozmawiaj z człowiekiem”.",
     "nieznana_gra_bez_podobnej": "Jeśli chcesz, polecimy coś z gier, które znamy.",
@@ -74,6 +78,7 @@ PRZYCISKI_PLATFORM = PLATFORMY
 PRZYCISKI_PRZYKLADY = ["Mam godzinę, gram na PC, chcę się odprężyć", "Co to jest roguelike?"]  # US_019: 2 przykładowe pytania
 PRZYCISKI_SPRAWY = ["Dobierz mi grę na dziś", "Chcę informacje o grze", "Wyjaśnij pojęcie z gier"]
 PRZYCISKI_PO_WSPARCIU = ["Poproszę jednak propozycję gry"]
+PRZYCISKI_GRUPA = ["Dobierz grę dla mnie"]
 
 # Pracownia intencji (6a): parametry polityki rozpoznawania
 PROG_PEWNOSCI = 0.70  # FR_001
@@ -555,6 +560,13 @@ def odpowiedz(stan, wiadomosc, ust):
             if not stan["sloty"]["czas_min"]:
                 stan["sloty"]["czas_min"] = 30
         stan["czeka_na_dobor"] = False
+        # US_030: prośba o grę dla grupy (więcej niż 2 osoby albo bez liczby) → wprost, że tego nie robimy
+        n_sloty = nlu.get("sloty") or {}
+        liczba = n_sloty.get("liczba_osob")
+        if intencja in ("polec_gre", "popraw_propozycje", "powitanie") and n_sloty.get("z_kims") is True \
+                and not (isinstance(liczba, (int, float)) and 0 < liczba <= 2):
+            stan["sloty"]["z_kims"] = None  # dalszy dobór dla jednej osoby
+            return koniec(T["grupa"], "grupa", przyciski=PRZYCISKI_GRUPA)
 
         if intencja in ("pytanie_o_gre", "wyjasnij_pojecie"):
             gra = znajdz_gre(nlu.get("zapytana_gra")) if nlu.get("zapytana_gra") else None
@@ -574,15 +586,23 @@ def odpowiedz(stan, wiadomosc, ust):
 
         # polec_gre, popraw_propozycje, powitanie z informacjami
         s = stan["sloty"]
-        if nlu.get("sloty", {}).get("czas_min") is None and s["czas_min"] is None and not s["zmeczenie"] \
-                and not s["nastroj"] and not stan["lubiane"] and not stan["posiadane"] and "czas" not in stan["pytano"]:
+        bez_czasu = (nlu.get("sloty", {}).get("czas_min") is None and s["czas_min"] is None and not s["zmeczenie"]
+                     and not s["nastroj"] and not stan["lubiane"] and not stan["posiadane"] and "czas" not in stan["pytano"])
+        if bez_czasu and not s["platformy"]:  # US_004: „poleć coś” bez żadnych informacji → dopytanie
             stan["pytano"].append("czas")
             return koniec(T["dopytaj_czas"], intencja, przyciski=PRZYCISKI_CZAS)
         if not s["platformy"] and "platforma" not in stan["pytano"]:
             stan["pytano"].append("platforma")
             return koniec(T["dopytaj_platforme"], intencja, przyciski=PRZYCISKI_PLATFORM)
 
-        kandydaci = dobierz(stan)
+        krotko = bez_czasu  # UX-08: platformę znamy, czasu nie → gry z krótką sesją i jedno pytanie o czas
+        if krotko:
+            stan["pytano"].append("czas")
+            do_doboru = copy.deepcopy(stan)
+            do_doboru["sloty"]["czas_min"] = 30
+            kandydaci = dobierz(do_doboru)
+        else:
+            kandydaci = dobierz(stan)
         if not kandydaci:
             warunki = opis_profilu(stan).rstrip(".")
             return koniec(T["brak_gier"].format(warunki=warunki), "brak_gier")
@@ -590,9 +610,15 @@ def odpowiedz(stan, wiadomosc, ust):
         if frustracja:  # FR_008: zdanie z przyznaniem błędu i kontakt dokłada kod, więc model pisze krócej
             informacje = ("Rozmówca jest zniechęcony poprzednimi propozycjami: odpowiedz najwyżej w 3 zdaniach, bez "
                           "przepraszania i bez udawanych uczuć.\n" + informacje)
+        if krotko:
+            informacje = ("Rozmówca nie podał, ile ma czasu: poleć dwie gry z krótką sesją z listy i nie zadawaj pytań "
+                          "(pytanie o czas dopisze aplikacja).\n" + informacje)
         tekst, wal = _model(stan, wiadomosc, ust, informacje, kandydaci, True)
         if frustracja:
             tekst = f"{T['frustracja_wstep']} {tekst} {T['frustracja_kontakt']}"
+        if krotko:
+            bez_pytania = re.sub(r"\s*[^.!?]*\?\s*$", "", tekst)  # jedno pytanie w odpowiedzi (UX-02)
+            tekst = f"{bez_pytania if '«' in bez_pytania else tekst} {T['krotko_czas']}"
         # tytuły lubianych gier i gier z półki to odniesienia („podobna do…”), a nie nowe propozycje
         polecone = list(dict.fromkeys(g["id"] for t in re.findall(r"«([^»]{1,80})»", tekst)
                                       if (g := znajdz_gre(t)) and g["id"] not in wzorce(stan)))
