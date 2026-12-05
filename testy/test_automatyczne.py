@@ -48,7 +48,7 @@ def tytuly(gry):
 
 def nlu_wynik(intencja="polec_gre", pewnosc=0.9, zapytana_gra=None, frustracja=False, sygnaly_problemu=False, **sloty):
     """Wynik rozpoznania (NLU) w formacie z prompty/nlu.md: tak, jak powinien go zwrócić model rozpoznający."""
-    pelne = {"czas_min": None, "tygodniowo_h": None, "zmeczenie": None, "nastroj": [], "platformy": [],
+    pelne = {"czas_min": None, "tygodniowo_h": None, "zmeczenie": None, "nastroj": [], "gatunki": [], "platformy": [],
              "posiadane_gry": [], "lubiane_gry": [], "odrzucone_gry": [], "z_kims": None, "poczatkujacy": None}
     pelne.update(sloty)
     return {"intencja": intencja, "pewnosc": pewnosc, "druga_intencja": None, "pewnosc_druga": 0.0,
@@ -752,6 +752,51 @@ class Poprawki(ZSerwerem):
 
     def test_us011_przycisk_z_gra_spoza_ostatnich_idzie_do_nlu(self):
         self.assertIsNone(chatbot._z_przycisku(self.stan, "Nie chcę «Hades»"))
+
+
+class Gatunek(ZSerwerem):
+    """Slot „gatunki” (encja gatunek z Pracowni czarnoksiężnika: „fabularnej”, „zręcznościowe”, „historię”)."""
+
+    def test_pasujace_gatunki(self):
+        self.assertEqual(chatbot.pasujace_gatunki(G("Disco Elysium"), ["fabularna", "logiczna"]), ["fabularna", "logiczna"])
+        self.assertEqual(chatbot.pasujace_gatunki(G("Celeste"), ["zrecznosciowa"]), ["zrecznosciowa"])
+        self.assertEqual(chatbot.pasujace_gatunki(G("Stardew Valley"), ["horror"]), [])
+
+    def test_kazda_wartosc_ma_choc_jedna_gre(self):
+        for k in chatbot.GATUNKI:
+            self.assertTrue(any(chatbot.pasujace_gatunki(g, [k]) for g in chatbot.KATALOG), k)
+        self.assertEqual(set(chatbot.GATUNKI), set(chatbot.GATUNEK_PL))
+
+    def test_e36_dluga_fabularna(self):  # pytanie 36: Wiedźmin 3 wśród kandydatów
+        kand = tytuly(chatbot.dobierz(stan_z(gatunki=["fabularna"], nastroj=["wciagniecie"], platformy=["PC"], czas_min=120)))
+        self.assertIn("The Witcher 3: Wild Hunt", kand)
+        for t in kand:
+            self.assertTrue(chatbot.pasujace_gatunki(G(t), ["fabularna"]), t)
+
+    def test_e35_zrecznosciowa_wymagajaca(self):  # pytanie 35: Cuphead, Celeste
+        kand = tytuly(chatbot.dobierz(stan_z(gatunki=["zrecznosciowa"], nastroj=["wyzwanie"], platformy=["PC"])))
+        self.assertIn("Celeste", kand)
+        self.assertIn("Cuphead", kand)
+
+    def test_e04_wiedzmin_przy_dlugiej_grze(self):  # pytanie 4: The Witcher 3 wśród kandydatów (remis → sprawdzona długość)
+        kand = tytuly(chatbot.dobierz(stan_z(nastroj=["wciagniecie"], platformy=["PC"], czas_min=600, tygodniowo_h=5)))
+        self.assertIn("The Witcher 3: Wild Hunt", kand)
+
+    def test_gatunek_w_profilu_i_powodach(self):
+        self.z_nlu("coś fabularnego na PC na wieczór", nlu_wynik(gatunki=["fabularna"], platformy=["PC"], czas_min=180))
+        self.assertEqual(self.stan["sloty"]["gatunki"], ["fabularna"])
+        self.assertIn("gatunki: fabularna", chatbot.opis_profilu(self.stan))
+        self.assertIn("To gatunek, którego szukasz: fabularna.", chatbot.powody(G("Life is Strange"), self.stan))
+
+    def test_nieznana_wartosc_pomijana(self):
+        self.z_nlu("coś", nlu_wynik(gatunki=["bijatyka"], platformy=["PC"], czas_min=60))
+        self.assertEqual(self.stan["sloty"]["gatunki"], [])
+
+    def test_gatunek_wystarczy_bez_dopytania_o_czas(self):  # z platformą: od razu gry (UX-08), bez samego pytania
+        w = self.z_nlu("coś logicznego na PC", nlu_wynik(gatunki=["logiczna"], platformy=["PC"]))
+        self.assertTrue(w["propozycje"])
+        for t in w["propozycje"]:
+            self.assertTrue(chatbot.pasujace_gatunki(G(t), ["logiczna"]), t)
 
 
 class ZalacznikE(ZSerwerem):

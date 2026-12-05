@@ -36,6 +36,27 @@ ZGLOS_GRE = ("Brakującą grę możesz zgłosić zespołowi przyciskiem „Poroz
 INTENCJE = {"powitanie", "polec_gre", "popraw_propozycje", "pytanie_o_gre", "wyjasnij_pojecie", "prosba_o_czlowieka",
             "czy_czlowiek", "podziekowanie", "problem_z_graniem", "zmiana_roli", "poza_zakresem",
             "potwierdzenie", "zaprzeczenie"}
+# slot „gatunki” (encja gatunek z Pracowni czarnoksiężnika): wartość z NLU → początki nazw gatunków w katalogu
+GATUNKI = {
+    "fabularna": ("narracyjna", "rpg", "jrpg", "przygodowa", "detektywistyczna"),
+    "zrecznosciowa": ("zręcznościowa", "platformowa", "akcja", "metroidvania", "walki z bossami", "rytmiczna"),
+    "logiczna": ("logiczna", "detektywistyczna"),
+    "strategiczna": ("strategiczna", "turowa", "symulator budowy"),
+    "symulator": ("symulator",),
+    "roguelike": ("roguelike",),
+    "rpg": ("rpg", "jrpg"),
+    "przygodowa": ("przygodowa",),
+    "horror": ("horror",),
+    "wyscigowa": ("wyścigowa", "symulator jazdy"),
+    "sportowa": ("sportowa",),
+    "survival": ("survival", "sandbox"),
+    "otwarty_swiat": ("otwarty świat",),
+    "eksploracja": ("eksploracja",),
+}
+GATUNEK_PL = {"fabularna": "fabularna", "zrecznosciowa": "zręcznościowa", "logiczna": "logiczna", "strategiczna": "strategiczna",
+              "symulator": "symulator", "roguelike": "roguelike", "rpg": "RPG", "przygodowa": "przygodowa", "horror": "horror",
+              "wyscigowa": "wyścigowa", "sportowa": "sportowa", "survival": "survival", "otwarty_swiat": "otwarty świat",
+              "eksploracja": "eksploracja"}
 NASTROJE = {"odprezenie", "wciagniecie", "wyzwanie", "emocje", "smiech", "rywalizacja"}
 PLATFORMY = ["PC", "PlayStation", "Xbox", "Switch", "Mobile"]
 NASTROJ_PL = {"odprezenie": "odprężenie", "wciagniecie": "wciągnięcie", "wyzwanie": "wyzwanie", "emocje": "emocje",
@@ -127,6 +148,12 @@ def sygnaly_problemu(tekst, nlu=None):
     if nlu and nlu.get("sygnaly_problemu") is True:
         return True
     return any(re.search(w, tekst, re.IGNORECASE) for w in WZORCE_PROBLEMU)
+
+
+def pasujace_gatunki(g, gatunki):
+    """Które z gatunków podanych przez rozmówcę pasują do gry (według początków nazw gatunków w katalogu)."""
+    czesci = [c.strip().lower() for c in g["gatunek"].split(",")]
+    return [k for k in gatunki if any(c.startswith(p) for c in czesci for p in GATUNKI.get(k, ()))]
 
 
 def _ocena(wartosc, domyslna):
@@ -251,7 +278,7 @@ def _z_przycisku(stan, wiadomosc):
 # ---------------------------------------------------------------- stan rozmowy
 def nowy_stan():
     return {
-        "sloty": {"czas_min": None, "tygodniowo_h": None, "zmeczenie": None, "nastroj": [], "platformy": [],
+        "sloty": {"czas_min": None, "tygodniowo_h": None, "zmeczenie": None, "nastroj": [], "gatunki": [], "platformy": [],
                   "z_kims": None, "poczatkujacy": None},
         "posiadane": [], "lubiane": [], "odrzucone": [], "nieznane_gry": [], "polka": [],
         "proponowane": [], "ostatnie": [], "historia": [{"role": "assistant", "content": T["powitanie"]}], "pytano": [],
@@ -280,6 +307,9 @@ def scal_sloty(stan, nlu, intencja):
     nowe_nastroje = [x for x in (n.get("nastroj") or []) if x in NASTROJE]
     if nowe_nastroje:
         s["nastroj"] = nowe_nastroje  # nowy nastrój zastępuje poprzedni
+    nowe_gatunki = [x for x in (n.get("gatunki") or []) if x in GATUNKI]
+    if nowe_gatunki:
+        s["gatunki"] = nowe_gatunki
     for p in n.get("platformy") or []:
         if p in PLATFORMY:
             _dodaj(s["platformy"], p)
@@ -333,6 +363,8 @@ def ocen(g, stan):
     elif z == "niskie" and g["skupienie"] >= 2:
         pkt += 1
     pkt += 2 * len(set(s["nastroj"]) & set(g["nastroj"]))
+    if s.get("gatunki"):
+        pkt += 3 if pasujace_gatunki(g, s["gatunki"]) else -1
     if s["poczatkujacy"]:
         pkt += {1: 2, 2: 0, 3: -3}[g["dla_poczatkujacych"]]
     for gid in wzorce(stan):
@@ -346,7 +378,9 @@ def ocen(g, stan):
 def dobierz(stan, ile=6):
     oceny = [(ocen(g, stan), g) for g in KATALOG]
     oceny = [(p, g) for p, g in oceny if p is not None]
-    oceny.sort(key=lambda x: (-x[0], x[1]["tytul"]))
+    czas = stan["sloty"]["czas_min"] or 60
+    # remis: najpierw gry ze sprawdzoną długością (pewniejsze dane, UX-10), potem sesja najbliższa czasowi rozmówcy
+    oceny.sort(key=lambda x: (-x[0], not x[1]["dlugosc_sprawdzona"], abs(x[1]["sesja_min"] - czas), x[1]["tytul"]))
     wybrane = [g for _, g in oceny[:ile]]
     for p, g in oceny[ile:]:  # gry posiadane zawsze trafiają do kandydatów, jeśli pasują
         if g["id"] in stan["posiadane"] and p > 0:
@@ -388,6 +422,9 @@ def powody(g, stan):
     wspolne_nastroje = [NASTROJ_PL[n] for n in g["nastroj"] if n in s["nastroj"]]
     if wspolne_nastroje:
         wynik.append("Pasuje do nastroju: " + ", ".join(wspolne_nastroje) + ".")
+    gat = pasujace_gatunki(g, s.get("gatunki") or [])
+    if gat:
+        wynik.append("To gatunek, którego szukasz: " + ", ".join(GATUNEK_PL[k] for k in gat) + ".")
     if s["poczatkujacy"] and g["dla_poczatkujacych"] == 1:
         wynik.append("Jest przyjazna dla osób, które dopiero zaczynają grać.")
     for gid in wzorce(stan):
@@ -417,6 +454,8 @@ def opis_profilu(stan):
         cz.append(f"zmęczenie: {s['zmeczenie'].replace('srednie', 'średnie')}")
     if s["nastroj"]:
         cz.append("nastrój: " + ", ".join(NASTROJ_PL[n] for n in s["nastroj"]))
+    if s.get("gatunki"):
+        cz.append("gatunki: " + ", ".join(GATUNEK_PL[k] for k in s["gatunki"]))
     if s["platformy"]:
         cz.append("platformy: " + ", ".join(s["platformy"]))
     if s["poczatkujacy"]:
@@ -628,11 +667,12 @@ def odpowiedz(stan, wiadomosc, ust):
         wstep = ""
         if nowe_nieznane:  # US_008, negatywny: gra spoza bazy → mówimy wprost i podajemy drogę zgłoszenia
             gry = ("Gry " if len(nowe_nieznane) == 1 else "Gier ") + lista_tytulow(nowe_nieznane)
-            if not (stan["lubiane"] or stan["posiadane"] or s["nastroj"] or s["zmeczenie"] or s["czas_min"]):
+            if not (stan["lubiane"] or stan["posiadane"] or s["nastroj"] or s["gatunki"] or s["zmeczenie"] or s["czas_min"]):
                 return koniec(T["nieznane_tylko"].format(gry=gry), "nieznana_gra", czlowiek=True)
             wstep = T["nieznane_w_prosbie"].format(gry=gry)
         bez_czasu = (nlu.get("sloty", {}).get("czas_min") is None and s["czas_min"] is None and not s["zmeczenie"]
-                     and not s["nastroj"] and not stan["lubiane"] and not stan["posiadane"] and "czas" not in stan["pytano"])
+                     and not s["nastroj"] and not s["gatunki"] and not stan["lubiane"] and not stan["posiadane"]
+                     and "czas" not in stan["pytano"])
         if bez_czasu and not s["platformy"]:  # US_004: „poleć coś” bez żadnych informacji → dopytanie
             stan["pytano"].append("czas")
             return koniec(T["dopytaj_czas"], intencja, przyciski=PRZYCISKI_CZAS)

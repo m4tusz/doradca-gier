@@ -15,6 +15,7 @@ Format odpowiedzi:
     "tygodniowo_h": null,
     "zmeczenie": null,
     "nastroj": [],
+    "gatunki": [],
     "platformy": [],
     "posiadane_gry": [],
     "lubiane_gry": [],
@@ -53,6 +54,7 @@ Sloty (wypełniaj tylko tym, co rozmówca napisał w ostatniej wiadomości; czeg
 - "tygodniowo_h": ile godzin tygodniowo gra, tylko jeśli to podał: „x h dziennie” = 7·x, „x h w sobotę i niedzielę” = 2·x, „x h w weekend” = x, przy przedziale (np. „2/3h”) środek.
 - "zmeczenie": "wysokie" (padnięty, zmęczony, nie chce myśleć), "srednie" albo "niskie" (wypoczęty, chce wyzwania).
 - "nastroj": lista z wartości: "odprezenie", "wciagniecie", "wyzwanie", "emocje", "smiech", "rywalizacja".
+- "gatunki": lista z wartości: "fabularna" (historia, fabuła), "zrecznosciowa" (zręcznościowe, platformówki, akcja), "logiczna" (zagadki, łamigłówki), "strategiczna", "symulator", "roguelike", "rpg", "przygodowa", "horror", "wyscigowa", "sportowa", "survival", "otwarty_swiat", "eksploracja".
 - "platformy": lista z wartości: "PC", "PlayStation", "Xbox", "Switch", "Mobile" (komp, laptop, Steam = PC; PS4, PS5, plejka = PlayStation; Xboks = Xbox; Switchu = Switch; telefon, komórka, Android, iPhone = Mobile).
 - "posiadane_gry": tytuły gier, które rozmówca ma, ale w nie nie grał albo chce do nich wrócić.
 - "lubiane_gry": tytuły gier, które lubił.
@@ -67,7 +69,7 @@ Tytuły gier przepisuj tak, jak napisał je rozmówca.
 
 Przykłady (wiadomość → intencja; w nawiasie ważne pola):
 - „dzień dobry” / „elo” / „witajcie” → powitanie
-- „szukam czegoś krótkiego na laptopa” (platformy: PC) / „co odpalić na plejce po pracy?” (platformy: PlayStation) / „gram ze 2 godzinki dziennie, coś z fabułą” (tygodniowo_h: 14) → polec_gre
+- „szukam czegoś krótkiego na laptopa” (platformy: PC) / „co odpalić na plejce po pracy?” (platformy: PlayStation) / „gram ze 2 godzinki dziennie, coś z fabułą” (tygodniowo_h: 14, gatunki: fabularna) → polec_gre
 - „to już znam” / „za długie, coś krótszego” / „wolę coś bez walki” → popraw_propozycje
 - „czy Celeste jest trudne?” / „na czym zagram w Stardew?” / „od czego zacząć serię Dark Souls?” → pytanie_o_gre
 - „co to soulslike?” / „co znaczy metroidvania?” / „czym jest sandbox?” → wyjasnij_pojecie

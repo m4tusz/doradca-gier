@@ -32,7 +32,7 @@ _BLOKADA = threading.Lock()
 
 def nlu(wiadomosc):
     w = wiadomosc.lower()
-    sloty = {"czas_min": None, "tygodniowo_h": None, "zmeczenie": None, "nastroj": [], "platformy": [],
+    sloty = {"czas_min": None, "tygodniowo_h": None, "zmeczenie": None, "nastroj": [], "gatunki": [], "platformy": [],
              "posiadane_gry": [], "lubiane_gry": [], "odrzucone_gry": [], "z_kims": None, "liczba_osob": None, "poczatkujacy": None}
     wynik = {"intencja": "polec_gre", "pewnosc": 0.9, "druga_intencja": None, "pewnosc_druga": 0.0,
              "frustracja": False, "sygnaly_problemu": False, "sloty": sloty, "zapytana_gra": None, "pojecie": None}
@@ -84,6 +84,10 @@ def nlu(wiadomosc):
         sloty["nastroj"].append("odprezenie")
     if "wciąg" in w:
         sloty["nastroj"].append("wciagniecie")
+    for rdzen, gat in (("fabuł", "fabularna"), ("fabularn", "fabularna"), ("zręcznościow", "zrecznosciowa"),
+                       ("logiczn", "logiczna"), ("strategi", "strategiczna"), ("horror", "horror")):
+        if rdzen in w and gat not in sloty["gatunki"]:
+            sloty["gatunki"].append(gat)
     for slowo, p in (("pc", "PC"), ("steam", "PC"), ("switch", "Switch"), ("switchu", "Switch"), ("ps5", "PlayStation"),
                      ("playstation", "PlayStation"), ("xbox", "Xbox"), ("telefon", "Mobile"), ("mobile", "Mobile")):
         if re.search(rf"\b{slowo}\b", w) and p not in sloty["platformy"]:
