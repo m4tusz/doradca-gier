@@ -444,7 +444,9 @@ class Dziennik(unittest.TestCase):
         wzorzec = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|(?<!\d)\+?\d[\d \-]{7,}\d(?!\d)")
         for plik in sorted(dziennik.LOGI.glob("*.jsonl")) if dziennik.LOGI.exists() else []:
             for nr, linia in enumerate(plik.read_text(encoding="utf-8").splitlines(), 1):
-                self.assertIsNone(wzorzec.search(linia), f"{plik.name}:{nr}")
+                wpis = json.loads(linia)
+                wpis.pop("czas", None)  # znacznik czasu to nie numer telefonu
+                self.assertIsNone(wzorzec.search(json.dumps(wpis, ensure_ascii=False)), f"{plik.name}:{nr}")
 
     def test_logi_w_gitignore(self):
         self.assertIn("logi/", (KATALOG.parent / ".gitignore").read_text(encoding="utf-8"))

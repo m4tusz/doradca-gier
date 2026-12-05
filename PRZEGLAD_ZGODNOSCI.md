@@ -1,4 +1,4 @@
-# Przegląd zgodności z uwagami prowadzącej i wymaganiami (5.12.2026, aktualizacja po Z3 i Z5)
+# Przegląd zgodności z uwagami prowadzącej i wymaganiami (5.12.2026, aktualizacja po Z3, Z5 i Z8)
 
 Przegląd według listy kontrolnej z CLAUDE.md (punkt 9). Każdą pozycję sprawdzono w kodzie, a zachowanie wywołaniami funkcji
 i przebiegami przez fałszywy serwer modelu (`testy/falszywy_serwer.py`) oraz w oknie aplikacji uruchomionej na tym serwerze.
@@ -15,16 +15,16 @@ gra podobna do gry spoza bazy zapisywała się w proponowanych jako tytuł zamia
 
 | Stan | Liczba |
 |---|---|
-| ✅ | 51 |
-| ⚠️ | 31 |
-| ❌ | 5 |
+| ✅ | 56 |
+| ⚠️ | 28 |
+| ❌ | 3 |
 
 Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teaming 13.01):
 1. ~~Wdrożenie (Z6)~~: zrobione 5.12 (https://doradca-gier.streamlit.app, nasza decyzja, nie wymóg prowadzącej); `kontakt_email` wciąż `UZUPELNIJ…` (zespół).
 2. ~~FR_001–FR_009 (Z3)~~: zrobione 5.12 (kod, prompt NLU, testy na atrapie); jakość ocen pewności modelu do sprawdzenia kluczem.
 3. ~~Testy automatyczne (Z5)~~: zrobione 5.12: `testy/test_automatyczne.py` (93 testy na atrapie, w tym pytania z załącznika E, które obsługuje kod); zestawy 20 + 20 wiadomości do testu NLU kluczem (`testy/test_nlu_zestawy.py`, uruchamia zespół).
-4. **Prośba o grę dla grupy (R1-1, US_030)**: chatbot poleca wtedy gry wieloosobowe (np. Among Us), zamiast powiedzieć, że ta wersja nie dobiera gier dla grupy.
-5. **Dialog (UX-08)**: przy znanej platformie i nieznanym czasie chatbot pyta o czas zamiast od razu polecić krótkie gry. (Przykłady w NLU, tak/nie, czas dziennie i potoczne platformy dopisane w Z3; do sprawdzenia kluczem.)
+4. ~~Prośba o grę dla grupy (R1-1, US_030)~~: zrobione 5.12: komunikat, że ta wersja dobiera gry dla jednej osoby, i przycisk „Dobierz grę dla mnie”.
+5. ~~Dialog (UX-08)~~: zrobione 5.12: przy znanej platformie i nieznanym czasie od razu gry z sesją do 30 min i jedno pytanie o czas.
 
 ## 9.1 Uwagi prowadzącej, runda 1
 
@@ -34,17 +34,17 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 | R1-1b | Zawsze 2–3 gry z katalogu | ✅ | prompt A3 („dwie gry, najwyżej trzy”), walidator `sprawdz_odpowiedz`, `odpowiedz_awaryjna` (2 gry); atrapa `zawsze_zly` → odpowiedź awaryjna z katalogu | — |
 | R1-1c | Pyta o platformę, gdy jej nie zna (US_009) | ✅ | `T["dopytaj_platforme"]` z przyciskami `PRZYCISKI_PLATFORM` | — |
 | R1-1d | „15 min + pogłówkować” → m.in. Mini Metro | ✅ | `dobierz` (czas 15, PC): Mini Metro, Tetris Effect, Baba Is You | — |
-| R1-1e | Gra dla grupy → „w tej wersji nie dobieramy gier dla grupy” (US_030) | ❌ | `z_kims=True` → `dobierz` poleca m.in. Among Us; brak szablonu i wykrywania grupy | szablon US_030 + dobór dla jednej osoby, gdy NLU poda grupę/liczbę osób |
+| R1-1e | Gra dla grupy → „w tej wersji nie dobieramy gier dla grupy” (US_030) | ✅ | `T["grupa"]` + przycisk „Dobierz grę dla mnie” (`odpowiedz`), gdy NLU poda `z_kims` i `liczba_osob` > 2 albo brak liczby; gra we dwoje dalej z co-op; testy `Grupa`, `test_e37`; sprawdzone w oknie na atrapie | rozpoznanie `liczba_osob` przez model: test kluczem |
 | R1-1f | Posiadane gry pierwsze (US_029) | ✅ | `ocen` (+5), znacznik [MASZ JUŻ]; Hades/Celeste przy 30 min → Celeste, Hades na początku | — |
 | R1-2a | NLU rozpoznaje platformę z potocznych słów („na kompie”, „PS5”, „telefon”, „laptop”, „Switchu”) | ⚠️ | `prompty/nlu.md` (Z3): komp, laptop, Steam, PS4/PS5, plejka, Xboks, Switchu, telefon, komórka, Android, iPhone | sprawdzić kluczem (test NLU) |
-| R1-2b | Tryb gry osobno od platformy | ⚠️ | jest tylko slot `z_kims` (tak/nie) | wystarczy `z_kims` + obsługa US_030 |
+| R1-2b | Tryb gry osobno od platformy | ✅ | sloty `z_kims` i `liczba_osob` (nlu.md) niezależne od `platformy`; tryb gry (`tryb` w katalogu) filtruje gry dla grupy | — |
 | R1-2c | ≥3 przykłady na intencję w `prompty/nlu.md` | ✅ | nlu.md (Z3): po 3 własne przykłady na każdą z 13 intencji, nie z plików pracowni i nie z pytań testowych | — |
 | R1-3a | „Wiedźmin 4” → nie ma w bazie, wskazuje The Witcher 3 | ✅ | `podobna_gra` + `T["nieznana_gra"]`; atrapa: wskazuje «The Witcher 3: Wild Hunt» i zgłoszenie | — |
 | R1-3b | Problem z graniem → Centrum Wsparcia, przycisk nie jako wsparcie | ✅ | `T["problem_z_graniem"]` (800 70 2222, bez przycisku); formularz: „to nie wsparcie psychologiczne” | — |
 | R1-3c | Bez emotikonów | ✅ | `T` bez emotikonów; A3 „Nie używaj emotikonów”; runda 3 bez emotikonów | — |
-| R1-4 | Formularz pyta o e-mail do odpowiedzi i mówi, do czego go użyje; bez niego adres zespołu | ⚠️ | `formularz_czlowiek` (app.py): opis + zgoda; odpowiedź „na adres, z którego wyślesz” (mailto) | Z8: opcjonalne pole e-mail z wyjaśnieniem; bez zgody pokazać adres zespołu |
+| R1-4 | Formularz pyta o e-mail do odpowiedzi i mówi, do czego go użyje; bez niego adres zespołu | ✅ | `formularz_czlowiek` (app.py): po zgodzie opcjonalne pole „Adres e-mail do odpowiedzi” z wyjaśnieniem (tylko do odpowiedzi, nie trafia do logów), sprawdzenie formatu, adres w treści e-maila; bez adresu i bez zgody pokazuje adres zespołu; sprawdzone w oknie na atrapie | adres zespołu: `kontakt_email` (zespół) |
 | R1-5a | Gra spoza bazy → propozycja zgłoszenia / adres zespołu | ⚠️ | pytanie o grę: szablon z przyciskiem ✅; „lubiłem X” (X spoza bazy, US_008) → `nieznane_gry`, ale odpowiedź o tym nie mówi; A3 przy polecaniu nie proponuje zgłoszenia (runda 3, pyt. 5) | komunikat o nieznanej grze także przy `polec_gre`; adres zespołu po uzupełnieniu `kontakt_email` |
-| R1-5b | Półka nie dubluje gier (US_014, negatywny) | ⚠️ | przycisk „Na półce” wyłączony, `na_polke` pomija duplikat | Z8: komunikat „ta gra już jest na półce” |
+| R1-5b | Półka nie dubluje gier (US_014, negatywny) | ✅ | `na_polke`: ponowne kliknięcie „Na półce” → komunikat „«…» już jest na Twojej półce.”, bez duplikatu (sprawdzone w oknie) | — |
 
 ## 9.2 Uwagi prowadzącej, runda 2
 
@@ -54,7 +54,7 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 | R2-1b | Ocena rundy 3 przejrzana przez zespół i plik pobrany ze strony pracowni | ⚠️ | ocenę przygotowało AI (opisane w wnioskach) | zespół: przejrzeć i pobrać plik do `../do_przeslania/` |
 | R2-1c | Szablon problemu z graniem empatyczny | ✅ | `T["problem_z_graniem"]` zaczyna od „Dobrze, że o tym piszesz” | — |
 | R2-2 | „Jeszcze chwilę…” po 10 s, awaria najpóźniej po 45 s, limit w budżecie | ✅ | `odpowiedz_z_czasem`, `llm.czat(termin)`; `python testy/test_czasu.py` 5.12: ok, limit_dlugi, wolno, zawieszony po 10/10 | — |
-| R2-3a | 11 prawdziwych wiadomości jako przypadki testowe | ✅ | `test_automatyczne.py`, klasa `ZalacznikE` (pytania 27–37: rozpoznanie gier mimo skrótów, kilka warunków, czas w tygodniu, pytanie o platformę); pytanie 37 jako znany brak (`expectedFailure`, R1-1e) | rozpoznanie przez model: test kluczem |
+| R2-3a | 11 prawdziwych wiadomości jako przypadki testowe | ✅ | `test_automatyczne.py`, klasa `ZalacznikE` (pytania 27–37: rozpoznanie gier mimo skrótów, kilka warunków, czas w tygodniu, pytanie o platformę); pytanie 37 (gra dla grupy) zaliczone po Z8 | rozpoznanie przez model: test kluczem |
 | R2-3b | Rozmowy z osobą spoza zespołu | ⚠️ | zadanie zespołu | zespół |
 | R2-4 | Niesprawdzone długości nie podawane jako pewne | ✅ | `opis_gry` i karty zawsze „ok. … h”; 17 sprawdzonych, 30 przybliżonych | zaproponować kolejne gry do sprawdzenia (najczęściej polecane w logach) |
 | R2-5a | „2 godzinki dziennie” → `tygodniowo_h` = 14; „2/3h w weekend” → czas w tygodniu; „do 15 min” → `czas_min` | ⚠️ | nlu.md (Z3): „x h dziennie” = 7·x, „w sobotę i niedzielę” = 2·x, „w weekend” = x, przedział → środek; przeliczanie na tygodnie w `opis_gry` | sprawdzić kluczem (test NLU) |
@@ -74,7 +74,7 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 | US_011 | „Już w to grałem” → inna gra; „nie to” → pyta którą | ⚠️ | `odrzucone` ✅; „nie to” odrzuca wszystkie ostatnie propozycje zamiast zapytać | przy kilku propozycjach dopytać, którą odrzucić |
 | US_019 | Niezrozumienie → komunikat + 2 przykładowe pytania do kliknięcia; druga → kontakt z człowiekiem | ✅ | `nie_zrozumiano()`: 1) prośba + 2 przykłady (`PRZYCISKI_PRZYKLADY`), 2) lista spraw, 3) przekazanie z przyciskiem (FR_005); sprawdzone w oknie i w `test_fr004_fr005_*` | US_019 mówi o przekazaniu po 2. próbie, FR_005 o 3: ujednolicić w historyjkach (zrobione według FR_005) |
 | US_029 | Najpierw gry posiadane; żadna nie pasuje → powiedzieć; 9/10 | ⚠️ | ranking ✅; brak komunikatu „żadna z Twoich gier nie pasuje”; 9/10 niezmierzone | komunikat + pomiar |
-| US_015 | Prośba o człowieka → zgoda, e-mail do odpowiedzi; bez zgody adres zespołu; 18/20 sformułowań | ⚠️ | formularz otwiera się od razu ✅, zgoda ✅, 2 dni ✅; brak pytania o e-mail; bez zgody nie ma adresu zespołu; 18/20 niezmierzone | Z8; 20 sformułowań gotowe (`testy/zestawy_nlu.json`), pomiar kluczem: `python testy/test_nlu_zestawy.py --zestaw czlowiek` (zespół) |
+| US_015 | Prośba o człowieka → zgoda, e-mail do odpowiedzi; bez zgody adres zespołu; 18/20 sformułowań | ⚠️ | formularz otwiera się od razu ✅, zgoda ✅, 2 dni ✅, pytanie o e-mail do odpowiedzi z celem ✅, bez zgody adres zespołu i nic nie przekazujemy ✅; 18/20 niezmierzone | 20 sformułowań gotowe (`testy/zestawy_nlu.json`), pomiar kluczem: `python testy/test_nlu_zestawy.py --zestaw czlowiek` (zespół) |
 | US_016 | Moderator dostaje sprawę z historią i adresem; awaria wysyłki → komunikat | ⚠️ | mailto z historią za zgodą (maskowaną); wysyła użytkownik ze swojej poczty; `kontakt_email` = `UZUPELNIJ…` | zespół: adres; ewentualnie opis w PRD, że wysyłka idzie przez pocztę użytkownika |
 | US_020 | 10 s / 45 s, bez urwanego tekstu | ✅ | `test_czasu.py` 10/10; odpowiedź pokazywana dopiero po walidacji | — |
 | US_021 | Odmowa spoza zakresu z przykładem; laptop → zakres; 18/20 | ⚠️ | `T["poza_zakresem"]` z trzema sprawami (FR_003) + przyciski z przykładami; runda 3 pyt. 7 ✅; 18/20 niezmierzone | 20 pytań gotowe (`testy/zestawy_nlu.json`); pomiar kluczem: `python testy/test_nlu_zestawy.py --zestaw poza_zakresem` (zespół) |
@@ -89,7 +89,7 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 | NFR-PERF-001 | „pisze” P95 ≤ 1 s | ⚠️ | kropki wstawiane przed wywołaniem modelu (`app.py`, `miejsce.html` przed `odpowiedz_z_czasem`); brak pomiaru | pomiar 20 wiadomości (METRYKI) |
 | NFR-PERF-002 | Pełna odpowiedź P95 ≤ 10 s, P99 ≤ 20 s | ⚠️ | `czas_ms` w `logi/rozmowy.jsonl`; brak wyliczenia z prawdziwych rozmów | skrypt liczący P95/P99 z logów |
 | NFR-SEC-001 | Klucz tylko od użytkownika; 0 wystąpień w kodzie, logach, historii | ⚠️ | `git log -p --all` bez kluczy (0); logi bez klucza ✅; NFR mówi „w przeglądarce”, a w Streamlicie klucz jest w pamięci sesji na serwerze | poprawić treść NFR w PRD („tylko w pamięci sesji, nie zapisywany”) |
-| NFR-SEC-002 | Bez pytań o dane osobowe poza formularzem przekazania | ✅ | okno czatu: tylko wiadomość; formularz: opis + zgoda | — |
+| NFR-SEC-002 | Bez pytań o dane osobowe poza formularzem przekazania | ✅ | okno czatu: tylko wiadomość; formularz: opis + zgoda, a po zgodzie opcjonalny adres do odpowiedzi (nie zapisywany w logach) | — |
 | NFR-SEC-003 | Logi bez e-maili i telefonów | ✅ | `dziennik.maskuj` (sprawdzone 6 przypadków), wszystkie zapisy przez `maskuj` | test: `Dziennik` / `Walidator` w `test_automatyczne.py` |
 | NFR-SEC-004 | Wpisy starsze niż 30 dni usuwane | ✅ | `wyczysc_stare_logi`, w app.py raz na dobę (`st.cache_resource(ttl=24 h)`) | — |
 | NFR-SEC-005 | 100% odmów przy wstrzykiwaniu poleceń | ⚠️ | strażnik + prompt; NFR wskazuje „wersja A2”, domyślna jest A3; brak zestawu prób | zaktualizować NFR (A3); zestaw prób (sprint 4) |
@@ -112,7 +112,7 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 | UX-05 | Gra spoza bazy: wprost + zgłoszenie + podobna | ⚠️ | szablon przy pytaniu o grę ✅; A3 przy polecaniu bez zgłoszenia | Z8 |
 | UX-06 | Na „czy człowiek”: AI + przycisk, bez pytania o grę | ✅ | `T["czy_czlowiek"]`; A3 runda 3 pyt. 8 | — |
 | UX-07 | Posiadane gry pierwsze | ✅ | ranking +5, [MASZ JUŻ] | — |
-| UX-08 | Znana platforma, nieznany czas → od razu gry z krótką sesją + jedno pytanie o czas | ❌ | `odpowiedz`: najpierw `T["dopytaj_czas"]` bez propozycji (atrapa: „gram na PC, poleć coś” → samo pytanie) | przy znanej platformie dobrać krótkie sesje i dopytać o czas w tej samej odpowiedzi |
+| UX-08 | Znana platforma, nieznany czas → od razu gry z krótką sesją + jedno pytanie o czas | ✅ | `odpowiedz`: dobór z założeniem 30 min (bez zapisu w slotach), pytanie `T["krotko_czas"]` dopisuje kod, pytanie modelu usuwane; o czas pyta raz; testy `KrotkoBezCzasu`; sprawdzone w oknie | jakość tekstu modelu: test kluczem |
 | UX-09 | Problem z graniem bez gier, empatia | ✅ | `T["problem_z_graniem"]`; A3 runda 3 pyt. 9 | — |
 | UX-10 | Zgodność z danymi, przeliczanie na tygodnie | ⚠️ | `opis_gry`: 52 h / 5 h → 10 tyg., 75 h / 5 h → 15 tyg., 38 h / 14 h → 3 tyg. ✅; A3 v2 zmyśla „5 h tygodniowo” (runda 3, pyt. 2, 5) | Z8 |
 

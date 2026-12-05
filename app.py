@@ -166,10 +166,13 @@ def nie_dla_mnie(gid):
 
 # ---------------------------------------------------------------- półka z grami (tylko w session_state)
 def na_polke(gid):
-    if gid not in ss.stan["polka"]:
-        ss.stan["polka"].append(gid)
+    tytul = chatbot.PO_ID[gid]["tytul"]
+    if gid in ss.stan["polka"]:  # US_014, negatywny: bez dublowania, z informacją
+        ss.ogloszenie = f"«{tytul}» już jest na Twojej półce."
+        return
+    ss.stan["polka"].append(gid)
     ss.polka_nowa = gid  # to pudełko wpada z animacją
-    ss.ogloszenie = f"«{chatbot.PO_ID[gid]['tytul']}» trafiła na półkę."
+    ss.ogloszenie = f"«{tytul}» trafiła na półkę."
 
 
 def zdejmij_z_polki(gid):
@@ -229,7 +232,8 @@ def pokaz_karte(k, aktywna, id_wiad):
         with st.container(horizontal=True, gap="small", key=f"akcje_{id_wiad}_{g['id']}"):
             if g["id"] in ss.stan["polka"]:
                 st.button("Na półce", key=f"napolke_{id_wiad}_{g['id']}", icon=":material/bookmark_added:",
-                          disabled=True, width="stretch")
+                          on_click=na_polke, args=(g["id"],), width="stretch",
+                          help=f"«{g['tytul']}» już jest na Twojej półce")
             else:
                 st.button("Na półkę", key=f"napolke_{id_wiad}_{g['id']}", icon=":material/bookmark_add:",
                           on_click=na_polke, args=(g["id"],), width="stretch",
@@ -256,31 +260,60 @@ def tekst_rozmowy():
 
 @st.dialog("Porozmawiaj z człowiekiem")
 def formularz_czlowiek():
-    st.write("Opisz sprawę. Zespół projektu odpowie e-mailem w ciągu 2 dni roboczych, "
-             "na adres, z którego wyślesz wiadomość.")
+    st.write("Opisz sprawę, a przekażemy ją zespołowi projektu. Zespół odpowie e-mailem w ciągu 2 dni roboczych.")
     st.caption("To kontakt z zespołem, który tworzy chatbota, a nie wsparcie psychologiczne. "
                "W kryzysie zadzwoń do Centrum Wsparcia: 800 70 2222 (bezpłatnie, całą dobę).")
     opis = st.text_area("Opisz sprawę", max_chars=2000,
                         placeholder="np. chatbot polecił grę, której nie ma na Switchu")
-    zgoda = st.checkbox("Zgadzam się na dołączenie treści tej rozmowy (e-maile i numery telefonów zostaną ukryte)")
-    if st.button("Przygotuj wiadomość do zespołu", type="primary"):
-        if not opis.strip():
-            st.error("Opisz sprawę w jednym zdaniu.")
-            return
-        rozmowa = tekst_rozmowy() if zgoda else []
-        zapisz_log("zgloszenia.jsonl", {"czas": teraz(), "sesja": ss.sesja, "opis": maskuj(opis.strip()),
-                                        "zgoda_na_rozmowe": zgoda, "rozmowa": rozmowa, "interfejs": "streamlit"})
-        tresc = maskuj(opis.strip()) + ("\n\nRozmowa z chatbotem:\n" + "\n".join(rozmowa) if rozmowa else "")
-        krotka = tresc if len(tresc) <= MAX_MAILTO else tresc[:MAX_MAILTO] + "\n(rozmowa skrócona, pełna treść w oknie zgłoszenia)"
-        st.success("Gotowe. Wyślij wiadomość przyciskiem poniżej. Zespół odpowie w ciągu 2 dni roboczych.")
-        if "UZUPELNIJ" in EMAIL or "@" not in EMAIL:
+    zgoda = st.checkbox("Zgadzam się na przekazanie sprawy zespołowi razem z treścią tej rozmowy "
+                        "(e-maile i numery telefonów w rozmowie zostaną ukryte)")
+    adres = ""
+    if zgoda:  # US_015: przy zgodzie pytamy o adres do odpowiedzi i mówimy, do czego go użyjemy
+        adres = st.text_input("Adres e-mail do odpowiedzi (opcjonalnie)", max_chars=120,
+                              placeholder="np. adres@example.com")
+        st.caption("Użyjemy go tylko po to, żeby odpowiedzieć na tę sprawę. Nie zapisujemy go w logach. "
+                   "Bez adresu zespół odpowie na adres, z którego wyślesz e-mail.")
+    if not st.button("Przygotuj wiadomość do zespołu", type="primary"):
+        return
+    brak_adresu_zespolu = "UZUPELNIJ" in EMAIL or "@" not in EMAIL
+    if not zgoda:  # US_015, negatywny: bez zgody niczego nie przekazujemy, tylko podajemy adres zespołu
+        zapisz_log("zgloszenia.jsonl", {"czas": teraz(), "sesja": ss.sesja, "zgoda_na_przekazanie": False,
+                                        "interfejs": "streamlit"})
+        st.info(f"Bez zgody niczego nie przekazujemy. Jeśli chcesz, napisz do zespołu bezpośrednio: {EMAIL}")
+        if brak_adresu_zespolu:
             st.warning("Adres zespołu nie jest jeszcze uzupełniony w konfiguracji.")
-        st.link_button("Otwórz e-mail do zespołu",
-                       f"mailto:{EMAIL}?subject={quote('Doradca gier: zgłoszenie')}&body={quote(krotka)}")
-        st.caption("Jeśli przycisk nie otwiera poczty, skopiuj treść i wyślij ją na adres: " + EMAIL)
-        st.code(tresc, language=None, wrap_lines=True)
+        if opis.strip():
+            st.caption("Twój opis możesz skopiować i wysłać na ten adres:")
+            st.code(opis.strip(), language=None, wrap_lines=True)
         ss.wiadomosci.append(wiadomosc_bota(
-            "Twoja sprawa jest gotowa do wysłania zespołowi. Po wysłaniu e-maila odpowiedź przyjdzie w ciągu 2 dni roboczych."))
+            f"Nie przekazaliśmy sprawy zespołowi. Jeśli zechcesz, napisz na adres {EMAIL}: zespół odpowie w ciągu 2 dni roboczych."))
+        return
+    if not opis.strip():
+        st.error("Opisz sprawę w jednym zdaniu.")
+        return
+    adres = adres.strip()
+    if adres and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", adres):
+        st.error("Sprawdź adres e-mail do odpowiedzi albo zostaw to pole puste.")
+        return
+    rozmowa = tekst_rozmowy()
+    zapisz_log("zgloszenia.jsonl", {"czas": teraz(), "sesja": ss.sesja, "opis": maskuj(opis.strip()),
+                                    "zgoda_na_przekazanie": True, "rozmowa": rozmowa,
+                                    "podano_adres_do_odpowiedzi": bool(adres), "interfejs": "streamlit"})
+    tresc = ((f"Adres do odpowiedzi: {adres}\n\n" if adres else "") + maskuj(opis.strip())
+             + "\n\nRozmowa z chatbotem:\n" + "\n".join(rozmowa))
+    krotka = tresc if len(tresc) <= MAX_MAILTO else tresc[:MAX_MAILTO] + "\n(rozmowa skrócona, pełna treść w oknie zgłoszenia)"
+    st.success("Gotowe. Wyślij wiadomość przyciskiem poniżej. Zespół odpowie w ciągu 2 dni roboczych.")
+    if not adres:
+        st.info(f"Nie podano adresu do odpowiedzi, więc zespół odpowie na adres, z którego wyślesz e-mail. "
+                f"Adres zespołu: {EMAIL}")
+    if brak_adresu_zespolu:
+        st.warning("Adres zespołu nie jest jeszcze uzupełniony w konfiguracji.")
+    st.link_button("Otwórz e-mail do zespołu",
+                   f"mailto:{EMAIL}?subject={quote('Doradca gier: zgłoszenie')}&body={quote(krotka)}")
+    st.caption("Jeśli przycisk nie otwiera poczty, skopiuj treść i wyślij ją na adres: " + EMAIL)
+    st.code(tresc, language=None, wrap_lines=True)
+    ss.wiadomosci.append(wiadomosc_bota(
+        "Twoja sprawa jest gotowa do wysłania zespołowi. Po wysłaniu e-maila odpowiedź przyjdzie w ciągu 2 dni roboczych."))
 
 
 # ---------------------------------------------------------------- okno ustawień
