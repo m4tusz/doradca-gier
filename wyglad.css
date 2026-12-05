@@ -465,9 +465,6 @@
   [data-testid="stMainBlockContainer"] { padding-top: 4.4rem; }
   .dg-chipy { display: none; }
   .st-key-pasek { left: 10px; top: 10px; }
-  .st-key-pasek button { padding: 6px 10px; }
-  .st-key-pasek button [data-testid="stMarkdownContainer"] {  /* na telefonie same ikony; napis zostaje dla czytnika ekranu */
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .st-key-bez_klucza { flex-direction: column; align-items: stretch; }
   .dg-pod { font-size: .92rem; margin-top: 6px; }
   .dg-hero { gap: 14px; align-items: flex-start; }
@@ -478,4 +475,11 @@
   .dg-odznaka { margin: 6px 0 0; }
   [data-testid="stChatMessage"]:has([class*="st-key-uzytkownik_"]) { max-width: 92%; }
   .dg-dymek { width: 250px; }
+}
+
+/* węższe ekrany: w pasku same ikony (napisy zostają dla czytnika ekranu), żeby nie zachodził na ikony Streamlita */
+@media (max-width: 960px) {
+  .st-key-pasek button { padding: 6px 10px; }
+  .st-key-pasek button [data-testid="stMarkdownContainer"] {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
