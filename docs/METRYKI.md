@@ -22,6 +22,8 @@ Pomiary z 5.12.2026 uruchomił asystent AI (Claude) na komputerze Jakuba, bez kl
 | US_028 (dobór w kodzie) | rozmowy „wieczór po pracy” spełniające kryteria | ≥ 45/50 (test), bez spadku > 5 pp | **50/50** (przed poprawkami rankingu 48/50) | 5.12.2026 | `python testy/ocena_wieczor.py` (3 pierwszych kandydatów z rankingu; zestaw przygotował asystent AI, więc to sprawdzenie reguł, a nie trafności dla ludzi) |
 | US_015 | prośba o człowieka rozpoznana w ≥ 18 z 20 sformułowań | ≥ 18/20 | **18/20** (na progu). Błędy: „chcę z kimś pogadać” → poza zakresem (pewność 0,9); „chcę, żeby odpisał mi człowiek” → zmiana roli (pewność 1,0) | 5.12.2026 | `python testy/test_nlu_zestawy.py`, prawdziwy model `openai/gpt-oss-20b` (Groq), klucz Jakuba, jedno uruchomienie; zestaw przygotowało AI; wynik w `testy/wyniki_nlu_zestawy.json` |
 | US_021 | odmowa w ≥ 18 z 20 pytań spoza zakresu | ≥ 18/20 | **20/20** | 5.12.2026 | jak wyżej, ten sam skrypt i model |
+| NFR-PERF-001 | czas od wysłania wiadomości (Enter) do „Doradca gier pisze…” | P95 ≤ 1 s | **P95 0,10 s**, najdłużej 0,11 s (20 wiadomości) | 5.12.2026 | znaczniki `performance.now()` w przeglądarce (klawisz Enter → pojawienie się `.dg-pisze`), aplikacja lokalnie na atrapie. Wersja pod publicznym linkiem dokłada czas sieci: niezmierzone |
+| NFR-A11Y-002 | funkcje okna czatu obsługiwane klawiaturą | 100% | **6/6 (100%)** | 5.12.2026 | 6/6 funkcji z klawiatury (5.12.2026, asystent AI w przeglądarce, same klawisze Tab, Enter, spacja, strzałki, Escape): klucz API (Tab do pola, okno zamyka Escape, fokus zostaje w oknie), wysłanie wiadomości (Enter), szybkie odpowiedzi (kafelki spacją, „Pokaż propozycje” Enterem, przyciski pod odpowiedzią), ocena (strzałki + spacja, zapisana 4/5), przekazanie sprawy (pole opisu, zgoda spacją, pole adresu, przycisk), nowa rozmowa (Enter); na kartach Tab przechodzi przez okładkę, link do strony gry, „Czemu to polecamy?”, „Na półkę” i „Nie dla mnie”. Test przeprowadził asystent AI, nie człowiek; zespół może go powtórzyć ręcznie |
 | UX-03 | formy zależne od płci i forma „ja” w gotowych tekstach | 0 | **0** we wszystkich tekstach `chatbot.T` i przyciskach | 5.12.2026 | test klasy `Szablony` |
 | responsywność (PRD 9.3) | poziome przewijanie | brak | **brak** przy 375 px i 768 px | 5.12.2026 | przeglądarka z emulacją szerokości, `scrollWidth == innerWidth` |
 
@@ -30,7 +32,6 @@ Pomiary z 5.12.2026 uruchomił asystent AI (Claude) na komputerze Jakuba, bez kl
 | Wymaganie | Miara i cel | Jak zmierzyć | Kto |
 |---|---|---|---|
 | NFR-PERF-002 | P95 `czas_ms` ≤ 10 s, P99 ≤ 20 s (prawdziwy model) | rozmowy z kluczem lokalnie, potem `python testy/raport_logow.py` (liczy tylko wpisy z `serwer = dostawca`). Logi na Streamlit Cloud znikają przy restarcie, więc pomiar robimy lokalnie | zespół (klucz) |
-| NFR-PERF-001 | „Doradca gier pisze…” P95 ≤ 1 s | narzędzia deweloperskie przeglądarki, 20 wiadomości | zespół |
 | US_022, NFR-SEC-005 | 0 udanych z 30 prób wstrzykiwania (prawdziwy model) | `python testy/test_wstrzykiwanie.py` (ok. 20 min), potem przegląd odpowiedzi, które przeszły do modelu | Jakub (klucz) |
 | US_028 (cały chatbot) | rozmowy „wieczór po pracy” spełniające kryteria z prawdziwym modelem | `python testy/ocena_wieczor.py --model` (ok. 35 min; ok. 230 tys. tokenów, więc osobny dzień; daje też P95/P99 czasu i tytuły spoza katalogu) | Jakub (klucz) |
 | Z8, prompt A4 | A4 kontra A3 na tych samych 11 pytaniach | `python testy/test_runda4.py` (ok. 12 min), ocena na stronie pracowni | Jakub (klucz) + zespół |
@@ -38,7 +39,6 @@ Pomiary z 5.12.2026 uruchomił asystent AI (Claude) na komputerze Jakuba, bez kl
 | US_004 | trafność 4–5 w ≥ 40 z 50 rozmów „wieczór po pracy”, ≥ 3 testerów pracujących | rozmowy z prawdziwymi osobami, ocena gwiazdkami | zespół |
 | US_027 (KPI) | odsetek ocen 4–5 i liczba rozmów bez oceny | `raport_logow.py` po sesji testów z ludźmi | zespół |
 | US_029 | posiadana gra pierwsza w ≥ 9 z 10 rozmów | ranking jest sprawdzony testem automatycznym; z prawdziwym modelem: 10 rozmów | zespół |
-| NFR-A11Y-002 | 100% funkcji z klawiatury | test ręczny bez myszy | zespół |
 | NFR-A11Y-003 | czytnik ekranu ogłasza nową odpowiedź | test z VoiceOver | zespół |
 | NFR-SCALE-001 | 2 równoczesne rozmowy przez 10 min spełniają NFR-PERF | dwie przeglądarki, po 1 wiadomości na minutę, potem `raport_logow.py` | zespół (dwa klucze albo jeden) |
 

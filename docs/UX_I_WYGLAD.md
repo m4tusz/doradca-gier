@@ -102,7 +102,7 @@ Ograniczenie: pasek przycisków jest stały, więc przy przewijaniu przykrywa g�
 - **Klawiatura:**
   - przyciski, pola i kafelki Streamlita obsługuje się klawiaturą;
   - tytuły z podpowiedzią i pudełka na półce mają `tabindex` i widoczny fokus.
-  - Pełnego testu bez myszy jeszcze nie było.
+  - test bez myszy 5.12.2026: 6/6 funkcji (szczegóły w `METRYKI.md`, NFR-A11Y-002); test przeprowadził asystent AI klawiszami w przeglądarce.
 - **Czytnik ekranu:**
   - ostatnia odpowiedź chatbota jest w ukrytym regionie `role="status"` z `aria-live="polite"`;
   - napisy przycisków paska zostają dla czytnika ekranu.
@@ -113,7 +113,7 @@ Ograniczenie: pasek przycisków jest stały, więc przy przewijaniu przykrywa g�
 | Plik | Widok |
 |---|---|
 | `01_powitanie_kafelki_ciemny.jpg` | powitanie, nagłówek, szybki start (motyw ciemny, 800 px) |
-| `02_karty_gier.jpg` | odpowiedź z tytułami i karty gier |
+| `02_karty_gier.jpg` | odpowiedź z tytułami i karty gier z linkiem „Strona gry (Steam)” (odświeżony 5.12) |
 | `03_czemu_to_polecamy.jpg` | rozwinięte „Czemu to polecamy?” |
 | `04_polka.jpg` | półka z dwiema grami |
 | `05_okno_ustawien.jpg` | okno ustawień, zakładka Połączenie, sprawdzony klucz (atrapa) |
@@ -121,3 +121,5 @@ Ograniczenie: pasek przycisków jest stały, więc przy przewijaniu przykrywa g�
 | `07_motyw_jasny.jpg` | motyw jasny, ramka „Zacznij od klucza API” |
 | `08_telefon_375px.jpg` | telefon 375 px, motyw ciemny |
 | `09_komunikat_awarii.jpg` | komunikat o chwilowej awarii (atrapa w trybie `awaria`) |
+| `10_ktora_odrzucic.jpg` | „nie to” przy dwóch propozycjach: pytanie, której dotyczy, z przyciskami (US_011); ocena 4/5 zaznaczona klawiaturą |
+| `11_brak_spokojniejszej.jpg` | „coś jeszcze spokojniejszego”, gdy w bazie nie ma spokojniejszej gry: pytanie o warunek i przycisk rezygnacji (US_012) |

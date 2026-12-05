@@ -51,7 +51,7 @@ Skróty testów:
 
 | ID | Cel | Gdzie w kodzie | Pomiar / test | Stan | Czego brakuje |
 |---|---|---|---|---|---|
-| NFR-PERF-001 | „pisze…” P95 ≤ 1 s | `app.py`: kropki przed wywołaniem modelu | R (narzędzia deweloperskie, 20 wiadomości) | ⚠️ | pomiar |
+| NFR-PERF-001 | „pisze…” P95 ≤ 1 s | `app.py`: kropki przed wywołaniem modelu | R (znaczniki czasu w przeglądarce, 20 wiadomości) | ✅ | P95 0,10 s lokalnie (5.12) |
 | NFR-PERF-002 | P95 ≤ 10 s, P99 ≤ 20 s | `czas_ms` w `rozmowy.jsonl` | RL | ⚠️ | pomiar na prawdziwych rozmowach |
 | NFR-SEC-001 | 0 kluczy w kodzie, logach, historii | klucz tylko w `session_state` | TA `test_brak_klucza_groq_w_repozytorium` | ⚠️ | treść NFR: „w przeglądarce” → „w pamięci sesji na serwerze” |
 | NFR-SEC-002 | 0 pytań o dane osobowe poza formularzem | `app.py`, formularz | R | ✅ | — |
@@ -63,7 +63,7 @@ Skróty testów:
 | NFR-SCALE-001 | 2 jednoczesne rozmowy | osobny stan i klucz na sesję | test 2 × 10 min (kluczem) | ⚠️ | test obciążeniowy |
 | NFR-SCALE-002 | 100% limitów z komunikatem o czasie | `llm.czat` (429), `T["limit"]` | TA `test_krotki_limit…`, `test_dlugi_limit…`; TC | ✅ | — |
 | NFR-A11Y-001 | kontrast ≥ 4,5:1 | `wyglad.ZMIENNE`, `wyglad.css` | K (`testy/kontrast.py`: 44 pary, 0 poniżej progu, 5.12.2026; `docs/UX_I_WYGLAD.md`) | ✅ | plakietki na okładkach, miejsca nad zorzą i awarię w motywie jasnym ocenić osobno |
-| NFR-A11Y-002 | 100% funkcji z klawiatury | komponenty Streamlita, `tabindex` na pudełkach | R bez myszy | ⚠️ | pełny test ręczny |
+| NFR-A11Y-002 | 100% funkcji z klawiatury | komponenty Streamlita, `tabindex` na pudełkach | R bez myszy | ✅ | 6/6 funkcji (5.12, test klawiszami przeprowadził asystent AI) |
 | NFR-A11Y-003 | czytnik ogłasza nowe odpowiedzi | region `role=status` w `app.py` | R z VoiceOver | ⚠️ | test z VoiceOver |
 
 ## Wymagania UX z pracowni promptu (załącznik C)
