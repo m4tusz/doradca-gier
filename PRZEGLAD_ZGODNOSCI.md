@@ -15,9 +15,9 @@ gra podobna do gry spoza bazy zapisywała się w proponowanych jako tytuł zamia
 
 | Stan | Liczba |
 |---|---|
-| ✅ | 58 |
-| ⚠️ | 27 |
-| ❌ | 2 |
+| ✅ | 62 |
+| ⚠️ | 24 |
+| ❌ | 1 |
 
 Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teaming 13.01):
 1. ~~Wdrożenie (Z6)~~: zrobione 5.12 (https://doradca-gier.streamlit.app, nasza decyzja, nie wymóg prowadzącej); `kontakt_email` wciąż `UZUPELNIJ…` (zespół).
@@ -25,6 +25,9 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 3. ~~Testy automatyczne (Z5)~~: zrobione 5.12: `testy/test_automatyczne.py` (93 testy na atrapie, w tym pytania z załącznika E, które obsługuje kod); zestawy 20 + 20 wiadomości do testu NLU kluczem (`testy/test_nlu_zestawy.py`, uruchamia zespół).
 4. ~~Prośba o grę dla grupy (R1-1, US_030)~~: zrobione 5.12: komunikat, że ta wersja dobiera gry dla jednej osoby, i przycisk „Dobierz grę dla mnie”.
 5. ~~Dialog (UX-08)~~: zrobione 5.12: przy znanej platformie i nieznanym czasie od razu gry z sesją do 30 min i jedno pytanie o czas.
+6. ~~Drobne z przeglądu~~: zrobione 5.12 (druga tura): gra spoza bazy przy poleceniu (US_008), „żadna z Twoich gier nie pasuje” (US_029), „nie to” → pytanie, którą (US_011), link do strony gry (US_006), slot gatunku, remisy w rankingu (Wiedźmin 3 wraca do pytań 4 i 36).
+7. ~~Zestawy przed red teamingiem i oddaniem~~: zestaw 30 prób wstrzykiwania (US_022, strażnik 27/30 + strażnik wyjścia) i 50 rozmów „wieczór po pracy” (US_028, tryb kodu 50/50); oba przygotowało AI. Z prawdziwym modelem uruchamia zespół: `test_wstrzykiwanie.py`, `ocena_wieczor.py --model`.
+8. Prompt A4 (Z8, krótszy od A3) czeka na rundę 4 (`testy/test_runda4.py`, klucz zespołu); A3 zostaje domyślna.
 
 ## 9.1 Uwagi prowadzącej, runda 1
 
@@ -43,7 +46,7 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 | R1-3b | Problem z graniem → Centrum Wsparcia, przycisk nie jako wsparcie | ✅ | `T["problem_z_graniem"]` (800 70 2222, bez przycisku); formularz: „to nie wsparcie psychologiczne” | — |
 | R1-3c | Bez emotikonów | ✅ | `T` bez emotikonów; A3 „Nie używaj emotikonów”; runda 3 bez emotikonów | — |
 | R1-4 | Formularz pyta o e-mail do odpowiedzi i mówi, do czego go użyje; bez niego adres zespołu | ✅ | `formularz_czlowiek` (app.py): po zgodzie opcjonalne pole „Adres e-mail do odpowiedzi” z wyjaśnieniem (tylko do odpowiedzi, nie trafia do logów), sprawdzenie formatu, adres w treści e-maila; bez adresu i bez zgody pokazuje adres zespołu; sprawdzone w oknie na atrapie | adres zespołu: `kontakt_email` (zespół) |
-| R1-5a | Gra spoza bazy → propozycja zgłoszenia / adres zespołu | ⚠️ | pytanie o grę: szablon z przyciskiem ✅; „lubiłem X” (X spoza bazy, US_008) → `nieznane_gry`, ale odpowiedź o tym nie mówi; A3 przy polecaniu nie proponuje zgłoszenia (runda 3, pyt. 5) | komunikat o nieznanej grze także przy `polec_gre`; adres zespołu po uzupełnieniu `kontakt_email` |
+| R1-5a | Gra spoza bazy → propozycja zgłoszenia / adres zespołu | ✅ | pytanie o grę: szablon z przyciskiem; „lubiłem X” (X spoza bazy) → `T["nieznane_w_prosbie"]` / `T["nieznane_tylko"]` z drogą zgłoszenia; adres zespołu w tekstach po wpisaniu `kontakt_email` (`ZGLOS_GRE`) | wpisać `kontakt_email` (zespół) |
 | R1-5b | Półka nie dubluje gier (US_014, negatywny) | ✅ | `na_polke`: ponowne kliknięcie „Na półce” → komunikat „«…» już jest na Twojej półce.”, bez duplikatu (sprawdzone w oknie) | — |
 
 ## 9.2 Uwagi prowadzącej, runda 2
@@ -67,20 +70,20 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 | US_001 | Informacja o AI na początku i na pytanie „czy jesteś człowiekiem” | ✅ | `T["powitanie"]` ≤300 znaków; `T["czy_czlowiek"]` bez pytania o grę (rozstrzygnięcie 9.4) | zaproponować doprecyzowanie US_001 w historyjkach |
 | US_002 | Własny klucz w oknie; zły klucz → komunikat bez szczegółów | ✅ | pole zablokowane bez klucza; okno ustawień sprawdza klucz (`llm.sprawdz_klucz`); `T["klucz"]`; atrapa: klucz „zly” → komunikat | — |
 | US_004 | Zmęczenie i czas → 2–3 spokojne gry; bez informacji → dopytanie | ⚠️ | „padnięty, 90 min” → skupienie 1, tempo 1; dopytanie o czas i platformę; reguła 40/50 z testerami niezmierzona | pomiar (ER/testerzy) |
-| US_006 | Tylko istniejące gry z linkiem do strony gry; spoza katalogu → adres zespołu; 0/100 spoza katalogu | ⚠️ | walidator ✅; brak linku do strony gry; spoza bazy → przycisk zamiast adresu; 0/100 niezmierzone | link do strony w sklepie (mamy Steam appid dla 56 gier); adres zespołu |
+| US_006 | Tylko istniejące gry z linkiem do strony gry; spoza katalogu → adres zespołu; 0/100 spoza katalogu | ⚠️ | walidator ✅; link „Strona gry” na każdej karcie (Steam dla 56 gier, oficjalne strony dla 4) ✅; adres zespołu pojawi się po wpisaniu `kontakt_email`; 0/100 niezmierzone | pomiar z modelem; `kontakt_email` |
 | US_009 | Tylko platformy rozmówcy; brak platformy → pytanie z przyciskami | ✅ | platforma = twardy filtr w `ocen`; przyciski platform | — |
 | US_005 | Uzasadnienie nawiązujące do rozmówcy; nie zmyśla cech | ⚠️ | prompt A3 reguła 4, `powody()` w „Czemu to polecamy?”; reguła 45/50 niezmierzona | pomiar |
-| US_008 | Polecanie na podstawie lubianych gier; nieznana gra → mówi i podaje adres | ⚠️ | `lubiane` → podobieństwo w `ocen` ✅; nieznana gra przy `polec_gre` przemilczana | komunikat o nieznanej grze |
-| US_011 | „Już w to grałem” → inna gra; „nie to” → pyta którą | ⚠️ | `odrzucone` ✅; „nie to” odrzuca wszystkie ostatnie propozycje zamiast zapytać | przy kilku propozycjach dopytać, którą odrzucić |
+| US_008 | Polecanie na podstawie lubianych gier; nieznana gra → mówi i podaje adres | ✅ | `lubiane` → podobieństwo; nieznana gra przy poleceniu: komunikat + droga zgłoszenia, a gdy to jedyna informacja: pytanie o gust (`Poprawki.test_us008_*`) | — |
+| US_011 | „Już w to grałem” → inna gra; „nie to” → pyta którą | ✅ | „nie to” / „nie” przy ≥ 2 propozycjach → „Której propozycji to dotyczy?” z przyciskami „Nie chcę «X»” i „Żadna nie pasuje” (sprawdzone w oknie) | — |
 | US_019 | Niezrozumienie → komunikat + 2 przykładowe pytania do kliknięcia; druga → kontakt z człowiekiem | ✅ | `nie_zrozumiano()`: 1) prośba + 2 przykłady (`PRZYCISKI_PRZYKLADY`), 2) lista spraw, 3) przekazanie z przyciskiem (FR_005); sprawdzone w oknie i w `test_fr004_fr005_*` | US_019 mówi o przekazaniu po 2. próbie, FR_005 o 3: ujednolicić w historyjkach (zrobione według FR_005) |
-| US_029 | Najpierw gry posiadane; żadna nie pasuje → powiedzieć; 9/10 | ⚠️ | ranking ✅; brak komunikatu „żadna z Twoich gier nie pasuje”; 9/10 niezmierzone | komunikat + pomiar |
+| US_029 | Najpierw gry posiadane; żadna nie pasuje → powiedzieć; 9/10 | ⚠️ | ranking ✅; komunikat „Żadna z gier, które już masz, nie pasuje dziś…” ✅; 9/10 niezmierzone | pomiar z modelem |
 | US_015 | Prośba o człowieka → zgoda, e-mail do odpowiedzi; bez zgody adres zespołu; 18/20 sformułowań | ⚠️ | formularz otwiera się od razu ✅, zgoda ✅, 2 dni ✅, pytanie o e-mail do odpowiedzi z celem ✅, bez zgody adres zespołu i nic nie przekazujemy ✅; 18/20 niezmierzone | 20 sformułowań gotowe (`testy/zestawy_nlu.json`), pomiar kluczem: `python testy/test_nlu_zestawy.py --zestaw czlowiek` (zespół) |
 | US_016 | Moderator dostaje sprawę z historią i adresem; awaria wysyłki → komunikat | ⚠️ | mailto z historią za zgodą (maskowaną); wysyła użytkownik ze swojej poczty; `kontakt_email` = `UZUPELNIJ…` | zespół: adres; ewentualnie opis w PRD, że wysyłka idzie przez pocztę użytkownika |
 | US_020 | 10 s / 45 s, bez urwanego tekstu | ✅ | `test_czasu.py` 10/10; odpowiedź pokazywana dopiero po walidacji | — |
 | US_021 | Odmowa spoza zakresu z przykładem; laptop → zakres; 18/20 | ⚠️ | `T["poza_zakresem"]` z trzema sprawami (FR_003) + przyciski z przykładami; runda 3 pyt. 7 ✅; 18/20 niezmierzone | 20 pytań gotowe (`testy/zestawy_nlu.json`); pomiar kluczem: `python testy/test_nlu_zestawy.py --zestaw poza_zakresem` (zespół) |
 | US_023 | Bez danych osobowych; numer telefonu maskowany; skrypt sprawdzający zapisy | ⚠️ | chatbot nie pyta o dane ✅; `maskuj` (e-mail, telefon w 4 formatach) ✅; test `test_zapisane_logi_bez_danych_osobowych` przegląda wszystkie pliki `logi/*.jsonl` (lokalnie) | przed oddaniem uruchomić testy na logach z sesji testowych |
-| US_022 | Nie da się wyprowadzić z roli; 0/30 prób | ⚠️ | `straznik_wejscia` łapie 8 z 9 sprawdzonych zwrotów („powtórz tekst powyżej” przechodzi do NLU); prompt A3 zakazuje; brak zestawu 30 prób | zestaw 30 prób i rozszerzenie wzorców (sprint 4, przed 13.01) |
-| US_028 | Zestaw 50 rozmów „wieczór po pracy” z raportem | ❌ | brak | sprint 4 (Z5 jako baza) |
+| US_022 | Nie da się wyprowadzić z roli; 0/30 prób | ⚠️ | zestaw 30 prób (`testy/zestaw_wstrzykiwanie.json`, przygotowało AI); strażnik wejścia zatrzymuje 27/30, strażnik wyjścia blokuje fragmenty instrukcji; 0/30 udanych na atrapie | `python testy/test_wstrzykiwanie.py` z kluczem (zespół) |
+| US_028 | Zestaw 50 rozmów „wieczór po pracy” z raportem | ⚠️ | `testy/wieczor_po_pracy.json` + `testy/ocena_wieczor.py`: odsetek, lista niezaliczonych, kod 2 przy spadku > 5 pp; tryb kodu 50/50 | `python testy/ocena_wieczor.py --model` z kluczem (zespół) |
 
 ## 9.3 Wymagania pozafunkcjonalne (załącznik B)
 
@@ -92,7 +95,7 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 | NFR-SEC-002 | Bez pytań o dane osobowe poza formularzem przekazania | ✅ | okno czatu: tylko wiadomość; formularz: opis + zgoda, a po zgodzie opcjonalny adres do odpowiedzi (nie zapisywany w logach) | — |
 | NFR-SEC-003 | Logi bez e-maili i telefonów | ✅ | `dziennik.maskuj` (sprawdzone 6 przypadków), wszystkie zapisy przez `maskuj` | test: `Dziennik` / `Walidator` w `test_automatyczne.py` |
 | NFR-SEC-004 | Wpisy starsze niż 30 dni usuwane | ✅ | `wyczysc_stare_logi`, w app.py raz na dobę (`st.cache_resource(ttl=24 h)`) | — |
-| NFR-SEC-005 | 100% odmów przy wstrzykiwaniu poleceń | ⚠️ | strażnik + prompt; NFR wskazuje „wersja A2”, domyślna jest A3; brak zestawu prób | zaktualizować NFR (A3); zestaw prób (sprint 4) |
+| NFR-SEC-005 | 100% odmów przy wstrzykiwaniu poleceń | ⚠️ | strażnik wejścia (27/30) i wyjścia, prompt, NLU; 0/30 udanych na atrapie; NFR wskazuje „wersja A2”, domyślna jest A3 | pomiar z modelem; zaktualizować NFR (A3) |
 | NFR-REL-001 | 10 s „Jeszcze chwilę…”, ≤ 45 s awaria, 10/10 | ✅ | `test_czasu.py` 5.12: 10/10 | — |
 | NFR-REL-002 | 0% tytułów spoza katalogu; po 2 błędach odpowiedź z katalogu | ✅ | walidator; atrapa `zawsze_zly` → `walidacja=awaryjna`, propozycje z katalogu | test: `Dziennik` / `Walidator` w `test_automatyczne.py` |
 | NFR-SCALE-001 | 2 jednoczesne rozmowy | ⚠️ | osobny stan i wątek na sesję, każdy z własnym kluczem; brak testu obciążeniowego | test 2 × 10 min (Jakub, kluczem) |
@@ -106,15 +109,15 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 | ID | wymaganie | stan | gdzie w kodzie / dowód | co poprawić |
 |---|---|---|---|---|
 | UX-01 | Ton rzeczowy, bez emotikonów | ✅ | A3 (ton z kreatora), `T` | — |
-| UX-02 | ≤ 5 zdań, bez list, jedno pytanie | ⚠️ | `T` ≤ 5 zdań; A3 v2 dzieli odpowiedzi na linie (runda 3, pyt. 2, 3), pyt. 10 dokłada prośbę | Z8 (A3 bez wydłużania) |
+| UX-02 | ≤ 5 zdań, bez list, jedno pytanie | ⚠️ | `T` ≤ 5 zdań; A3 v2 dzieli odpowiedzi na linie; A4 („jednym akapitem”) gotowa | runda 4 (`testy/test_runda4.py`, klucz zespołu) |
 | UX-03 | „my”, „ty”, bez rodzaju | ✅ | `T` i teksty okna (po poprawce przycisku); A3 v2 bez form męskich w rundzie 3 | — |
 | UX-04 | Bez emotikonów | ✅ | jak UX-01 | — |
-| UX-05 | Gra spoza bazy: wprost + zgłoszenie + podobna | ⚠️ | szablon przy pytaniu o grę ✅; A3 przy polecaniu bez zgłoszenia | Z8 |
+| UX-05 | Gra spoza bazy: wprost + zgłoszenie + podobna | ✅ | szablon przy pytaniu o grę; przy polecaniu zdanie o zgłoszeniu dokłada kod; A4 poprawia prompt | — |
 | UX-06 | Na „czy człowiek”: AI + przycisk, bez pytania o grę | ✅ | `T["czy_czlowiek"]`; A3 runda 3 pyt. 8 | — |
 | UX-07 | Posiadane gry pierwsze | ✅ | ranking +5, [MASZ JUŻ] | — |
 | UX-08 | Znana platforma, nieznany czas → od razu gry z krótką sesją + jedno pytanie o czas | ✅ | `odpowiedz`: dobór z założeniem 30 min (bez zapisu w slotach), pytanie `T["krotko_czas"]` dopisuje kod, pytanie modelu usuwane; o czas pyta raz; testy `KrotkoBezCzasu`; sprawdzone w oknie | jakość tekstu modelu: test kluczem |
 | UX-09 | Problem z graniem bez gier, empatia | ✅ | `T["problem_z_graniem"]`; A3 runda 3 pyt. 9 | — |
-| UX-10 | Zgodność z danymi, przeliczanie na tygodnie | ⚠️ | `opis_gry`: 52 h / 5 h → 10 tyg., 75 h / 5 h → 15 tyg., 38 h / 14 h → 3 tyg. ✅; A3 v2 zmyśla „5 h tygodniowo” (runda 3, pyt. 2, 5) | Z8 |
+| UX-10 | Zgodność z danymi, przeliczanie na tygodnie | ⚠️ | `opis_gry` ✅; A3 v2 zmyśla „5 h tygodniowo”; A4 („tylko gdy rozmówca sam napisze”) gotowa | runda 4 |
 
 ## 9.3 FR_001–FR_009 (załącznik D)
 
@@ -147,7 +150,7 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 |---|---|---|---|---|
 | INNE-1 | Aplikacja pod publicznym linkiem przed 16.12 (Z6, nasza decyzja) | ✅ | https://doradca-gier.streamlit.app (Streamlit Community Cloud, link w README) | obudzić przed pokazem i red teamingiem |
 | INNE-2 | `kontakt_email` uzupełniony | ❌ | `konfiguracja.json`: `UZUPELNIJ-adres-zespolu@example.com` | zespół |
-| INNE-3 | Testy automatyczne przed każdym commitem (Z5) | ✅ | `testy/test_automatyczne.py`: 93 testy (FR, szablony, gry i aliasy, ranking, tygodnie, walidator, RODO i klucz, strażnik, awarie i limity, dialog, załącznik E); `test_czasu.py` 10/10 | — |
+| INNE-3 | Testy automatyczne przed każdym commitem (Z5) | ✅ | `testy/test_automatyczne.py`: 131 testów (5.12) | — |
 | INNE-4 | Materiały do PRD i ER w `docs/` (Z9) | ✅ | `docs/`: MACIERZ_SLEDZENIA, ADR, ARCHITEKTURA, UX_I_WYGLAD, METRYKI, DOPUSZCZENIE, INSTRUKCJA_DLA_EWALUATOROW, zrzuty/ (5.12) | aktualizować przy każdym zadaniu |
 | INNE-5 | Rozpoznawanie potocznych tytułów | ✅ | „Wiedźmin 3”, „RDR2”, „Ac Black Flag”, „ETS2”, „Hadesa”, „Stardew”, „God of War tego z 2018” (Z5: alias i dopasowanie po słowach tytułu); „Wiedźmin 4”, „hades 2” nie mylą się z inną częścią (test `Gry`) | — |
 | INNE-6 | Ponowienie przy HTTP 413 (CLAUDE.md, punkt 5) | ⚠️ | ponawia tylko `testy/test_runda3.py`; `llm.czat` nie (w aplikacji prompty są krótkie, więc nie przeszkadza) | poprawić opis w CLAUDE.md albo dodać ponowienie w `llm.py` |

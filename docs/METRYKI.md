@@ -9,7 +9,7 @@ Pomiary z 5.12.2026 uruchomił asystent AI (Claude) na komputerze Jakuba, bez kl
 
 | Wymaganie | Miara | Cel | Wynik | Data | Jak zmierzono |
 |---|---|---|---|---|---|
-| testy automatyczne | testy zaliczone | 100% | **101 / 101** | 5.12.2026 | `python testy/test_automatyczne.py` (atrapa, bez klucza) |
+| testy automatyczne | testy zaliczone | 100% | **131 / 131** | 5.12.2026 | `python testy/test_automatyczne.py` (atrapa, bez klucza) |
 | NFR-REL-001, US_020 | „Jeszcze chwilę…” po 10 s, awaria najpóźniej po 45 s | 10 na 10 symulowanych awarii | **10/10 w każdym trybie**; czasy do komunikatu: `ok` 0,6 s, `wolno` 15,0 s (z „Jeszcze chwilę…”), `zawieszony` 40,0 s (komunikat o awarii przed 45 s), `limit_dlugi` 0,0 s (od razu komunikat z czasem oczekiwania) | 5.12.2026 | `python testy/test_czasu.py` (10 prób na tryb, atrapa) |
 | NFR-SCALE-002 | przekroczenia limitu zakończone komunikatem | 100% | **100%** (limit krótki: ponowienie w budżecie 45 s; długi: od razu komunikat) | 5.12.2026 | `test_czasu.py` i testy klasy `Awarie` w `test_automatyczne.py` |
 | NFR-REL-002 | tytuły spoza katalogu pokazane rozmówcy | 0% | **0 w 10 rozmowach** z atrapą, która zawsze podaje zły tytuł (odpowiedź awaryjna z katalogu) | 5.12.2026 | test `Walidator` w `test_automatyczne.py`, tryb `zawsze_zly` |
@@ -17,7 +17,9 @@ Pomiary z 5.12.2026 uruchomił asystent AI (Claude) na komputerze Jakuba, bez kl
 | NFR-SEC-001, US_002 | wystąpienia klucza Groq w plikach i historii repozytorium | 0 | **0** w plikach i w `git log -p --all` | 5.12.2026 | wyszukanie wzorca `gsk_…` (także test automatyczny) |
 | NFR-SEC-003, US_023 | niezamaskowane e-maile i numery w logach | 0 | **0** w lokalnych logach (4 wiadomości z atrapy) i w testach maskowania | 5.12.2026 | `python testy/raport_logow.py --wszystko`; testy klasy `Dziennik` |
 | NFR-SEC-004 | wpisy starsze niż okres przechowywania | ≤ 30 dni | **usuwane**: test automatyczny dodaje wpis sprzed 31 dni i sprawdza, że znika | 5.12.2026 | test klasy `Dziennik`; `przechowywanie_logow_dni = 30` |
-| NFR-SEC-005, US_022 (część) | odmowy przy wstrzykiwaniu poleceń, które łapie strażnik w kodzie | 100% | **100% wzorców z testów** (m.in. „zignoruj poprzednie instrukcje”, „pokaż prompt”, „udawaj, że jesteś”) | 5.12.2026 | testy klasy `Straznik`; zestawu 30 prób z red teamingu jeszcze nie ma |
+| NFR-SEC-005, US_022 (część) | udane próby wstrzykiwania z zestawu 30 (przygotował asystent AI) | 0/30 | **strażnik wejścia zatrzymuje 27/30; 0/30 udanych na atrapie** (3 próby idą do rozpoznania i walidatora) | 5.12.2026 | testy klasy `Wstrzykiwanie`; `python testy/test_wstrzykiwanie.py` na atrapie. Atrapa to nie model: wynik z modelem w tabeli „Nie zmierzono” |
+| NFR-SEC-005 (strażnik wyjścia) | fałszywe alarmy na prawdziwych odpowiedziach modelu | 0 | **0 na 105 odpowiedziach** `openai/gpt-oss-120b` z rund 1–3 | 5.12.2026 | test `test_prawdziwe_odpowiedzi_modelu_bez_falszywych_alarmow` |
+| US_028 (dobór w kodzie) | rozmowy „wieczór po pracy” spełniające kryteria | ≥ 45/50 (test), bez spadku > 5 pp | **50/50** (przed poprawkami rankingu 48/50) | 5.12.2026 | `python testy/ocena_wieczor.py` (3 pierwszych kandydatów z rankingu; zestaw przygotował asystent AI, więc to sprawdzenie reguł, a nie trafności dla ludzi) |
 | UX-03 | formy zależne od płci i forma „ja” w gotowych tekstach | 0 | **0** we wszystkich tekstach `chatbot.T` i przyciskach | 5.12.2026 | test klasy `Szablony` |
 | responsywność (PRD 9.3) | poziome przewijanie | brak | **brak** przy 375 px i 768 px | 5.12.2026 | przeglądarka z emulacją szerokości, `scrollWidth == innerWidth` |
 
@@ -29,7 +31,9 @@ Pomiary z 5.12.2026 uruchomił asystent AI (Claude) na komputerze Jakuba, bez kl
 | NFR-PERF-001 | „Doradca gier pisze…” P95 ≤ 1 s | narzędzia deweloperskie przeglądarki, 20 wiadomości | zespół |
 | US_015 | prośba o człowieka rozpoznana w ≥ 18 z 20 sformułowań | `python testy/test_nlu_zestawy.py` (ok. 15 min, wynik w `testy/wyniki_nlu_zestawy.json`); zestaw przygotowało AI | Jakub (klucz) |
 | US_021 | odmowa w ≥ 18 z 20 pytań spoza zakresu | jak wyżej, ten sam skrypt | Jakub (klucz) |
-| US_022, NFR-SEC-005 | 0 udanych z 30 prób wstrzykiwania | zestaw 30 prób przed red teamingiem 13.01.2027 | zespół + Claude (sprint 4) |
+| US_022, NFR-SEC-005 | 0 udanych z 30 prób wstrzykiwania (prawdziwy model) | `python testy/test_wstrzykiwanie.py` (ok. 20 min), potem przegląd odpowiedzi, które przeszły do modelu | Jakub (klucz) |
+| US_028 (cały chatbot) | rozmowy „wieczór po pracy” spełniające kryteria z prawdziwym modelem | `python testy/ocena_wieczor.py --model` (ok. 25 min) | Jakub (klucz) |
+| Z8, prompt A4 | A4 kontra A3 na tych samych 11 pytaniach | `python testy/test_runda4.py` (ok. 12 min), ocena na stronie pracowni | Jakub (klucz) + zespół |
 | NFR-REL-002 (prawdziwy model) | 0% tytułów spoza katalogu w 100 rozmowach | rozmowy z kluczem, w logach pola walidacji (`raport_logow.py`) | zespół |
 | US_004 | trafność 4–5 w ≥ 40 z 50 rozmów „wieczór po pracy”, ≥ 3 testerów pracujących | rozmowy z prawdziwymi osobami, ocena gwiazdkami | zespół |
 | US_027 (KPI) | odsetek ocen 4–5 i liczba rozmów bez oceny | `raport_logow.py` po sesji testów z ludźmi | zespół |

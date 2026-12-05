@@ -55,7 +55,7 @@ Nie zmierzono: plakietek na okładkach gier (tekst na zdjęciu, z ciemnym podkł
 | Szybki start (kafelki) | `app.py`, `szybki_start` | czas, energia, platforma, nastrój (opcjonalnie) → „Pokaż propozycje” składa wiadomość | 01 |
 | Dymki czatu | Streamlit `chat_message` | szkło, awatary; efekt pisania gotowej odpowiedzi (tekst jest już sprawdzony przez walidator) | 02 |
 | Tytuły z podpowiedzią | `wyglad.tekst_z_podpowiedziami` | tytuł w « » podkreślony; po najechaniu albo fokusie dymek z platformami, sesją i długością | 02 |
-| Karta gry | `wyglad.karta`, `pokaz_karte` | okładka ze Steama (albo zastępcza), opis na okładce, gatunek i rok, sesja, przerwa, długość, „U Ciebie” (liczba sesji), platformy (Twoje wyróżnione); „Czemu to polecamy?”, „Na półkę”, „Nie dla mnie” | 02, 03 |
+| Karta gry | `wyglad.karta`, `pokaz_karte` | okładka ze Steama (albo zastępcza), opis na okładce, gatunek i rok, sesja, przerwa, długość, „U Ciebie” (liczba sesji), platformy (Twoje wyróżnione), link „Strona gry (Steam)” albo do oficjalnej strony; „Czemu to polecamy?”, „Na półkę”, „Nie dla mnie” | 02, 03 |
 | Półka | `pokaz_polke`, `wyglad.pudelko` | pudełka gier (8 / 6 / 3 kolumny), suma godzin, „Pobierz listę” (.txt), „×” zdejmuje grę; ponowne „Na półce” → „już jest na Twojej półce” | 04 |
 | Ocena | `app.py` | 5 gwiazdek „Jak trafne są te propozycje?” (US_027) | 02 |
 | Okno ustawień | `okno_ustawien` | zakładki Połączenie (klucz, sprawdzenie klucza, dostawca i model), Rozmowa (wersja promptu), Prywatność | 05 |
@@ -71,7 +71,7 @@ Nie zmierzono: plakietek na okładkach gier (tekst na zdjęciu, z ciemnym podkł
 | UX-02 | najwyżej 5 zdań, bez list, jedno pytanie | prompt A3; gotowe teksty ≤ 5 zdań; przy UX-08 kod usuwa pytanie modelu i dodaje jedno własne. Znana wada A3 v2: dzieli odpowiedź na dwie linie |
 | UX-03 | „ty”, „my”, bez form zależnych od płci | wszystkie gotowe teksty i przyciski (test automatyczny szuka m.in. „-łeś”, „-łaś”, „zmęczony/a”, „mogę”, „jestem”); przycisk „Mam pół godziny i mało sił” |
 | UX-04 | bez emotikonów | jak UX-01 |
-| UX-05 | gra spoza bazy: wprost, podobna, zgłoszenie | `podobna_gra` (Wiedźmin 4 → The Witcher 3) i zdanie o zgłoszeniu przyciskiem; przy polecaniu A3 jeszcze tego nie robi |
+| UX-05 | gra spoza bazy: wprost, podobna, zgłoszenie | `podobna_gra` (Wiedźmin 4 → The Witcher 3) i zdanie o zgłoszeniu przyciskiem; przy polecaniu zdanie o grze spoza bazy i zgłoszeniu dokłada kod |
 | UX-06 | „czy to człowiek?” → AI + przycisk, bez pytania o grę | gotowy tekst `T["czy_czlowiek"]` z przyciskiem |
 | UX-07 | posiadane gry pierwsze | ranking (+5 punktów), znacznik [MASZ JUŻ] dla modelu, „Masz już tę grę” w „Czemu to polecamy?” |
 | UX-08 | znana platforma, brak czasu → krótkie gry + pytanie | dobór z założeniem sesji 30 min i pytanie „Ile masz dziś czasu na granie?” |

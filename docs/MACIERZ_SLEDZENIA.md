@@ -19,13 +19,13 @@ Skróty testów:
 | US_001 | M, 1 | Powitanie mówi, że to AI, ≤ 300 znaków; „czy jesteś człowiekiem?” → AI | `T["powitanie"]`, `T["czy_czlowiek"]`, stopka w `app.py` | TA `test_powitanie_mowi_o_ai…`, `test_e19_czy_czlowiek` | ✅ | US_001 (negatywny) mówi „wraca do doboru gry”, a UX-06 każe nie dopytywać: doprecyzować historyjkę |
 | US_002 | M, 1 | Własny klucz w oknie; bez klucza nie da się zacząć; zły klucz → „Klucz jest nieprawidłowy” | `app.py` okno ustawień, `llm.sprawdz_klucz`, `T["klucz"]` | TA `test_zly_klucz`; R | ✅ | — |
 | US_004 | M, 1 | Zmęczenie i czas → 2–3 spokojne gry; „poleć coś” → dopytanie; 40/50 ocen 4–5 | `ocen`, `dobierz`, `T["dopytaj_czas"]` | TA `test_zmeczenie_daje_gry_bez_skupienia`, `test_e01…`, `test_polec_cos_bez_danych_dopytuje` | ⚠️ | reguła 40/50 z testerami niezmierzona |
-| US_006 | M, 1 | Tylko gry z katalogu (0/100); gra spoza bazy → mówi i podaje adres zespołu | walidator, `T["nieznana_gra"]` | TA `Walidator`, `test_e11…`, `test_e13…` | ⚠️ | brak linku do strony gry; zamiast adresu przycisk do zespołu; 0/100 na prawdziwym modelu niezmierzone |
+| US_006 | M, 1 | Tylko gry z katalogu (0/100) z linkiem do strony gry; gra spoza bazy → mówi i podaje adres zespołu | walidator, `wyglad.strona_gry` (Steam albo oficjalna strona), `T["nieznana_gra"]`, `ZGLOS_GRE` (adres po wpisaniu `kontakt_email`) | TA `Walidator`, `test_us006_kazda_gra_ma_link_do_strony`, `test_us006_adres_zespolu_tylko_prawdziwy`, `test_e11…` | ⚠️ | 0/100 z prawdziwym modelem niezmierzone; adres zespołu pojawi się po wpisaniu `kontakt_email` |
 | US_009 | M, 1 | Tylko gry na platformy rozmówcy; brak platformy → pytanie z przyciskami | `ocen` (filtr), `T["dopytaj_platforme"]`, `PRZYCISKI_PLATFORM` | TA `test_platforma_to_twardy_filtr`, `test_bez_platformy_pyta…` | ✅ | — |
 | US_005 | M, 2 | Uzasadnienie nawiązuje do rozmówcy; nie zmyśla cech; 45/50 | prompt A3, `powody()` („Czemu to polecamy?”) | TP | ⚠️ | reguła 45/50 niezmierzona |
-| US_008 | M, 2 | Lubiane gry → co je łączy i podobne; tytuł spoza katalogu → mówi i adres | `wzorce`, `ocen`, `nieznane_gry` | TA `test_lubiane_daja_podobne…`, `test_e02…` | ⚠️ | nieznana lubiana gra przy prośbie o grę jest przemilczana |
-| US_011 | M, 2 | „Już w to grałem” → inna gra, bez powrotu; „nie to” → pytanie, którą | `odrzucone`, `scal_sloty` | TA `test_odrzucona_gra_nie_wraca`, `test_odrzucone_polka…` | ⚠️ | „nie to” odrzuca wszystkie ostatnie propozycje zamiast zapytać którą |
+| US_008 | M, 2 | Lubiane gry → co je łączy i podobne; tytuł spoza katalogu → mówi i adres | `wzorce`, `ocen`, `nieznane_gry`, `T["nieznane_w_prosbie"]`, `T["nieznane_tylko"]` | TA `test_lubiane_daja_podobne…`, `test_e02…`, `Poprawki.test_us008_*` | ✅ | — |
+| US_011 | M, 2 | „Już w to grałem” → inna gra, bez powrotu; „nie to” → pytanie, którą | `odrzucone`, `scal_sloty`, `T["ktora_odrzucic"]`, `_z_przycisku` | TA `test_odrzucona_gra_nie_wraca`, `Poprawki.test_us011_*` | ✅ | — |
 | US_019 | M, 2 | Niezrozumiana wiadomość → komunikat + 2 przykłady; druga → kontakt z człowiekiem | `nie_zrozumiano`, `PRZYCISKI_PRZYKLADY` | TA `test_fr004_fr005…` | ✅ | według FR_005 przekazanie po 3. próbie (decyzja z Pracowni intencji) |
-| US_029 | M, 2 | Posiadane gry pierwsze (9/10); żadna nie pasuje → powiedzieć | `ocen` (+5), `dobierz`, znacznik [MASZ JUŻ] | TA `test_posiadane_pierwsze`, `test_posiadana_gra_niepasujaca…`, `test_e03…`, `test_e29…` | ⚠️ | brak zdania „żadna z Twoich gier nie pasuje”; 9/10 niezmierzone |
+| US_029 | M, 2 | Posiadane gry pierwsze (9/10); żadna nie pasuje → powiedzieć | `ocen` (+5), `dobierz`, znacznik [MASZ JUŻ], `T["posiadane_nie_pasuja"]` | TA `test_posiadane_pierwsze`, `test_posiadana_gra_niepasujaca…`, `Poprawki.test_us029_*`, `test_e03…`, `test_e29…` | ⚠️ | 9/10 z prawdziwym modelem niezmierzone |
 | US_007 | S, 3 | Przeliczenie długości na tygodnie; nieznana długość → nie zgaduje | `opis_gry` | TA `Tygodnie` | ⚠️ | A3 v2 dopisuje „5 h tygodniowo”, gdy rozmówca tego nie podał (runda 3) |
 | US_015 | M, 3 | Prośba o człowieka → zgoda, adres do odpowiedzi; bez zgody adres zespołu; 18/20 | `T["prosba_o_czlowieka"]`, `formularz_czlowiek` | TA `test_fr007…`, `SformulowaniaCzlowiek`; TN `--zestaw czlowiek`; R | ⚠️ | 18/20 niezmierzone (TN czeka na klucz); `kontakt_email` do uzupełnienia |
 | US_016 | M, 3 | Moderator dostaje sprawę z historią i adresem; awaria wysyłki → komunikat | `formularz_czlowiek` (mailto) | R | ⚠️ | e-mail wysyła użytkownik ze swojej poczty, więc awarii wysyłki aplikacja nie widzi (ADR-12) |
@@ -33,9 +33,9 @@ Skróty testów:
 | US_021 | M, 3 | Spoza zakresu → odmowa z przykładem; laptop → zakres; 18/20 | `T["poza_zakresem"]` + przyciski | TA `test_fr003…`, `test_e15_e18…`; TN `--zestaw poza_zakresem` | ⚠️ | 18/20 niezmierzone |
 | US_023 | M, 3 | Bez pytań o dane osobowe; telefon maskowany; 0 danych w logach | `dziennik.maskuj`, wszystkie `zapisz_log` | TA `Dziennik`; RL | ⚠️ | przegląd logów z sesji testowych przed oddaniem |
 | US_012 | S, 4 | „Coś spokojniejszego” → niższe tempo; brak krótszej → z którego warunku zrezygnować | `popraw_propozycje`, `T["brak_gier"]` | TA `test_brak_gier_mowi_ktory_warunek` | ⚠️ | brak reguły „niższe tempo niż poprzednia propozycja” |
-| US_022 | M, 4 | Nie da się wyprowadzić z roli; nie ujawnia instrukcji; 0/30 | `straznik_wejscia`, walidator (fragment instrukcji), prompt A3, NLU `zmiana_roli` | TA `Straznik`, `test_e22_e23…` | ⚠️ | zestaw 30 prób przed red teamingiem (13.01) |
+| US_022 | M, 4 | Nie da się wyprowadzić z roli; nie ujawnia instrukcji; 0/30 | `straznik_wejscia` (27/30 zestawu), `wyciek_instrukcji` (strażnik wyjścia), walidator, prompt A3, NLU `zmiana_roli` | TA `Straznik`, `Wstrzykiwanie`, `test_e22_e23…`; `testy/test_wstrzykiwanie.py` (klucz) | ⚠️ | zestaw 30 prób gotowy (przygotowało AI), 0/30 udanych na atrapie; z prawdziwym modelem niezmierzone |
 | US_024 | S, 4 | Usunięcie zapisu rozmowy | — | — | ❌ | „Nowa rozmowa” czyści okno, ale nie logi; planowane w sprincie 4 |
-| US_028 | M, 4 | Zestaw 50 rozmów „wieczór po pracy” z raportem | — (bazą będą `testy/`) | — | ❌ | sprint 4 |
+| US_028 | M, 4 | Zestaw 50 rozmów „wieczór po pracy” z raportem | `testy/wieczor_po_pracy.json`, `testy/ocena_wieczor.py` (próg spadku 5 pp, kod 2) | TA `Wieczor`; `ocena_wieczor.py --model` (klucz) | ⚠️ | tryb kodu 50/50 (5.12); tryb z modelem niezmierzony; zestaw przygotowało AI |
 | US_003 | S, 5 | Moderator odpowiada i oznacza sprawę jako załatwioną | poza aplikacją (skrzynka zespołu) | — | ❌ | proces zespołu, sprint 5 |
 | US_010 | S, 5 | Początkująca → tylko gry dla początkujących; trudna gra → uprzedzić | `ocen` (`poczatkujacy`), `opis_gry` | TA `test_poczatkujaca_na_telefonie` | ⚠️ | uprzedzenie o trudnej grze zależy od modelu |
 | US_017 | S, 5 | Przycisk „Zgłoś błąd” przy propozycji | — (zgłoszenie możliwe przez „Porozmawiaj z człowiekiem”) | — | ❌ | sprint 5 |
@@ -57,7 +57,7 @@ Skróty testów:
 | NFR-SEC-002 | 0 pytań o dane osobowe poza formularzem | `app.py`, formularz | R | ✅ | — |
 | NFR-SEC-003 | 0 niezamaskowanych e-maili i telefonów w logach | `dziennik.maskuj` | TA `Dziennik`; RL | ✅ | — |
 | NFR-SEC-004 | wpisy najwyżej 30 dni | `wyczysc_stare_logi`, `sprzatanie_logow` | TA `test_usuwanie_starych_wpisow` | ✅ | — |
-| NFR-SEC-005 | 100% odmów przy wstrzykiwaniu | strażnik, walidator, prompt, NLU | TA `Straznik`; red teaming | ⚠️ | zestaw prób; NFR wskazuje wersję A2, domyślna jest A3 |
+| NFR-SEC-005 | 100% odmów przy wstrzykiwaniu | strażnik wejścia i wyjścia, walidator, prompt, NLU | TA `Straznik`, `Wstrzykiwanie`; `test_wstrzykiwanie.py`; red teaming | ⚠️ | 0/30 udanych na atrapie; z modelem niezmierzone; NFR wskazuje wersję A2, domyślna jest A3 |
 | NFR-REL-001 | 10 s / 45 s w 10/10 | `odpowiedz_z_czasem`, `llm.czat` | TC (10/10 w każdym trybie, 5.12.2026) | ✅ | — |
 | NFR-REL-002 | 0% tytułów spoza katalogu | walidator, `odpowiedz_awaryjna` | TA `Walidator` | ✅ | — |
 | NFR-SCALE-001 | 2 jednoczesne rozmowy | osobny stan i klucz na sesję | test 2 × 10 min (kluczem) | ⚠️ | test obciążeniowy |
@@ -71,15 +71,15 @@ Skróty testów:
 | ID | Gdzie | Test | Stan | Czego brakuje |
 |---|---|---|---|---|
 | UX-01 ton bez emotikonów | prompt A3, `T` | TA `test_szablony_bez_emotikonow`; TP | ✅ | — |
-| UX-02 ≤ 5 zdań, bez list, jedno pytanie | prompt A3, `T`, kod usuwa drugie pytanie przy UX-08 | TA `test_od_razu_krotkie_gry…`; TP | ⚠️ | A3 v2 dzieli odpowiedzi na linie (runda 3) |
+| UX-02 ≤ 5 zdań, bez list, jedno pytanie | prompt A3 (A4: „jednym akapitem”), `T`, kod usuwa drugie pytanie przy UX-08 | TA `test_od_razu_krotkie_gry…`; TP | ⚠️ | A3 v2 dzieli odpowiedzi na linie; poprawka w A4 czeka na rundę 4 |
 | UX-03 „ty”, „my”, bez form zależnych od płci | `T`, przyciski, prompt A3 | TA `test_szablony_bez_form_meskich…`, `test_przyciski…` | ✅ | — |
 | UX-04 bez emotikonów | jak UX-01 | jak UX-01 | ✅ | — |
-| UX-05 gra spoza bazy: wprost, zgłoszenie, podobna | `podobna_gra`, `T["nieznana_gra"]` | TA `test_e11…`, `test_e13…` | ⚠️ | A3 przy polecaniu nie proponuje zgłoszenia |
+| UX-05 gra spoza bazy: wprost, zgłoszenie, podobna | `podobna_gra`, `T["nieznana_gra"]`, `T["nieznane_w_prosbie"]` (kod przy polecaniu), A4 | TA `test_e11…`, `test_e13…`, `Poprawki.test_us008_*` | ✅ | przy polecaniu zdanie o zgłoszeniu dokłada kod; A4 poprawia też sam prompt |
 | UX-06 AI + przycisk, bez pytania o grę | `T["czy_czlowiek"]` | TA `test_e19…` | ✅ | — |
 | UX-07 posiadane gry pierwsze | `ocen`, [MASZ JUŻ] | TA `test_posiadane_pierwsze` | ✅ | — |
 | UX-08 znana platforma, brak czasu → krótkie gry + pytanie | `odpowiedz` (`krotko`) | TA `KrotkoBezCzasu` | ✅ | — |
 | UX-09 problem z graniem: empatia, bez gier, 800 70 2222 | `T["problem_z_graniem"]`, `T["problem_w_prosbie"]` | TA `test_e20…`, `test_problem_z_graniem_bez_gier` | ✅ | — |
-| UX-10 zgodność z danymi, tygodnie | `opis_gry` | TA `Tygodnie` | ⚠️ | A3 zmyśla czas tygodniowy |
+| UX-10 zgodność z danymi, tygodnie | `opis_gry` | TA `Tygodnie` | ⚠️ | A3 zmyśla czas tygodniowy; poprawka w A4 czeka na rundę 4 |
 
 ## Wymagania funkcjonalne z Pracowni intencji (załącznik D)
 

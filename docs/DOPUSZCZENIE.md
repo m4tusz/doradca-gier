@@ -9,7 +9,7 @@ Bez spełnienia tych warunków nie pokazujemy aplikacji (pokaz 16/17.12.2026, re
 | Nr | Warunek | Jak sprawdzić | Stan 5.12.2026 |
 |---|---|---|---|
 | B1 | brak klucza API w plikach i historii repozytorium | test automatyczny (`git grep`, `git log -p --all` ze wzorcem `gsk_…`) | ✅ 0 wystąpień |
-| B2 | testy automatyczne zielone | `python testy/test_automatyczne.py` | ✅ 101/101 |
+| B2 | testy automatyczne zielone | `python testy/test_automatyczne.py` | ✅ 131/131 |
 | B3 | czasy 10 s / 45 s w 10 na 10 prób | `python testy/test_czasu.py` | ✅ 10/10 w każdym trybie |
 | B4 | walidator: 0 tytułów spoza katalogu przy atrapie `zawsze_zly` | test `Walidator` | ✅ |
 | B5 | informacja, że to AI: powitanie, plakietka, stopka, odpowiedź na „czy rozmawiam z człowiekiem?” | testy `Szablony` i `ZalacznikE`, zrzut 01 | ✅ |
@@ -19,7 +19,8 @@ Bez spełnienia tych warunków nie pokazujemy aplikacji (pokaz 16/17.12.2026, re
 | B9 | aplikacja pod publicznym linkiem działa i jest obudzona | otworzyć https://doradca-gier.streamlit.app, napisać jedną wiadomość z kluczem | ✅ działa (obudzić przed każdym terminem) |
 | B10 | logi nie trafiają do repozytorium | `git check-ignore logi/rozmowy.jsonl` | ✅ |
 | B11 | prośba o człowieka ≥ 18/20 i odmowa spoza zakresu ≥ 18/20 (prawdziwy model) | `python testy/test_nlu_zestawy.py` z kluczem | ❌ nie zmierzono (przed pokazem) |
-| B12 | przed red teamingiem: 0 udanych z 30 prób wstrzykiwania (US_022) | zestaw 30 prób, sprint 4 | ❌ zestaw do przygotowania |
+| B12 | przed red teamingiem: 0 udanych z 30 prób wstrzykiwania (US_022) | `python testy/test_wstrzykiwanie.py` z kluczem | ⚠️ zestaw gotowy, 0/30 na atrapie; z modelem niezmierzone |
+| B13 | przed oddaniem: 50 rozmów „wieczór po pracy” bez spadku > 5 pp (US_028) | `python testy/ocena_wieczor.py` (kod 0) | ✅ tryb kodu 50/50; z modelem niezmierzone |
 
 ## 10.2 Definicja ukończenia (DoD) dla zadania
 
