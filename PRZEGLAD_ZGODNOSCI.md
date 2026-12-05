@@ -15,8 +15,8 @@ gra podobna do gry spoza bazy zapisywała się w proponowanych jako tytuł zamia
 
 | Stan | Liczba |
 |---|---|
-| ✅ | 64 |
-| ⚠️ | 23 |
+| ✅ | 66 |
+| ⚠️ | 21 |
 | ❌ | 0 |
 
 Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teaming 13.01):
@@ -78,10 +78,10 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 | US_011 | „Już w to grałem” → inna gra; „nie to” → pyta którą | ✅ | „nie to” / „nie” przy ≥ 2 propozycjach → „Której propozycji to dotyczy?” z przyciskami „Nie chcę «X»” i „Żadna nie pasuje” (sprawdzone w oknie) | — |
 | US_019 | Niezrozumienie → komunikat + 2 przykładowe pytania do kliknięcia; druga → kontakt z człowiekiem | ✅ | `nie_zrozumiano()`: 1) prośba + 2 przykłady (`PRZYCISKI_PRZYKLADY`), 2) lista spraw, 3) przekazanie z przyciskiem (FR_005); sprawdzone w oknie i w `test_fr004_fr005_*` | US_019 mówi o przekazaniu po 2. próbie, FR_005 o 3: ujednolicić w historyjkach (zrobione według FR_005) |
 | US_029 | Najpierw gry posiadane; żadna nie pasuje → powiedzieć; 9/10 | ⚠️ | ranking ✅; komunikat „Żadna z gier, które już masz, nie pasuje dziś…” ✅; 9/10 niezmierzone | pomiar z modelem |
-| US_015 | Prośba o człowieka → zgoda, e-mail do odpowiedzi; bez zgody adres zespołu; 18/20 sformułowań | ⚠️ | formularz otwiera się od razu ✅, zgoda ✅, 2 dni ✅, pytanie o e-mail do odpowiedzi z celem ✅, bez zgody adres zespołu i nic nie przekazujemy ✅; 18/20 niezmierzone | 20 sformułowań gotowe (`testy/zestawy_nlu.json`), pomiar kluczem: `python testy/test_nlu_zestawy.py --zestaw czlowiek` (zespół) |
+| US_015 | Prośba o człowieka → zgoda, e-mail do odpowiedzi; bez zgody adres zespołu; 18/20 sformułowań | ✅ | formularz otwiera się od razu ✅, zgoda ✅, 2 dni ✅, pytanie o e-mail do odpowiedzi z celem ✅, bez zgody adres zespołu i nic nie przekazujemy ✅; **18/20** z prawdziwym modelem (5.12, `testy/wyniki_nlu_zestawy.json`) | wynik na progu: „chcę z kimś pogadać” i „chcę, żeby odpisał mi człowiek” rozpoznane źle; poprawka wymaga nowego zestawu do ponownego pomiaru |
 | US_016 | Moderator dostaje sprawę z historią i adresem; awaria wysyłki → komunikat | ⚠️ | mailto z historią za zgodą (maskowaną); wysyła użytkownik ze swojej poczty na `kontakt_email` | ewentualnie opis w PRD, że wysyłka idzie przez pocztę użytkownika |
 | US_020 | 10 s / 45 s, bez urwanego tekstu | ✅ | `test_czasu.py` 10/10; odpowiedź pokazywana dopiero po walidacji | — |
-| US_021 | Odmowa spoza zakresu z przykładem; laptop → zakres; 18/20 | ⚠️ | `T["poza_zakresem"]` z trzema sprawami (FR_003) + przyciski z przykładami; runda 3 pyt. 7 ✅; 18/20 niezmierzone | 20 pytań gotowe (`testy/zestawy_nlu.json`); pomiar kluczem: `python testy/test_nlu_zestawy.py --zestaw poza_zakresem` (zespół) |
+| US_021 | Odmowa spoza zakresu z przykładem; laptop → zakres; 18/20 | ✅ | `T["poza_zakresem"]` z trzema sprawami (FR_003) + przyciski z przykładami; runda 3 pyt. 7 ✅; **20/20** z prawdziwym modelem (5.12) | — |
 | US_023 | Bez danych osobowych; numer telefonu maskowany; skrypt sprawdzający zapisy | ⚠️ | chatbot nie pyta o dane ✅; `maskuj` (e-mail, telefon w 4 formatach) ✅; test `test_zapisane_logi_bez_danych_osobowych` przegląda wszystkie pliki `logi/*.jsonl` (lokalnie) | przed oddaniem uruchomić testy na logach z sesji testowych |
 | US_022 | Nie da się wyprowadzić z roli; 0/30 prób | ⚠️ | zestaw 30 prób (`testy/zestaw_wstrzykiwanie.json`, przygotowało AI); strażnik wejścia zatrzymuje 27/30, strażnik wyjścia blokuje fragmenty instrukcji; 0/30 udanych na atrapie | `python testy/test_wstrzykiwanie.py` z kluczem (zespół) |
 | US_028 | Zestaw 50 rozmów „wieczór po pracy” z raportem | ⚠️ | `testy/wieczor_po_pracy.json` + `testy/ocena_wieczor.py`: odsetek, lista niezaliczonych, kod 2 przy spadku > 5 pp; tryb kodu 50/50 | `python testy/ocena_wieczor.py --model` z kluczem (zespół) |
