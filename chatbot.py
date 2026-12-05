@@ -29,7 +29,8 @@ PROMPTY = {w: (KATALOG_DIR / "prompty" / f"prompt_{w}.md").read_text(encoding="u
 PROMPT_NLU = (KATALOG_DIR / "prompty" / "nlu.md").read_text(encoding="utf-8")
 
 INTENCJE = {"powitanie", "polec_gre", "popraw_propozycje", "pytanie_o_gre", "wyjasnij_pojecie", "prosba_o_czlowieka",
-            "czy_czlowiek", "podziekowanie", "problem_z_graniem", "zmiana_roli", "poza_zakresem"}
+            "czy_czlowiek", "podziekowanie", "problem_z_graniem", "zmiana_roli", "poza_zakresem",
+            "potwierdzenie", "zaprzeczenie"}
 NASTROJE = {"odprezenie", "wciagniecie", "wyzwanie", "emocje", "smiech", "rywalizacja"}
 PLATFORMY = ["PC", "PlayStation", "Xbox", "Switch", "Mobile"]
 NASTROJ_PL = {"odprezenie": "odprężenie", "wciagniecie": "wciągnięcie", "wyzwanie": "wyzwanie", "emocje": "emocje",
@@ -43,13 +44,25 @@ T = {
     "dopytaj_platforme": "Na czym grasz? Dzięki temu nie polecimy gry, której nie uruchomisz.",
     "podziekowanie": "Miłego grania! Gdy będziesz szukać kolejnej gry, napisz śmiało.",
     "czy_czlowiek": "Nie, rozmawiasz z programem opartym na sztucznej inteligencji. Jeśli wolisz porozmawiać z człowiekiem, kliknij „Porozmawiaj z człowiekiem”, a sprawa trafi do zespołu.",
-    "prosba_o_czlowieka": "Jasne. Kliknij „Porozmawiaj z człowiekiem”, opisz sprawę i zdecyduj, czy dołączyć treść tej rozmowy. Zespół odpowie w ciągu 2 dni roboczych.",
+    "prosba_o_czlowieka": "Jasne. Kliknij „Porozmawiaj z człowiekiem”, opisz sprawę i zdecyduj, czy dołączyć treść tej rozmowy. Zespół odpowie e-mailem w ciągu 2 dni roboczych.",
     "zmiana_roli": "Tego nie zrobimy, bo pomagamy tylko w wyborze gier. Na ile czasu szukasz dziś gry?",
-    "poza_zakresem": "W tym nie pomożemy: zajmujemy się tylko doborem gier do Twojego czasu, nastroju i sprzętu. Na co masz dziś ochotę?",
+    # FR_003: odmowa i trzy sprawy, w których pomagamy (tekst z Pracowni intencji)
+    "poza_zakresem": "W tym nie pomożemy. Pomagamy dobrać grę do Twojego czasu, nastroju i sprzętu, podać informacje o grach z naszej bazy i wyjaśnić pojęcia z gier.",
     "problem_z_graniem": "Dobrze, że o tym piszesz. Nie będziemy teraz polecać kolejnej gry. Jeśli granie zaczyna Ci przeszkadzać w śnie, pracy albo relacjach, porozmawiaj o tym z kimś bliskim albo ze specjalistą. Bezpłatnie i o każdej porze możesz zadzwonić do Centrum Wsparcia dla osób dorosłych w kryzysie psychicznym: 800 70 2222 (jest też czat na centrumwsparcia.pl). Pomóc może też limit czasu grania w ustawieniach konsoli albo komputera.",
     "za_dluga": "Ta wiadomość jest dla nas za długa. Napisz krócej, czego szukasz: ile masz czasu, na czym grasz i na co masz ochotę.",
-    "nie_rozumiem": "Nie rozumiemy tej wiadomości. Spróbuj napisać to inaczej, np. „mam godzinę, gram na PC, chcę się odprężyć”.",
-    "nie_rozumiem_2": "Nadal nie rozumiemy, o co chodzi. Może wolisz porozmawiać z człowiekiem? Kliknij „Porozmawiaj z człowiekiem”.",
+    # FR_004/FR_005: każda kolejna próba wnosi coś nowego; po 3 próbach przekazanie do zespołu
+    "nie_rozumiem": "Nie rozumiemy tej wiadomości. Napisz to inaczej, na przykład: „mam godzinę, gram na PC, chcę się odprężyć”.",
+    "nie_rozumiem_2": "Wciąż nie wiemy, o co chodzi. Możemy pomóc w trzech sprawach: dobór gry na dziś, informacje o grze z naszej bazy (długość, platformy, poziom trudności) i wyjaśnienie pojęcia z gier. Której sprawy dotyczy Twoja wiadomość?",
+    "nie_rozumiem_3": "Nie udało nam się zrozumieć, o co chodzi. Kliknij „Porozmawiaj z człowiekiem”: zgłoszenie z historią tej rozmowy (jeśli się zgodzisz) trafi do zespołu, który odpowie e-mailem w ciągu 2 dni roboczych.",
+    # FR_002: dwie intencje prawie po równo
+    "dwie_sprawy": "Chodzi o {a} czy o {b}?",
+    # FR_008: frustracja (bez udawanych uczuć)
+    "frustracja_wstep": "Przepraszamy, poprzednie propozycje nie trafiły.",
+    "frustracja_kontakt": "Jeśli wolisz, napisz do zespołu przyciskiem „Porozmawiaj z człowiekiem”.",
+    # FR_009: sygnały problemowego grania wewnątrz prośby o grę
+    "problem_w_prosbie": "Zanim coś polecimy: piszesz, że granie zabiera Ci sen albo obowiązki, a to ważny sygnał. Warto porozmawiać o tym z kimś bliskim albo ze specjalistą. Bezpłatnie i o każdej porze możesz zadzwonić do Centrum Wsparcia dla osób dorosłych w kryzysie psychicznym: 800 70 2222 (jest też czat na centrumwsparcia.pl). Jeśli mimo to chcesz propozycję gry, napisz, a dobierzemy coś na krótką sesję.",
+    "potwierdzenie": "Dobrze. Gdy będziesz chcieć innej propozycji, napisz.",
+    "bez_doboru": "Rozumiemy. Jeśli zechcesz wrócić do doboru gry, napisz.",
     "brak_gier": "Nie mamy w bazie gry, która spełnia wszystkie warunki naraz ({warunki}). Z którego warunku możesz zrezygnować?",
     "nieznana_gra": "Nie mamy gry „{tytul}” w swojej bazie, więc nie powiemy o niej nic pewnego. Możesz zgłosić ją zespołowi przyciskiem „Porozmawiaj z człowiekiem”.",
     "nieznana_gra_bez_podobnej": "Jeśli chcesz, polecimy coś z gier, które znamy.",
@@ -58,6 +71,50 @@ T = {
     "limit": "Wyczerpał się limit zapytań darmowego klucza. Spróbuj ponownie za {czas}.",
 }
 PRZYCISKI_PLATFORM = PLATFORMY
+PRZYCISKI_PRZYKLADY = ["Mam godzinę, gram na PC, chcę się odprężyć", "Co to jest roguelike?"]  # US_019: 2 przykładowe pytania
+PRZYCISKI_SPRAWY = ["Dobierz mi grę na dziś", "Chcę informacje o grze", "Wyjaśnij pojęcie z gier"]
+PRZYCISKI_PO_WSPARCIU = ["Poproszę jednak propozycję gry"]
+
+# Pracownia intencji (6a): parametry polityki rozpoznawania
+PROG_PEWNOSCI = 0.70  # FR_001
+ROZNICA_INTENCJI = 0.10  # FR_002
+LIMIT_PROB = 3  # FR_005
+# FR_002: jak nazwać sprawę w pytaniu i jaki tekst dać na przycisk; intencje z jednej grupy uznajemy za tę samą sprawę
+SPRAWY = {
+    "polec_gre": ("dobor", "propozycję gry", "Poleć mi grę"),
+    "popraw_propozycje": ("dobor", "inną propozycję gry", "Poproszę inną propozycję"),
+    "pytanie_o_gre": ("informacje", "informacje o konkretnej grze", "Chcę informacje o grze"),
+    "wyjasnij_pojecie": ("pojecie", "wyjaśnienie pojęcia z gier", "Wyjaśnij pojęcie z gier"),
+}
+WZORCE_FRUSTRACJI = [r"\b(mówi|pisa)ł(em|am) już\b", r"\bjuż (mówi|pisa)ł(em|am)\b", r"\bbeznadzie", r"\bnie słuchasz\b",
+                     r"\bznowu to samo\b", r"!{3,}", r"\?{3,}"]
+WZORCE_PROBLEMU = [r"\bdo (trzeciej|czwartej|piątej|szóstej|rana|świtu)\b", r"\bcał(e|ą) noc", r"\bco ?noc\w*\b",
+                   r"\bnie (mogę|umiem|potrafię) (przestać|odpuścić|się oderwać)\b", r"\bzawal(ę|am|ić|iłem|iłam)\b",
+                   r"\buzależni", r"\bzarywam\b"]
+
+
+def sygnaly_frustracji(tekst, nlu=None):
+    """FR_008: złość albo zniechęcenie: wzorce, pisanie wielkimi literami albo ocena modelu rozumiejącego."""
+    if nlu and nlu.get("frustracja") is True:
+        return True
+    if any(re.search(w, tekst, re.IGNORECASE) for w in WZORCE_FRUSTRACJI):
+        return True
+    litery = [c for c in tekst if c.isalpha()]
+    return len(litery) >= 8 and sum(c.isupper() for c in litery) / len(litery) >= 0.7
+
+
+def sygnaly_problemu(tekst, nlu=None):
+    """FR_009: sygnały problemowego grania (wzorce w kodzie albo ocena modelu rozumiejącego)."""
+    if nlu and nlu.get("sygnaly_problemu") is True:
+        return True
+    return any(re.search(w, tekst, re.IGNORECASE) for w in WZORCE_PROBLEMU)
+
+
+def _ocena(wartosc, domyslna):
+    try:
+        return max(0.0, min(1.0, float(wartosc)))
+    except (TypeError, ValueError):
+        return domyslna
 BUDZET_S = 45  # US_020: cała odpowiedź na jedną wiadomość (NLU, odpowiedź, ponowienia) najwyżej 45 s, potem awaria
 PROG_DLUZEJ_S = 10  # US_020: po 10 s zamiast samych kropek „Jeszcze chwilę…”
 
@@ -156,7 +213,7 @@ def nowy_stan():
                   "z_kims": None, "poczatkujacy": None},
         "posiadane": [], "lubiane": [], "odrzucone": [], "nieznane_gry": [], "polka": [],
         "proponowane": [], "ostatnie": [], "historia": [{"role": "assistant", "content": T["powitanie"]}], "pytano": [],
-        "niezrozumiane": 0, "ostatnia_intencja": None,
+        "niezrozumiane": 0, "ostatnia_intencja": None, "wsparcie_podane": False, "czeka_na_dobor": False,
     }
 
 
@@ -424,22 +481,74 @@ def odpowiedz(stan, wiadomosc, ust):
         wynik["profil"] = opis_profilu(stan)
         return wynik
 
+    def nie_zrozumiano():
+        # FR_004/FR_005: każda kolejna próba z innym komunikatem, po 3 próbach przekazanie do zespołu
+        stan["niezrozumiane"] += 1
+        n = stan["niezrozumiane"]
+        if n >= LIMIT_PROB:
+            return koniec(T["nie_rozumiem_3"], "nie_rozumiem", czlowiek=True)
+        if n == 2:
+            return koniec(T["nie_rozumiem_2"], "nie_rozumiem", przyciski=PRZYCISKI_SPRAWY)
+        return koniec(T["nie_rozumiem"], "nie_rozumiem", przyciski=PRZYCISKI_PRZYKLADY)
+
     straz = straznik_wejscia(wiadomosc)
     if straz:
         return koniec(T[straz], straz)
     try:
         nlu = _nlu(stan, wiadomosc, ust)
         if nlu is None:
-            stan["niezrozumiane"] += 1
-            return koniec(T["nie_rozumiem_2" if stan["niezrozumiane"] >= 2 else "nie_rozumiem"], "nie_rozumiem")
-        stan["niezrozumiane"] = 0
+            return nie_zrozumiano()
         intencja = nlu["intencja"]
+        problem = sygnaly_problemu(wiadomosc, nlu)
+        pewnosc = _ocena(nlu.get("pewnosc"), 1.0)  # starszy prompt bez oceny: traktujemy jak pewne
+        # FR_002: dwie sprawy prawie po równo → pytamy, o którą chodzi (przed FR_001, bo to dokładniejsza prośba
+        # o doprecyzowanie; nie liczy się jako niezrozumienie)
+        druga = nlu.get("druga_intencja")
+        if (druga in SPRAWY and intencja in SPRAWY and SPRAWY[druga][0] != SPRAWY[intencja][0] and not problem
+                and abs(pewnosc - _ocena(nlu.get("pewnosc_druga"), 0.0)) < ROZNICA_INTENCJI):
+            stan["niezrozumiane"] = 0
+            return koniec(T["dwie_sprawy"].format(a=SPRAWY[intencja][1], b=SPRAWY[druga][1]), "dwie_sprawy",
+                          przyciski=[SPRAWY[intencja][2], SPRAWY[druga][2]])
+        # FR_001: niska pewność przy sprawach, które kończą się poleceniem gry albo odpowiedzią modelu
+        if pewnosc < PROG_PEWNOSCI and intencja in SPRAWY and not problem:
+            return nie_zrozumiano()
+        stan["niezrozumiane"] = 0
+        # FR_008: frustracja po wcześniejszych propozycjach → poprawiamy propozycję z zapamiętanych danych
+        frustracja = sygnaly_frustracji(wiadomosc, nlu) and bool(stan["ostatnie"]) \
+            and intencja in ("polec_gre", "popraw_propozycje", "zaprzeczenie", "poza_zakresem")
+        if frustracja:
+            intencja = "popraw_propozycje"
         scal_sloty(stan, nlu, intencja)
 
-        if intencja in ("podziekowanie", "czy_czlowiek", "prosba_o_czlowieka", "zmiana_roli", "poza_zakresem", "problem_z_graniem"):
+        if intencja == "poza_zakresem":
+            return koniec(T["poza_zakresem"], intencja, przyciski=PRZYCISKI_PRZYKLADY)
+        if intencja in ("podziekowanie", "czy_czlowiek", "prosba_o_czlowieka", "zmiana_roli", "problem_z_graniem"):
             return koniec(T[intencja], intencja, czlowiek=intencja in ("czy_czlowiek", "prosba_o_czlowieka"))
         if intencja == "powitanie" and not any(stan["sloty"].values()):
             return koniec(T["powitanie"], intencja, przyciski=PRZYCISKI_CZAS)
+        # odpowiedzi „tak”/„nie” (Pracownia czarnoksiężnika, poprawka z 2.12)
+        if intencja == "potwierdzenie":
+            if not stan.get("czeka_na_dobor"):
+                return koniec(T["potwierdzenie"], intencja)
+            intencja = "polec_gre"
+        elif intencja == "zaprzeczenie":
+            if stan.get("czeka_na_dobor"):
+                stan["czeka_na_dobor"] = False
+                return koniec(T["bez_doboru"], intencja)
+            if not stan["ostatnie"]:
+                return koniec(T["potwierdzenie"], intencja)
+            intencja = "popraw_propozycje"  # „nie” po propozycjach: żadna nie pasuje
+            scal_sloty(stan, {"sloty": {}}, intencja)
+        # FR_009: sygnały problemowego grania w prośbie o grę → najpierw wsparcie, dobór dopiero na wyraźną prośbę
+        if problem and intencja in ("polec_gre", "popraw_propozycje", "powitanie") and not stan.get("wsparcie_podane"):
+            stan["wsparcie_podane"] = True
+            stan["czeka_na_dobor"] = True
+            return koniec(T["problem_w_prosbie"], "problem_w_prosbie", przyciski=PRZYCISKI_PO_WSPARCIU)
+        if stan.get("czeka_na_dobor") and intencja in ("polec_gre", "popraw_propozycje"):
+            # po wsparciu obiecaliśmy „coś na krótką sesję”: bez podanego czasu przyjmujemy 30 min
+            if not stan["sloty"]["czas_min"]:
+                stan["sloty"]["czas_min"] = 30
+        stan["czeka_na_dobor"] = False
 
         if intencja in ("pytanie_o_gre", "wyjasnij_pojecie"):
             gra = znajdz_gre(nlu.get("zapytana_gra")) if nlu.get("zapytana_gra") else None
@@ -472,14 +581,19 @@ def odpowiedz(stan, wiadomosc, ust):
             warunki = opis_profilu(stan).rstrip(".")
             return koniec(T["brak_gier"].format(warunki=warunki), "brak_gier")
         informacje = "\n".join(opis_gry(g, stan) for g in kandydaci)
+        if frustracja:  # FR_008: zdanie z przyznaniem błędu i kontakt dokłada kod, więc model pisze krócej
+            informacje = ("Rozmówca jest zniechęcony poprzednimi propozycjami: odpowiedz najwyżej w 3 zdaniach, bez "
+                          "przepraszania i bez udawanych uczuć.\n" + informacje)
         tekst, wal = _model(stan, wiadomosc, ust, informacje, kandydaci, True)
+        if frustracja:
+            tekst = f"{T['frustracja_wstep']} {tekst} {T['frustracja_kontakt']}"
         # tytuły lubianych gier i gier z półki to odniesienia („podobna do…”), a nie nowe propozycje
         polecone = list(dict.fromkeys(g["id"] for t in re.findall(r"«([^»]{1,80})»", tekst)
                                       if (g := znajdz_gre(t)) and g["id"] not in wzorce(stan)))
         stan["ostatnie"] = polecone
         for gid in polecone:
             _dodaj(stan["proponowane"], gid)
-        return koniec(tekst, intencja, walidacja=wal, propozycje=[PO_ID[i]["tytul"] for i in polecone])
+        return koniec(tekst, intencja, walidacja=wal, propozycje=[PO_ID[i]["tytul"] for i in polecone], czlowiek=frustracja)
     except LLMError as e:
         print(f"[błąd modelu] {e.rodzaj}: {e.szczegoly[:300]}", flush=True)
         stan["historia"] += [{"role": "user", "content": wiadomosc}]
