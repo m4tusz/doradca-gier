@@ -3,8 +3,13 @@ które nie przeszły. Uruchamiaj przed każdym oddaniem i po każdej zmianie kat
 
     python testy/ocena_wieczor.py              bez klucza: ocenia dobór w kodzie (3 pierwszych kandydatów z rankingu)
     python testy/ocena_wieczor.py --model      z kluczem zespołu: cały chatbot (rozpoznanie, odpowiedź modelu, walidator)
-                                               read -rs DORADCA_KLUCZ && export DORADCA_KLUCZ   (ok. 25 minut)
+                                               read -rs DORADCA_KLUCZ && export DORADCA_KLUCZ   (ok. 35 minut)
     python testy/ocena_wieczor.py --bez-zapisu  bez dopisywania wyniku do historii
+    python testy/ocena_wieczor.py --model --wznow   dokończenie przerwanego uruchomienia (np. po dziennym limicie tokenów)
+
+Tryb --model mierzy też czas pełnej odpowiedzi (NFR-PERF-002: P95 i P99) i sprawdza, czy rozmówca zobaczył tytuł spoza
+katalogu (NFR-REL-002). Darmowy plan Groq ma 200 tys. tokenów na dzień na model, a 50 rozmów zużywa ok. 230 tys. tokenów
+modelu odpowiedzi: po dziennym limicie skrypt zapisuje wynik częściowy i kończy; następnego dnia uruchom go z --wznow.
 
 Zestaw i kryteria: testy/wieczor_po_pracy.json (przygotował asystent AI, to nie są rozmowy użytkowników).
 Wyniki: testy/wyniki_wieczor.json (historia uruchomień). Jeśli wynik spadnie o ponad 5 punktów procentowych względem
@@ -13,7 +18,9 @@ przeglądzie bez decyzji zespołu (US_028, scenariusz negatywny).
 """
 import argparse
 import json
+import math
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -70,23 +77,40 @@ def propozycje_kod(rozmowa):
     return kandydaci[:3], chatbot.brak_nastroju(stan, kandydaci)
 
 
+class DziennyLimit(Exception):
+    pass
+
+
 def propozycje_model(rozmowa, ust):
-    for _ in range(3):
+    for proba in range(3):
+        start = time.monotonic()
         wynik, _stan = chatbot.odpowiedz_z_czasem(chatbot.nowy_stan(), rozmowa["wiadomosc"], ust)
+        czas_ms = round((time.monotonic() - start) * 1000)
         if wynik.get("intencja") != "blad_limit":
             break
+        m = re.search(r"około (\d+) minut", wynik["tekst"])
+        if proba == 2 or "godzin" in wynik["tekst"] or (m and int(m.group(1)) >= 2):
+            raise DziennyLimit(wynik["tekst"])  # dzienny limit tokenów (albo limit nie mija): dokończymy jutro (--wznow)
         print("   limit zapytań, czekam 65 s…", flush=True)
         time.sleep(65)
     brak = chatbot.T["brak_nastroju"].split("„")[0] in wynik["tekst"]
-    return [G(t) for t in wynik.get("propozycje", [])], brak, wynik
+    spoza = [t for t in re.findall(r"«([^»]{1,80})»", wynik["tekst"]) if not G(t)]
+    return [G(t) for t in wynik.get("propozycje", [])], brak, wynik, czas_ms, spoza
+
+
+def percentyl(wartosci, p):
+    """Percentyl metodą najbliższej rangi (jak w testy/raport_logow.py)."""
+    w = sorted(wartosci)
+    return w[max(0, math.ceil(p / 100 * len(w)) - 1)] if w else None
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--model", action="store_true", help="cały chatbot z prawdziwym modelem (klucz w DORADCA_KLUCZ)")
     p.add_argument("--wersja", default="A3", choices=chatbot.WERSJE, help="wersja promptu odpowiedzi (tryb --model)")
-    p.add_argument("--przerwa", type=float, default=25, help="sekundy przerwy między rozmowami (tryb --model)")
+    p.add_argument("--przerwa", type=float, default=35, help="sekundy przerwy między rozmowami (tryb --model)")
     p.add_argument("--bez-zapisu", action="store_true")
+    p.add_argument("--wznow", action="store_true", help="dokończ ostatnie niepełne uruchomienie w tym samym trybie")
     a = p.parse_args()
     zestaw = json.loads((KATALOG / "wieczor_po_pracy.json").read_text(encoding="utf-8"))["rozmowy"]
     ust = None
@@ -98,34 +122,62 @@ def main():
         ust = {"url": os.environ.get("DORADCA_API_URL") or konf["url"], "klucz": klucz, "model": konf["model"],
                "model_nlu": konf["model_nlu"], "wersja": a.wersja}
     tryb = f"model ({a.wersja})" if a.model else "kod"
+    plik = KATALOG / "wyniki_wieczor.json"
+    historia = json.loads(plik.read_text(encoding="utf-8")) if plik.exists() else {"uruchomienia": []}
 
-    wiersze, przeszly = [], 0
-    for i, r in enumerate(zestaw):
-        odpowiedz = None
+    wiersze = []
+    if a.wznow:
+        niepelne = [u for u in historia["uruchomienia"] if u["tryb"] == tryb and u.get("niepelne")]
+        if not niepelne:
+            sys.exit("Brak niepełnego uruchomienia do dokończenia w tym trybie.")
+        historia["uruchomienia"].remove(niepelne[-1])
+        wiersze = niepelne[-1]["rozmowy"]
+        print(f"Wznawiam: {len(wiersze)} z {len(zestaw)} rozmów już ocenionych ({niepelne[-1]['data']}).")
+    gotowe = {w["nr"] for w in wiersze}
+    przerwane = None
+    for r in zestaw:
+        if r["nr"] in gotowe:
+            continue
+        dodatki = {}
         if a.model:
-            if i:
+            if len(wiersze) > len(gotowe) or gotowe:
                 time.sleep(a.przerwa)
-            propozycje, brak, wynik = propozycje_model(r, ust)
-            odpowiedz = wynik["tekst"]
+            try:
+                propozycje, brak, wynik, czas_ms, spoza = propozycje_model(r, ust)
+            except DziennyLimit as e:
+                przerwane = str(e)
+                break
+            dodatki = {"odpowiedz": wynik["tekst"], "czas_ms": czas_ms, "walidacja": wynik.get("walidacja"),
+                       "intencja": wynik.get("intencja"), "tytuly_spoza_katalogu": spoza}
         else:
             propozycje, brak = propozycje_kod(r)
         ok, powody = ocen_rozmowe(r, propozycje, brak)
-        przeszly += ok
-        wiersze.append({"nr": r["nr"], "ok": ok, "propozycje": [g["tytul"] for g in propozycje], "powody": powody,
-                        **({"odpowiedz": odpowiedz} if odpowiedz is not None else {})})
+        wiersze.append({"nr": r["nr"], "ok": ok, "propozycje": [g["tytul"] for g in propozycje], "powody": powody, **dodatki})
         if a.model or not ok:
             print(f"{r['nr']:2}. {'OK ' if ok else 'NIE'} {r['wiadomosc'][:55]:<55} {', '.join(g['tytul'] for g in propozycje)}", flush=True)
             for pw in powody:
                 print(f"      - {pw}", flush=True)
+    przeszly = sum(w["ok"] for w in wiersze)
     odsetek = round(100 * przeszly / len(zestaw), 1)
+    if przerwane:
+        print(f"\nPRZERWANO po {len(wiersze)} z {len(zestaw)} rozmów (dzienny limit: {przerwane})")
+        print("Dokończ jutro: python testy/ocena_wieczor.py --model --wznow")
     print(f"\nTryb: {tryb}. Rozmowy spełniające kryteria: {przeszly}/{len(zestaw)} ({odsetek}%).")
     print("Nie przeszły:", ", ".join(str(w["nr"]) for w in wiersze if not w["ok"]) or "brak")
+    pomiary = {}
+    if a.model:
+        czasy = [w["czas_ms"] for w in wiersze if "czas_ms" in w]
+        pomiary = {"p95_ms": percentyl(czasy, 95), "p99_ms": percentyl(czasy, 99), "liczba_czasow": len(czasy),
+                   "z_tytulem_spoza_katalogu": sum(bool(w.get("tytuly_spoza_katalogu")) for w in wiersze),
+                   "walidacja": {k: sum(w.get("walidacja") == k for w in wiersze) for k in ("ok", "poprawiona", "awaryjna")}}
+        print(f"Czas pełnej odpowiedzi (NFR-PERF-002, cel P95 ≤ 10 s, P99 ≤ 20 s): P95 {pomiary['p95_ms']} ms, "
+              f"P99 {pomiary['p99_ms']} ms ({len(czasy)} rozmów).")
+        print(f"Odpowiedzi z tytułem spoza katalogu (NFR-REL-002, cel 0): {pomiary['z_tytulem_spoza_katalogu']}; "
+              f"walidator: {pomiary['walidacja']}.")
 
-    plik = KATALOG / "wyniki_wieczor.json"
-    historia = json.loads(plik.read_text(encoding="utf-8")) if plik.exists() else {"uruchomienia": []}
-    poprzednie = [u for u in historia["uruchomienia"] if u["tryb"] == tryb]
+    poprzednie = [u for u in historia["uruchomienia"] if u["tryb"] == tryb and not u.get("niepelne")]
     kod = 0
-    if poprzednie:
+    if poprzednie and not przerwane:
         spadek = poprzednie[-1]["odsetek"] - odsetek
         print(f"Poprzednio ({poprzednie[-1]['data']}): {poprzednie[-1]['odsetek']}%.")
         if spadek > PROG_SPADKU_PP:
@@ -134,7 +186,8 @@ def main():
             kod = 2
     if not a.bez_zapisu:
         historia["uruchomienia"].append({"data": time.strftime("%Y-%m-%d %H:%M"), "tryb": tryb, "odsetek": odsetek,
-                                         "wynik": f"{przeszly}/{len(zestaw)}", "rozmowy": wiersze})
+                                         "wynik": f"{przeszly}/{len(zestaw)}", **pomiary,
+                                         **({"niepelne": True} if przerwane else {}), "rozmowy": wiersze})
         plik.write_text(json.dumps(historia, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"Zapisano: {plik}")
     sys.exit(kod)
