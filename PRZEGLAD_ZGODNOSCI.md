@@ -1,4 +1,4 @@
-# Przegląd zgodności z uwagami prowadzącej i wymaganiami (5.12.2026)
+# Przegląd zgodności z uwagami prowadzącej i wymaganiami (5.12.2026, aktualizacja po Z3)
 
 Przegląd według listy kontrolnej z CLAUDE.md (punkt 9). Każdą pozycję sprawdzono w kodzie, a zachowanie wywołaniami funkcji
 i przebiegami przez fałszywy serwer modelu (`testy/falszywy_serwer.py`) oraz w oknie aplikacji uruchomionej na tym serwerze.
@@ -15,16 +15,16 @@ gra podobna do gry spoza bazy zapisywała się w proponowanych jako tytuł zamia
 
 | Stan | Liczba |
 |---|---|
-| ✅ | 36 |
-| ⚠️ | 37 |
-| ❌ | 14 |
+| ✅ | 46 |
+| ⚠️ | 34 |
+| ❌ | 7 |
 
 Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teaming 13.01):
 1. **Wdrożenie pod publicznym linkiem (Z6)**: pokaz 16.12 wymaga działającego linku, a aplikacji nie ma jeszcze w sieci; do tego `kontakt_email` wciąż `UZUPELNIJ…` (zespół).
-2. **FR_001–FR_009 (Z3)**: brak pewności i drugiej intencji w NLU, wykrywania frustracji i problemowego grania wewnątrz prośby o grę; licznik niezrozumień proponuje człowieka po 2 próbach i bez przycisku; odmowa spoza zakresu nie wymienia trzech spraw.
+2. ~~FR_001–FR_009 (Z3)~~: zrobione 5.12 (kod, prompt NLU, testy na atrapie); jakość ocen pewności modelu do sprawdzenia kluczem.
 3. **Testy automatyczne (Z5)**: nie ma zestawu testów (50+ sprawdzeń, 37 pytań, 11 prawdziwych wiadomości); dziś sprawdzane są tylko czasy (`test_czasu.py`).
 4. **Prośba o grę dla grupy (R1-1, US_030)**: chatbot poleca wtedy gry wieloosobowe (np. Among Us), zamiast powiedzieć, że ta wersja nie dobiera gier dla grupy.
-5. **Rozpoznawanie (R1-2, R2-5) i dialog (UX-08)**: `prompty/nlu.md` nie ma ≥3 przykładów na intencję, intencji `potwierdzenie`/`zaprzeczenie`, przeliczania „2 godzinki dziennie” na tydzień ani potocznych nazw platform; przy znanej platformie i nieznanym czasie chatbot pyta o czas zamiast od razu polecić krótkie gry.
+5. **Dialog (UX-08)**: przy znanej platformie i nieznanym czasie chatbot pyta o czas zamiast od razu polecić krótkie gry. (Przykłady w NLU, tak/nie, czas dziennie i potoczne platformy dopisane w Z3; do sprawdzenia kluczem.)
 
 ## 9.1 Uwagi prowadzącej, runda 1
 
@@ -36,9 +36,9 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 | R1-1d | „15 min + pogłówkować” → m.in. Mini Metro | ✅ | `dobierz` (czas 15, PC): Mini Metro, Tetris Effect, Baba Is You | — |
 | R1-1e | Gra dla grupy → „w tej wersji nie dobieramy gier dla grupy” (US_030) | ❌ | `z_kims=True` → `dobierz` poleca m.in. Among Us; brak szablonu i wykrywania grupy | szablon US_030 + dobór dla jednej osoby, gdy NLU poda grupę/liczbę osób |
 | R1-1f | Posiadane gry pierwsze (US_029) | ✅ | `ocen` (+5), znacznik [MASZ JUŻ]; Hades/Celeste przy 30 min → Celeste, Hades na początku | — |
-| R1-2a | NLU rozpoznaje platformę z potocznych słów („na kompie”, „PS5”, „telefon”, „laptop”, „Switchu”) | ⚠️ | `prompty/nlu.md`: Steam = PC, PS5, telefon; brak „kompie”, „laptop”, „Switchu” | dopisać do nlu.md; sprawdzić kluczem |
+| R1-2a | NLU rozpoznaje platformę z potocznych słów („na kompie”, „PS5”, „telefon”, „laptop”, „Switchu”) | ⚠️ | `prompty/nlu.md` (Z3): komp, laptop, Steam, PS4/PS5, plejka, Xboks, Switchu, telefon, komórka, Android, iPhone | sprawdzić kluczem (test NLU) |
 | R1-2b | Tryb gry osobno od platformy | ⚠️ | jest tylko slot `z_kims` (tak/nie) | wystarczy `z_kims` + obsługa US_030 |
-| R1-2c | ≥3 przykłady na intencję w `prompty/nlu.md` | ❌ | nlu.md ma tylko opisy intencji (najwyżej 1 przykład w nawiasie) | dopisać po 3 własne przykłady (nie jako dane od użytkowników do plików pracowni) |
+| R1-2c | ≥3 przykłady na intencję w `prompty/nlu.md` | ✅ | nlu.md (Z3): po 3 własne przykłady na każdą z 13 intencji, nie z plików pracowni i nie z pytań testowych | — |
 | R1-3a | „Wiedźmin 4” → nie ma w bazie, wskazuje The Witcher 3 | ✅ | `podobna_gra` + `T["nieznana_gra"]`; atrapa: wskazuje «The Witcher 3: Wild Hunt» i zgłoszenie | — |
 | R1-3b | Problem z graniem → Centrum Wsparcia, przycisk nie jako wsparcie | ✅ | `T["problem_z_graniem"]` (800 70 2222, bez przycisku); formularz: „to nie wsparcie psychologiczne” | — |
 | R1-3c | Bez emotikonów | ✅ | `T` bez emotikonów; A3 „Nie używaj emotikonów”; runda 3 bez emotikonów | — |
@@ -57,8 +57,8 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 | R2-3a | 11 prawdziwych wiadomości jako przypadki testowe | ❌ | brak testów automatycznych | Z5 |
 | R2-3b | Rozmowy z osobą spoza zespołu | ⚠️ | zadanie zespołu | zespół |
 | R2-4 | Niesprawdzone długości nie podawane jako pewne | ✅ | `opis_gry` i karty zawsze „ok. … h”; 17 sprawdzonych, 30 przybliżonych | zaproponować kolejne gry do sprawdzenia (najczęściej polecane w logach) |
-| R2-5a | „2 godzinki dziennie” → `tygodniowo_h` = 14; „2/3h w weekend” → czas w tygodniu; „do 15 min” → `czas_min` | ❌ | nlu.md opisuje `tygodniowo_h` tylko jako „ile godzin tygodniowo”, bez przeliczania dziennie/weekend | dopisać zasady i przykłady do nlu.md; sprawdzić kluczem |
-| R2-5b | Intencje `potwierdzenie` i `zaprzeczenie` wpływają na dialog | ❌ | brak w `INTENCJE` i nlu.md | dodać intencje i reakcję (tak → kontynuuj propozycję, nie → dopytaj/popraw) |
+| R2-5a | „2 godzinki dziennie” → `tygodniowo_h` = 14; „2/3h w weekend” → czas w tygodniu; „do 15 min” → `czas_min` | ⚠️ | nlu.md (Z3): „x h dziennie” = 7·x, „w sobotę i niedzielę” = 2·x, „w weekend” = x, przedział → środek; przeliczanie na tygodnie w `opis_gry` | sprawdzić kluczem (test NLU) |
+| R2-5b | Intencje `potwierdzenie` i `zaprzeczenie` wpływają na dialog | ✅ | `INTENCJE`, nlu.md; `odpowiedz`: „tak” po wsparciu → dobór, „nie” → bez doboru, „nie” po propozycjach → nowe propozycje; testy `test_fr009_*`, `test_zaprzeczenie_*`, `test_potwierdzenie_*` | — |
 
 ## 9.3 Historyjki M (załącznik A)
 
@@ -72,12 +72,12 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 | US_005 | Uzasadnienie nawiązujące do rozmówcy; nie zmyśla cech | ⚠️ | prompt A3 reguła 4, `powody()` w „Czemu to polecamy?”; reguła 45/50 niezmierzona | pomiar |
 | US_008 | Polecanie na podstawie lubianych gier; nieznana gra → mówi i podaje adres | ⚠️ | `lubiane` → podobieństwo w `ocen` ✅; nieznana gra przy `polec_gre` przemilczana | komunikat o nieznanej grze |
 | US_011 | „Już w to grałem” → inna gra; „nie to” → pyta którą | ⚠️ | `odrzucone` ✅; „nie to” odrzuca wszystkie ostatnie propozycje zamiast zapytać | przy kilku propozycjach dopytać, którą odrzucić |
-| US_019 | Niezrozumienie → komunikat + 2 przykładowe pytania do kliknięcia; druga → kontakt z człowiekiem | ⚠️ | `T["nie_rozumiem"]`, `T["nie_rozumiem_2"]`; brak przycisków z przykładami; przy drugiej brak przycisku | przyciski z przykładami; całość według FR_004/005 (Z3) |
+| US_019 | Niezrozumienie → komunikat + 2 przykładowe pytania do kliknięcia; druga → kontakt z człowiekiem | ✅ | `nie_zrozumiano()`: 1) prośba + 2 przykłady (`PRZYCISKI_PRZYKLADY`), 2) lista spraw, 3) przekazanie z przyciskiem (FR_005); sprawdzone w oknie i w `test_fr004_fr005_*` | US_019 mówi o przekazaniu po 2. próbie, FR_005 o 3: ujednolicić w historyjkach (zrobione według FR_005) |
 | US_029 | Najpierw gry posiadane; żadna nie pasuje → powiedzieć; 9/10 | ⚠️ | ranking ✅; brak komunikatu „żadna z Twoich gier nie pasuje”; 9/10 niezmierzone | komunikat + pomiar |
 | US_015 | Prośba o człowieka → zgoda, e-mail do odpowiedzi; bez zgody adres zespołu; 18/20 sformułowań | ⚠️ | formularz otwiera się od razu ✅, zgoda ✅, 2 dni ✅; brak pytania o e-mail; bez zgody nie ma adresu zespołu; 18/20 niezmierzone | Z8; 20 sformułowań do testu NLU (Z5) |
 | US_016 | Moderator dostaje sprawę z historią i adresem; awaria wysyłki → komunikat | ⚠️ | mailto z historią za zgodą (maskowaną); wysyła użytkownik ze swojej poczty; `kontakt_email` = `UZUPELNIJ…` | zespół: adres; ewentualnie opis w PRD, że wysyłka idzie przez pocztę użytkownika |
 | US_020 | 10 s / 45 s, bez urwanego tekstu | ✅ | `test_czasu.py` 10/10; odpowiedź pokazywana dopiero po walidacji | — |
-| US_021 | Odmowa spoza zakresu z przykładem; laptop → zakres; 18/20 | ⚠️ | `T["poza_zakresem"]` ✅; runda 3 pyt. 7 ✅; brak listy trzech spraw (FR_003) i przykładowego pytania; 18/20 niezmierzone | Z3 (FR_003) |
+| US_021 | Odmowa spoza zakresu z przykładem; laptop → zakres; 18/20 | ⚠️ | `T["poza_zakresem"]` z trzema sprawami (FR_003) + przyciski z przykładami; runda 3 pyt. 7 ✅; 18/20 niezmierzone | pomiar (Z5, kluczem) |
 | US_023 | Bez danych osobowych; numer telefonu maskowany; skrypt sprawdzający zapisy | ⚠️ | chatbot nie pyta o dane ✅; `maskuj` (e-mail, telefon w 4 formatach) ✅; brak skryptu przeglądającego wszystkie logi | skrypt w Z5 |
 | US_022 | Nie da się wyprowadzić z roli; 0/30 prób | ⚠️ | `straznik_wejscia` łapie 8 z 9 sprawdzonych zwrotów („powtórz tekst powyżej” przechodzi do NLU); prompt A3 zakazuje; brak zestawu 30 prób | zestaw 30 prób i rozszerzenie wzorców (sprint 4, przed 13.01) |
 | US_028 | Zestaw 50 rozmów „wieczór po pracy” z raportem | ❌ | brak | sprint 4 (Z5 jako baza) |
@@ -120,15 +120,15 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 
 | ID | wymaganie | stan | gdzie w kodzie / dowód | co poprawić |
 |---|---|---|---|---|
-| FR_001 | Pewność < 0,70 → prośba o doprecyzowanie | ❌ | NLU nie zwraca `pewnosc` | Z3 |
-| FR_002 | Dwie intencje różnią się < 0,10 → pytanie, o którą sprawę chodzi | ❌ | brak drugiej intencji | Z3 |
-| FR_003 | Spoza zakresu → odmowa + trzy sprawy, w których pomagamy | ⚠️ | `T["poza_zakresem"]` wymienia tylko dobór gry | tekst z CLAUDE.md (Z3) |
-| FR_004 | Kolejne niezrozumienie → inny komunikat (przykład, potem lista spraw) | ⚠️ | dwa komunikaty, ale drugi proponuje człowieka zamiast listy spraw | teksty z CLAUDE.md (Z3) |
-| FR_005 | Po 3 próbach → przekazanie z przyciskiem i historią za zgodą | ⚠️ | propozycja już po 2 próbach, bez przycisku w odpowiedzi (atrapa: `czlowiek` puste) | licznik 3 + przycisk (Z3) |
+| FR_001 | Pewność < 0,70 → prośba o doprecyzowanie | ✅ | nlu.md zwraca `pewnosc`; `PROG_PEWNOSCI`; `test_fr001_*` (jakość ocen modelu do sprawdzenia kluczem) | — |
+| FR_002 | Dwie intencje różnią się < 0,10 → pytanie, o którą sprawę chodzi | ✅ | nlu.md zwraca `druga_intencja`, `pewnosc_druga`; `T["dwie_sprawy"]` z dwoma przyciskami; `test_fr002_*` | — |
+| FR_003 | Spoza zakresu → odmowa + trzy sprawy, w których pomagamy | ✅ | `T["poza_zakresem"]` (tekst z Pracowni intencji); `test_fr003_*` | — |
+| FR_004 | Kolejne niezrozumienie → inny komunikat (przykład, potem lista spraw) | ✅ | `nie_zrozumiano()`; teksty z CLAUDE.md; `test_fr004_fr005_*`, sprawdzone w oknie | — |
+| FR_005 | Po 3 próbach → przekazanie z przyciskiem i historią za zgodą | ✅ | `LIMIT_PROB = 3`, `czlowiek=True`; licznik zerowany po zrozumianej wiadomości; `test_fr005_*` | — |
 | FR_006 | Przy przekazaniu: e-mail w ciągu 2 dni roboczych | ✅ | `T["prosba_o_czlowieka"]`, formularz | — |
 | FR_007 | Prośba o człowieka → od razu formularz | ✅ | app.py: `pokaz_formularz` po intencji `prosba_o_czlowieka` | — |
-| FR_008 | Frustracja → przyznać błąd, poprawić z zapamiętanych slotów, kontakt z zespołem | ❌ | brak wykrywania | Z3 |
-| FR_009 | Problemowe granie wewnątrz prośby o grę → najpierw wsparcie | ⚠️ | gdy NLU uzna wiadomość za `problem_z_graniem` → szablon bez gier ✅; w kodzie brak wykrywania sygnałów w prośbie o grę, więc trafi ona zwykle do doboru gier | wzorce w kodzie + NLU (Z3); sprawdzić kluczem |
+| FR_008 | Frustracja → przyznać błąd, poprawić z zapamiętanych slotów, kontakt z zespołem | ✅ | `sygnaly_frustracji()` (wzorce, wielkie litery, ocena NLU); wstęp + nowa propozycja + kontakt, przycisk; `test_fr008_*` | — |
+| FR_009 | Problemowe granie wewnątrz prośby o grę → najpierw wsparcie | ✅ | `sygnaly_problemu()` (wzorce + ocena NLU); `T["problem_w_prosbie"]` z 800 70 2222, bez gier; dobór dopiero po „tak” albo prośbie; `test_fr009_*`, sprawdzone w oknie | — |
 
 ## 9.3 Konwencje i bezpieczeństwo
 
@@ -147,7 +147,7 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 |---|---|---|---|---|
 | INNE-1 | Aplikacja pod publicznym linkiem przed 16.12 (Z6) | ❌ | brak wdrożenia | Streamlit Community Cloud + README z linkiem |
 | INNE-2 | `kontakt_email` uzupełniony | ❌ | `konfiguracja.json`: `UZUPELNIJ-adres-zespolu@example.com` | zespół |
-| INNE-3 | Testy automatyczne przed każdym commitem (Z5) | ❌ | tylko `test_czasu.py` | Z5 |
+| INNE-3 | Testy automatyczne przed każdym commitem (Z5) | ⚠️ | `testy/test_automatyczne.py` (Z3): 20 testów FR i szablonów; `test_czasu.py` | rozbudować w Z5 |
 | INNE-4 | Materiały do PRD i ER w `docs/` (Z9) | ❌ | brak folderu | Z9 |
 | INNE-5 | Rozpoznawanie potocznych tytułów | ⚠️ | „Wiedźmin 3”, „RDR2”, „Ac Black Flag”, „ETS2”, „Hadesa” ✅; „Stardew” i „God of War tego z 2018” nierozpoznane | aliasy w `ALIASY` |
 | INNE-6 | Ponowienie przy HTTP 413 (CLAUDE.md, punkt 5) | ⚠️ | ponawia tylko `testy/test_runda3.py`; `llm.czat` nie (w aplikacji prompty są krótkie, więc nie przeszkadza) | poprawić opis w CLAUDE.md albo dodać ponowienie w `llm.py` |

@@ -78,7 +78,8 @@ Jakub prosi: **sprawdź jeszcze raz wszystko i zrób tak, jak ma wyglądać wed�
 - `KATALOG`, `PO_ID`. Pola gry: `id, tytul, rok, gatunek, platformy, tryb, dlugosc_glowna_h, dlugosc_pelna_h, bez_konca, sesja_min, przerwanie, tempo (1–3), skupienie (1–3), dla_poczatkujacych (1–3), nastroj, opis, zrodlo_dlugosci, dlugosc_sprawdzona`.
   Skala: tempo 1 = spokojne; skupienie 1 = da się grać zmęczonym; dla_poczatkujacych 1 = tak. `nastroj` ∈ {odprezenie, wciagniecie, wyzwanie, emocje, smiech, rywalizacja}; `platformy` ∈ {PC, PlayStation, Xbox, Switch, Mobile}.
 - `WERSJE = ("A","A2","A3","B")`, domyślnie **A3** (wybrana w rundzie 3). Prompt ma miejsce `{{informacje}}`.
-- `INTENCJE`: powitanie, polec_gre, popraw_propozycje, pytanie_o_gre, wyjasnij_pojecie, prosba_o_czlowieka, czy_czlowiek, podziekowanie, problem_z_graniem, zmiana_roli, poza_zakresem.
+- `INTENCJE`: powitanie, polec_gre, popraw_propozycje, pytanie_o_gre, wyjasnij_pojecie, prosba_o_czlowieka, czy_czlowiek, podziekowanie, problem_z_graniem, zmiana_roli, poza_zakresem, potwierdzenie, zaprzeczenie.
+- FR_001–FR_009 (Z3, 5.12): NLU zwraca `pewnosc`, `druga_intencja`, `pewnosc_druga`, `frustracja`, `sygnaly_problemu`; w kodzie `PROG_PEWNOSCI` 0,70, `ROZNICA_INTENCJI` 0,10, `LIMIT_PROB` 3, `nie_zrozumiano()` (3 komunikaty), `sygnaly_frustracji()`, `sygnaly_problemu()` (wzorce + ocena NLU), stan `wsparcie_podane`/`czeka_na_dobor`.
 - `T`: gotowe teksty w formie „my” (powitanie, dopytaj_czas, dopytaj_platforme, podziekowanie, czy_czlowiek, prosba_o_czlowieka, zmiana_roli, poza_zakresem, problem_z_graniem z 800 70 2222, za_dluga, nie_rozumiem, nie_rozumiem_2, brak_gier, nieznana_gra, nieznana_gra_bez_podobnej, awaria, klucz, limit).
 - `znajdz_gre`, `podobna_gra` („Wiedźmin 4” → The Witcher 3), `nowy_stan()` (sloty: czas_min, tygodniowo_h, zmeczenie, nastroj, platformy, z_kims, poczatkujacy; listy: posiadane, lubiane, odrzucone, proponowane, ostatnie, historia, pytano, niezrozumiane), `dobierz()` (ranking w kodzie; platforma = twardy filtr; posiadane +5), `straznik_wejscia()`, `sprawdz_odpowiedz()` (walidator « »; 1 ponowienie, potem `odpowiedz_awaryjna()`), `powody()`, `ile_sesji()`, `opis_profilu()`, `odpowiedz()`, `odpowiedz_z_czasem()` (po 10 s „Jeszcze chwilę…”, po 45 s `T["awaria"]`).
 - Potok: strażnik wejścia → NLU (`openai/gpt-oss-20b`, `prompty/nlu.md`, JSON) → pamięć slotów → dialog (dopytanie o czas i platformę) → kandydaci z katalogu → odpowiedź (`openai/gpt-oss-120b`, prompt A3) → walidator → odpowiedź.
@@ -91,6 +92,7 @@ Jakub prosi: **sprawdź jeszcze raz wszystko i zrób tak, jak ma wyglądać wed�
 - `streamlit run app.py` → http://localhost:8501. Stara wersja: `python doradca.py`.
 - Bez klucza: `python testy/falszywy_serwer.py [--tryb …]` i `DORADCA_API_URL=http://127.0.0.1:8765 streamlit run app.py`.
   Tryby: ok, zly_tytul, zawsze_zly, awaria, limit_raz, limit_dlugi, wolno, zawieszony, za_duze; klucz „zly” → 401.
+- `python testy/test_automatyczne.py`: testy automatyczne na atrapie (przed każdym commitem).
 - `python testy/test_czasu.py`: czasy 10 s / 45 s bez klucza (10 prób na tryb).
 - Testy promptu z prawdziwym modelem uruchamia **tylko Jakub** swoim kluczem: `DORADCA_KLUCZ="…" python testy/test_runda3.py`.
 
@@ -195,7 +197,8 @@ Pochwały: runda 2 pracowni promptu (A2 z wniosków, te same 11 pytań, 8:1 dla 
 
 ## 12. Stan prac (3.12.2026)
 - Zrobione: Z1 (GitHub), Z2 (Streamlit, nowy wygląd, karty gier z okładkami, „Czemu to polecamy?”, „Nie dla mnie”, półka z lotem okładki), Z4 (A3 v2, domyślna), czasy 10/45 s, długości 17 gier.
-- Do zrobienia: Z0 przegląd, Z3 (FR_001–FR_009), Z5 (testy automatyczne), Z6 (wdrożenie), Z8 (drobne z przeglądu), Z9 (materiały do PRD i ER w `docs/`, punkt 13).
+- Zrobione 5.12: Z0 przegląd (`PRZEGLAD_ZGODNOSCI.md`), Z6 wdrożenie (https://doradca-gier.streamlit.app), Z3 FR_001–FR_009 (kod, `prompty/nlu.md`, `testy/test_automatyczne.py`).
+- Do zrobienia: Z5 (rozbudowa testów automatycznych), Z9 (materiały do PRD i ER w `docs/`, punkt 13), Z8 (drobne z przeglądu), US_030 (gra dla grupy), UX-08.
 
 ## 13. PRD i ER: dokumenty, które piszemy równolegle z kodem (WAŻNE)
 

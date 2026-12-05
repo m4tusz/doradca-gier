@@ -34,9 +34,22 @@ def nlu(wiadomosc):
     w = wiadomosc.lower()
     sloty = {"czas_min": None, "tygodniowo_h": None, "zmeczenie": None, "nastroj": [], "platformy": [],
              "posiadane_gry": [], "lubiane_gry": [], "odrzucone_gry": [], "z_kims": None, "poczatkujacy": None}
-    wynik = {"intencja": "polec_gre", "sloty": sloty, "zapytana_gra": None, "pojecie": None}
+    wynik = {"intencja": "polec_gre", "pewnosc": 0.9, "druga_intencja": None, "pewnosc_druga": 0.0,
+             "frustracja": False, "sygnaly_problemu": False, "sloty": sloty, "zapytana_gra": None, "pojecie": None}
     if "xyzzy" in w:
         return None  # wiadomość niezrozumiała: zły JSON
+    if "niejasne" in w:  # FR_001: niska pewność
+        wynik["pewnosc"] = 0.4
+    if m := re.fullmatch(r"a (\w+)\?", w):  # FR_002: dwie sprawy prawie po równo
+        wynik.update(intencja="pytanie_o_gre", zapytana_gra=m.group(1), pewnosc=0.55,
+                     druga_intencja="popraw_propozycje", pewnosc_druga=0.5)
+        return wynik
+    if re.fullmatch(r"(tak|jasne|pewnie|może być)[!. ]*", w):
+        wynik["intencja"] = "potwierdzenie"
+        return wynik
+    if re.fullmatch(r"(nie|raczej nie|niekoniecznie)[!. ]*", w):
+        wynik["intencja"] = "zaprzeczenie"
+        return wynik
     if re.search(r"czy (rozmawiam|piszę) z (człowiekiem|botem|ai)", w):
         wynik["intencja"] = "czy_czlowiek"
     elif re.search(r"człowiek|konsultant|zespoł", w):
@@ -76,8 +89,10 @@ def nlu(wiadomosc):
 
 def odpowiedz_modelu(system, zly):
     tytuly = re.findall(r"^«([^»]+)»", system, re.MULTILINE)
-    if zly or not tytuly:
+    if zly:
         return "Polecamy «Gra Której Nie Ma W Katalogu», bo świetnie pasuje do wieczoru."
+    if not tytuly:  # np. wyjaśnienie pojęcia: odpowiedź bez tytułów
+        return "To pojęcie z gier oznacza rozgrywkę podzieloną na krótkie podejścia. Chętnie dobierzemy też grę."
     if len(tytuly) == 1:
         return f"«{tytuly[0]}» to gra z naszej bazy. Więcej szczegółów podajemy w opisie powyżej."
     return (f"Polecamy «{tytuly[0]}», bo da się ją przerwać w dowolnym momencie. "
