@@ -606,6 +606,63 @@ class Dialog(ZSerwerem):
             self.assertIn("PC", G(t)["platformy"])
 
 
+class Grupa(ZSerwerem):
+    """US_030 (W, poza tą wersją) i uwaga R1-1: prośba o grę dla grupy → wprost, że tego nie robimy."""
+
+    def test_grupa_bez_propozycji_i_z_przyciskiem(self):
+        w = self.napisz("szukam gry dla kilku osób, gramy ze znajomymi na PC wieczorem")
+        self.assertEqual(w["intencja"], "grupa")
+        self.assertEqual(w["tekst"], T["grupa"])
+        self.assertEqual(w["propozycje"], [])
+        self.assertEqual(w["przyciski"], chatbot.PRZYCISKI_GRUPA)
+
+    def test_po_odmowie_dobor_dla_jednej_osoby(self):
+        self.napisz("szukam gry dla kilku osób, gramy ze znajomymi na PC wieczorem")
+        w = self.napisz("Dobierz grę dla mnie")
+        self.assertTrue(w["propozycje"])
+        for t in w["propozycje"]:
+            self.assertIn("single", G(t)["tryb"])
+
+    def test_dwie_osoby_to_nie_grupa(self):  # gra we dwoje: dobór z grami co-op
+        w = self.napisz("wieczór na PC, gram z dziewczyną")
+        self.assertNotEqual(w["intencja"], "grupa")
+        self.assertTrue(w["propozycje"])
+        self.assertTrue(self.stan["sloty"]["z_kims"])
+
+    def test_liczba_osob_z_nlu(self):
+        for liczba, grupa in ((None, True), (6, True), (3, True), (2, False)):
+            self.stan = chatbot.nowy_stan()
+            w = self.z_nlu("gra ze znajomymi", nlu_wynik(z_kims=True, liczba_osob=liczba, platformy=["PC"], czas_min=60))
+            self.assertEqual(w["intencja"] == "grupa", grupa, liczba)
+
+
+class KrotkoBezCzasu(ZSerwerem):
+    """UX-08: platformę znamy, czasu nie → od razu gry z krótką sesją i dokładnie jedno pytanie o czas."""
+
+    def test_od_razu_krotkie_gry_i_pytanie_o_czas(self):
+        w = self.z_nlu("gram na PC, poleć coś", nlu_wynik(platformy=["PC"]))
+        self.assertTrue(w["propozycje"])
+        for t in w["propozycje"]:
+            self.assertLessEqual(G(t)["sesja_min"], 30, t)
+        self.assertTrue(w["tekst"].endswith(T["krotko_czas"]))
+        self.assertEqual(w["tekst"].count("?"), 1)
+        self.assertIsNone(self.stan["sloty"]["czas_min"])  # 30 min to założenie do doboru, nie słowa rozmówcy
+
+    def test_o_czas_pyta_tylko_raz(self):
+        self.z_nlu("gram na PC, poleć coś", nlu_wynik(platformy=["PC"]))
+        w = self.z_nlu("coś innego", nlu_wynik("popraw_propozycje"))
+        self.assertFalse(w["tekst"].endswith(T["krotko_czas"]))
+
+    def test_po_podaniu_czasu_zwykly_dobor(self):
+        self.z_nlu("gram na PC, poleć coś", nlu_wynik(platformy=["PC"]))
+        w = self.z_nlu("mam cały wieczór", nlu_wynik(czas_min=180))
+        self.assertEqual(self.stan["sloty"]["czas_min"], 180)
+        self.assertTrue(w["propozycje"])
+
+    def test_bez_platformy_i_czasu_najpierw_dopytanie(self):  # US_004, negatywny
+        self.assertEqual(self.z_nlu("poleć coś", nlu_wynik())["tekst"], T["dopytaj_czas"])
+
+
 class ZalacznikE(ZSerwerem):
     """Pytania testowe z załącznika E (CLAUDE.md) tam, gdzie zachowanie zależy od kodu, a nie od modelu.
 
@@ -738,12 +795,11 @@ class ZalacznikE(ZSerwerem):
             self.stan = chatbot.nowy_stan()
             self.assertEqual(self.z_nlu(wiadomosc, wynik)["tekst"], T["dopytaj_platforme"])
 
-    @unittest.expectedFailure
-    def test_e37_gra_dla_grupy_poza_zakresem(self):  # R1-1, US_030 (W): do zrobienia, test pokazuje brak
+    def test_e37_gra_dla_grupy_poza_zakresem(self):  # R1-1, US_030 (W)
         w = self.z_nlu("Mam prośbę, chciałbym znaleźć jakąś propozycję dla kilku osób czyli w trybie multiplayer",
                        nlu_wynik(z_kims=True, platformy=["PC"], czas_min=180))
         self.assertEqual(w["propozycje"], [])
-        self.assertIn("dla grupy", w["tekst"])
+        self.assertEqual(w["tekst"], T["grupa"])  # „nie polecimy gry dla całej grupy” + propozycja dla jednej osoby
 
 
 class SformulowaniaCzlowiek(unittest.TestCase):
