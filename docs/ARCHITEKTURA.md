@@ -122,11 +122,12 @@ Limit czasu połączenia: 40 s, ale nie dłużej niż zostało z budżetu 45 s.
 | 429 z czasem ≤ 25 s, mieszczącym się w budżecie | czeka i ponawia raz |
 | 429 z dłuższym czasem | od razu „Wyczerpał się limit zapytań darmowego klucza. Spróbuj ponownie za około …” (czas z odpowiedzi dostawcy) |
 | 400 bez obsługi trybu JSON | ponowienie bez `response_format` |
-| 413 i inne błędy HTTP, 5xx, brak połączenia, przekroczony czas | komunikat o chwilowej awarii z przyciskiem „Porozmawiaj z człowiekiem” |
+| 413 (zapytanie większe niż limit tokenów na minutę) | jedno ponowienie z krótszym zapytaniem: 2 ostatnie wiadomości zamiast 8 i opisy 3 pierwszych gier zamiast 6 (rozpoznanie: 1 wiadomość kontekstu zamiast 4); drugi 413 → komunikat o awarii |
+| inne błędy HTTP, 5xx, brak połączenia, przekroczony czas | komunikat o chwilowej awarii z przyciskiem „Porozmawiaj z człowiekiem” |
 | pusta odpowiedź albo zły JSON z rozpoznania | traktowane jak niezrozumiana wiadomość (FR_004) albo awaria |
 
-Ponowienie po HTTP 413 (zapytanie większe niż limit tokenów na minutę) ma tylko skrypt testu promptu `testy/test_runda3.py`;
-w aplikacji pełny prompt z 6 kandydatami jest znacznie krótszy niż prompt testowy z całym katalogiem.
+Ponowienie tej samej treści po HTTP 413 nic nie da (limit dotyczy wielkości zapytania), więc aplikacja skraca zapytanie (ADR-16).
+Skrypty testów promptu (`testy/test_runda3.py`, `test_runda4.py`) mają własne ponowienie z przerwą.
 
 ### `GET /models`
 

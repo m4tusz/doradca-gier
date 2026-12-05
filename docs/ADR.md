@@ -109,3 +109,10 @@ Spisane 5.12.2026 przez asystenta AI (Claude) na podstawie kodu, historii repozy
 - **Decyzja:** przy remisie wyżej są gry ze sprawdzoną długością (`dlugosc_sprawdzona`), potem gry o sesji najbliższej czasowi rozmówcy, a dopiero potem tytuł. Gdy co najmniej dwie gry mieszczą się w czasie rozmówcy, dłuższe odpadają (US_004).
 - **Alternatywy:** losowanie przy remisie (niepowtarzalne, trudne do testowania); popularność gry (brak danych w katalogu).
 - **Konsekwencje:** pewniejsze dane trafiają do rozmówcy częściej (UX-10); sprawdzanie długości kolejnych gier w HowLongToBeat zmienia też ranking.
+
+## ADR-16. HTTP 413: ponowienie z krótszym zapytaniem
+
+- **Kontekst:** Groq zwraca HTTP 413, gdy jedno zapytanie przekracza limit tokenów na minutę (8 tys. na darmowym planie). Prompt A3 ma ok. 7,5 tys. tokenów razem z informacjami, więc długa rozmowa może przekroczyć limit. Ponowienie tej samej treści skończy się tym samym błędem.
+- **Decyzja:** `llm.czat` zgłasza osobny rodzaj błędu `za_duze`; odpowiedź jest ponawiana raz z 2 ostatnimi wiadomościami zamiast 8 i z opisami 3 pierwszych gier zamiast 6, a rozpoznanie z 1 wiadomością kontekstu zamiast 4. Walidator nadal sprawdza tytuły. Drugi 413 kończy się komunikatem o awarii, w budżecie 45 s.
+- **Alternatywy:** komunikat o awarii od razu (rozmowa przestaje działać po kilku wymianach); skracanie promptu systemowego (zmienia wersję A3 sprawdzoną w rundzie 3).
+- **Konsekwencje:** zapytanie krótsze o ok. 15% (pomiar na atrapie); model w ponowieniu widzi mniej historii, więc może nie pamiętać wcześniejszych szczegółów, ale sloty pamięta kod. Jeśli 15% nie wystarczy, rozmówca dostaje komunikat o awarii.

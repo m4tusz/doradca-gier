@@ -9,7 +9,7 @@ Pomiary z 5.12.2026 uruchomił asystent AI (Claude) na komputerze Jakuba, bez kl
 
 | Wymaganie | Miara | Cel | Wynik | Data | Jak zmierzono |
 |---|---|---|---|---|---|
-| testy automatyczne | testy zaliczone | 100% | **131 / 131** | 5.12.2026 | `python testy/test_automatyczne.py` (atrapa, bez klucza) |
+| testy automatyczne | testy zaliczone | 100% | **140 / 140** | 5.12.2026 | `python testy/test_automatyczne.py` (atrapa, bez klucza) |
 | NFR-REL-001, US_020 | „Jeszcze chwilę…” po 10 s, awaria najpóźniej po 45 s | 10 na 10 symulowanych awarii | **10/10 w każdym trybie**; czasy do komunikatu: `ok` 0,6 s, `wolno` 15,0 s (z „Jeszcze chwilę…”), `zawieszony` 40,0 s (komunikat o awarii przed 45 s), `limit_dlugi` 0,0 s (od razu komunikat z czasem oczekiwania) | 5.12.2026 | `python testy/test_czasu.py` (10 prób na tryb, atrapa) |
 | NFR-SCALE-002 | przekroczenia limitu zakończone komunikatem | 100% | **100%** (limit krótki: ponowienie w budżecie 45 s; długi: od razu komunikat) | 5.12.2026 | `test_czasu.py` i testy klasy `Awarie` w `test_automatyczne.py` |
 | NFR-REL-002 | tytuły spoza katalogu pokazane rozmówcy | 0% | **0 w 10 rozmowach** z atrapą, która zawsze podaje zły tytuł (odpowiedź awaryjna z katalogu) | 5.12.2026 | test `Walidator` w `test_automatyczne.py`, tryb `zawsze_zly` |

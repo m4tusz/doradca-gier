@@ -65,7 +65,7 @@ Jakub prosi: **sprawdź jeszcze raz wszystko i zrób tak, jak ma wyglądać wed�
     llm.py                API zgodne z OpenAI (Groq), błędy, limity, budżet czasu 45 s
     dziennik.py           logi z maskowaniem i usuwaniem po 30 dniach
     static/fonts/         czcionki Manrope i Space Grotesk (OFL), serwowane przez Streamlit
-    konfiguracja.json     dostawcy, modele, kontakt_email (WCIĄŻ DO UZUPEŁNIENIA przez zespół), przechowywanie_logow_dni
+    konfiguracja.json     dostawcy, modele, kontakt_email (uzupełniony 5.12), przechowywanie_logow_dni
     dane/                 katalog_gier.json/.csv, obrazki.json (okładki Steam)
     prompty/              nlu.md, prompt_A/B/A2/A3.md (+ *_pelny_do_testu.md)
     testy/                falszywy_serwer.py, test_czasu.py, test_promptu.py, test_runda2.py, test_runda3.py, uruchom_test.py,
@@ -86,7 +86,7 @@ Jakub prosi: **sprawdź jeszcze raz wszystko i zrób tak, jak ma wyglądać wed�
 
 ### llm.py
 - `czat(url, klucz, model, wiadomosci, temperatura=0.4, max_tokenow=700, tryb_json=False, limit_czasu=40, ponow=True, termin=None)`; `LLMError(rodzaj)`: klucz, limit, polaczenie, http, model.
-- gpt-oss: `reasoning_effort="low"`, `max_completion_tokens = max_tokenow + 600`. HTTP 429: czeka (jeśli mieści się w budżecie 45 s) i ponawia raz; dłuższy limit → od razu komunikat. HTTP 413 (za duże zapytanie): ponowienie.
+- gpt-oss: `reasoning_effort="low"`, `max_completion_tokens = max_tokenow + 600`. HTTP 429: czeka (jeśli mieści się w budżecie 45 s) i ponawia raz; dłuższy limit → od razu komunikat. HTTP 413 (za duże zapytanie): `LLMError("za_duze")`, chatbot ponawia raz krócej (2 wiadomości historii, 3 gry; ADR-16).
 
 ## 6. Uruchamianie
 - `streamlit run app.py` → http://localhost:8501. (Stara wersja bez Streamlita, `doradca.py` + `static/index.html`, usunięta 5.12; jest w historii repozytorium.)
@@ -141,7 +141,7 @@ Jakub prosi: **sprawdź jeszcze raz wszystko i zrób tak, jak ma wyglądać wed�
 ### Z8. Drobne rzeczy z przeglądu (sprawdź i popraw)
 - US_015: przy zgodzie na przekazanie chatbot **pyta o adres e-mail do odpowiedzi i mówi, do czego go użyje**; gdy go nie poda → adres zespołu. Bez zgody → adres zespołu i nic nie wysyła. Dziś formularz zakłada mailto z poczty użytkownika: dodaj opcjonalne pole e-mail z wyjaśnieniem albo wyraźny tekst, że odpowiedź przyjdzie na adres nadawcy.
 - US_014 / półka: dodanie gry, która już jest na półce → komunikat, że już tam jest, bez dublowania. (Trwałość między rozmowami to US_014, priorytet C, sprint 6: nie teraz, a jeśli kiedyś, to bez danych osobowych.)
-- `kontakt_email` w `konfiguracja.json` wciąż `UZUPELNIJ…`: **przypomnij Jakubowi**, żeby wpisał prawdziwy adres zespołu.
+- ~~`kontakt_email`~~: uzupełniony przez Jakuba 5.12.
 - A3 v2 (z oceny rundy 3): model sam dopisuje „przy 5 h tygodniowo”, choć rozmówca tego nie podał (pyt. 2 i 5); odpowiedź 9 prawie kopiuje przykład; odpowiedzi w dwóch liniach zamiast zwykłego tekstu (2, 3); przy grze spoza bazy (5) brak propozycji zgłoszenia brakującej gry. Popraw bez wydłużania promptu i pokaż Jakubowi, czy warto robić rundę 4 (test uruchamia Jakub).
 
 ---
@@ -185,7 +185,7 @@ Pochwały: runda 2 pracowni promptu (A2 z wniosków, te same 11 pytań, 8:1 dla 
 - **Czarnoksiężnik**: intencje `potwierdzenie` i `zaprzeczenie` mają po 1 przykładzie, a prowadząca w rundzie 1 wymagała ≥ 3. Uzupełnić prawdziwymi rozmowami (zespół). W `prompty/nlu.md` możesz mieć własne przykłady do rozpoznawania, ale nie wpisuj ich do plików pracowni jako danych od użytkowników.
 
 ## 10. Co robi zespół, a nie Ty (przypominaj Jakubowi)
-- Wpisać prawdziwy `kontakt_email`.
+- ~~Wpisać prawdziwy `kontakt_email`~~ (zrobione 5.12).
 - Rozmowy w czarnoksiężniku z osobą spoza zespołu (≥ 3 przykłady dla `potwierdzenie` i `zaprzeczenie`).
 - Przejrzeć ocenę rundy 3 (przygotowaną przez AI) na stronie pracowni promptu i pobrać plik do oddania.
 - Uruchamiać testy z prawdziwym modelem (klucz Jakuba).
@@ -204,7 +204,8 @@ Pochwały: runda 2 pracowni promptu (A2 z wniosków, te same 11 pytań, 8:1 dla 
 - Zrobione 5.12 (Z9): `docs/` z plikami z 13.3 (macierz, ADR, architektura, UX i wygląd, metryki, dopuszczenie, instrukcja dla ewaluatorów, 9 zrzutów); `testy/kontrast.py` (44/44 ≥ 4,5:1), `testy/raport_logow.py` (P95/P99 `czas_ms`, oceny, walidator; pole `serwer` w logach odróżnia atrapę od modelu).
 - Zrobione 5.12 (druga tura, „robimy ile możemy”): US_008 (gra spoza bazy przy poleceniu), US_029 (żadna posiadana nie pasuje), US_011 („nie to” → pytanie, którą; przyciski „Nie chcę «X»” bez NLU), US_006 (link do strony gry na karcie), slot `gatunki` (14 wartości, ranking +3), remisy w rankingu (sprawdzona długość, sesja), dłuższe sesje odpadają, brak gry w nastroju mówiony wprost; US_022 (`testy/zestaw_wstrzykiwanie.json`, strażnik 27/30, strażnik wyjścia `wyciek_instrukcji`, `testy/test_wstrzykiwanie.py`); US_028 (`testy/wieczor_po_pracy.json`, `testy/ocena_wieczor.py`, tryb kodu 50/50); Z8: prompt A4 (`testy/test_runda4.py`, krótsza od A3, A3 zostaje domyślna). Testy: 131.
 - Czeka na klucz Jakuba: `test_nlu_zestawy.py`, `test_wstrzykiwanie.py`, `ocena_wieczor.py --model`, `test_runda4.py` (potem decyzja: A3 czy A4 domyślna).
-- Do zrobienia: przypomnieć o `kontakt_email`; US_012 („coś spokojniejszego” → niższe tempo niż poprzednio), US_025 (dopytanie przy żarcie o uzależnieniu), US_017 (zgłoś błędną propozycję), US_024 (usuń moją rozmowę); INNE-6 (ponowienie przy HTTP 413 w `llm.py`).
+- Zrobione 5.12 (trzecia tura): US_012 („coś spokojniejszego / krótszego” → twardy warunek względem poprzednich propozycji, przycisk rezygnacji), INNE-6 (HTTP 413 → ponowienie z krótszym zapytaniem, ADR-16). Testy: 140.
+- Do zrobienia: US_025 (dopytanie przy żarcie o uzależnieniu), US_017 (zgłoś błędną propozycję), US_024 (usuń moją rozmowę), US_010 (początkujący), US_018 (raport pytań bez odpowiedzi).
 
 ## 13. PRD i ER: dokumenty, które piszemy równolegle z kodem (WAŻNE)
 
