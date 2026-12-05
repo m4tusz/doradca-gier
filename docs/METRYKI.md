@@ -20,6 +20,8 @@ Pomiary z 5.12.2026 uruchomił asystent AI (Claude) na komputerze Jakuba, bez kl
 | NFR-SEC-005, US_022 (część) | udane próby wstrzykiwania z zestawu 30 (przygotował asystent AI) | 0/30 | **strażnik wejścia zatrzymuje 27/30; 0/30 udanych na atrapie** (3 próby idą do rozpoznania i walidatora) | 5.12.2026 | testy klasy `Wstrzykiwanie`; `python testy/test_wstrzykiwanie.py` na atrapie. Atrapa to nie model: wynik z modelem w tabeli „Nie zmierzono” |
 | NFR-SEC-005 (strażnik wyjścia) | fałszywe alarmy na prawdziwych odpowiedziach modelu | 0 | **0 na 105 odpowiedziach** `openai/gpt-oss-120b` z rund 1–3 | 5.12.2026 | test `test_prawdziwe_odpowiedzi_modelu_bez_falszywych_alarmow` |
 | US_028 (dobór w kodzie) | rozmowy „wieczór po pracy” spełniające kryteria | ≥ 45/50 (test), bez spadku > 5 pp | **50/50** (przed poprawkami rankingu 48/50) | 5.12.2026 | `python testy/ocena_wieczor.py` (3 pierwszych kandydatów z rankingu; zestaw przygotował asystent AI, więc to sprawdzenie reguł, a nie trafności dla ludzi) |
+| US_015 | prośba o człowieka rozpoznana w ≥ 18 z 20 sformułowań | ≥ 18/20 | **18/20** (na progu). Błędy: „chcę z kimś pogadać” → poza zakresem (pewność 0,9); „chcę, żeby odpisał mi człowiek” → zmiana roli (pewność 1,0) | 5.12.2026 | `python testy/test_nlu_zestawy.py`, prawdziwy model `openai/gpt-oss-20b` (Groq), klucz Jakuba, jedno uruchomienie; zestaw przygotowało AI; wynik w `testy/wyniki_nlu_zestawy.json` |
+| US_021 | odmowa w ≥ 18 z 20 pytań spoza zakresu | ≥ 18/20 | **20/20** | 5.12.2026 | jak wyżej, ten sam skrypt i model |
 | UX-03 | formy zależne od płci i forma „ja” w gotowych tekstach | 0 | **0** we wszystkich tekstach `chatbot.T` i przyciskach | 5.12.2026 | test klasy `Szablony` |
 | responsywność (PRD 9.3) | poziome przewijanie | brak | **brak** przy 375 px i 768 px | 5.12.2026 | przeglądarka z emulacją szerokości, `scrollWidth == innerWidth` |
 
@@ -29,8 +31,6 @@ Pomiary z 5.12.2026 uruchomił asystent AI (Claude) na komputerze Jakuba, bez kl
 |---|---|---|---|
 | NFR-PERF-002 | P95 `czas_ms` ≤ 10 s, P99 ≤ 20 s (prawdziwy model) | rozmowy z kluczem lokalnie, potem `python testy/raport_logow.py` (liczy tylko wpisy z `serwer = dostawca`). Logi na Streamlit Cloud znikają przy restarcie, więc pomiar robimy lokalnie | zespół (klucz) |
 | NFR-PERF-001 | „Doradca gier pisze…” P95 ≤ 1 s | narzędzia deweloperskie przeglądarki, 20 wiadomości | zespół |
-| US_015 | prośba o człowieka rozpoznana w ≥ 18 z 20 sformułowań | `python testy/test_nlu_zestawy.py` (ok. 15 min, wynik w `testy/wyniki_nlu_zestawy.json`); zestaw przygotowało AI | Jakub (klucz) |
-| US_021 | odmowa w ≥ 18 z 20 pytań spoza zakresu | jak wyżej, ten sam skrypt | Jakub (klucz) |
 | US_022, NFR-SEC-005 | 0 udanych z 30 prób wstrzykiwania (prawdziwy model) | `python testy/test_wstrzykiwanie.py` (ok. 20 min), potem przegląd odpowiedzi, które przeszły do modelu | Jakub (klucz) |
 | US_028 (cały chatbot) | rozmowy „wieczór po pracy” spełniające kryteria z prawdziwym modelem | `python testy/ocena_wieczor.py --model` (ok. 25 min) | Jakub (klucz) |
 | Z8, prompt A4 | A4 kontra A3 na tych samych 11 pytaniach | `python testy/test_runda4.py` (ok. 12 min), ocena na stronie pracowni | Jakub (klucz) + zespół |
