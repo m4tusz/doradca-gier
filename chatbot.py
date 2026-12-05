@@ -98,6 +98,7 @@ T = {
     # US_008: lubiana gra spoza bazy w prośbie o grę
     "nieznane_w_prosbie": "{gry} nie mamy w naszej bazie, więc dobieramy na podstawie pozostałych informacji. " + ZGLOS_GRE,
     "nieznane_tylko": "{gry} nie mamy w naszej bazie, więc nie wiemy, co Ci się w niej podoba. Napisz, co lubisz w tej grze (na przykład fabułę, eksplorację albo spokojne tempo), albo podaj inną grę. " + ZGLOS_GRE,
+    "brak_nastroju": "Nie mamy w bazie gry, która pasuje do nastroju „{nastroj}” i pozostałych warunków, więc pokazujemy najbliższe propozycje.",
     # US_029, negatywny: żadna z posiadanych gier nie pasuje na dziś
     "posiadane_nie_pasuja": "Żadna z gier, które już masz, nie pasuje dziś do Twojego czasu i nastroju, więc polecamy coś nowego.",
     # US_011, negatywny: „nie to” przy kilku propozycjach
@@ -381,11 +382,21 @@ def dobierz(stan, ile=6):
     czas = stan["sloty"]["czas_min"] or 60
     # remis: najpierw gry ze sprawdzoną długością (pewniejsze dane, UX-10), potem sesja najbliższa czasowi rozmówcy
     oceny.sort(key=lambda x: (-x[0], not x[1]["dlugosc_sprawdzona"], abs(x[1]["sesja_min"] - czas), x[1]["tytul"]))
+    czas_s = stan["sloty"]["czas_min"]
+    if czas_s and sum(g["sesja_min"] <= czas_s for _, g in oceny) >= 2:
+        # US_004: sesja ma się mieścić w czasie rozmówcy; dłuższe odpadają, jeśli są co najmniej dwie, które się mieszczą
+        oceny = [(p, g) for p, g in oceny if g["sesja_min"] <= czas_s]
     wybrane = [g for _, g in oceny[:ile]]
     for p, g in oceny[ile:]:  # gry posiadane zawsze trafiają do kandydatów, jeśli pasują
         if g["id"] in stan["posiadane"] and p > 0:
             wybrane.append(g)
     return wybrane
+
+
+def brak_nastroju(stan, kandydaci):
+    """Rozmówca podał nastrój, a żadna z pierwszych trzech propozycji go nie ma."""
+    nastroj = set(stan["sloty"]["nastroj"])
+    return bool(nastroj and kandydaci) and not any(nastroj & set(g["nastroj"]) for g in kandydaci[:3])
 
 
 def opis_gry(g, stan):
@@ -726,6 +737,9 @@ def odpowiedz(stan, wiadomosc, ust):
         if not kandydaci:
             warunki = opis_profilu(stan).rstrip(".")
             return koniec(T["brak_gier"].format(warunki=warunki), "brak_gier")
+        # brak gry w podanym nastroju (np. „do śmiechu” na telefon dla jednej osoby) → mówimy to wprost (zasada 8 promptu)
+        if brak_nastroju(stan, kandydaci):
+            wstep = f"{wstep} {T['brak_nastroju'].format(nastroj=', '.join(NASTROJ_PL[n] for n in s['nastroj']))}".strip()
         # US_029, negatywny: rozmówca podał swoje gry, ale żadna nie pasuje → mówimy to przed nową propozycją
         moje = [i for i in stan["posiadane"] if i not in stan["odrzucone"]]
         if moje and not any(g["id"] in moje for g in kandydaci) and stan.get("posiadane_powiedziano") != moje:

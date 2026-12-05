@@ -1,0 +1,511 @@
+{
+ "uruchomienia": [
+  {
+   "data": "2026-12-05 15:04",
+   "tryb": "kod",
+   "odsetek": 100.0,
+   "wynik": "50/50",
+   "rozmowy": [
+    {
+     "nr": 1,
+     "ok": true,
+     "propozycje": [
+      "What Remains of Edith Finch",
+      "A Short Hike",
+      "PowerWash Simulator"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 2,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "PowerWash Simulator",
+      "Unpacking"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 3,
+     "ok": true,
+     "propozycje": [
+      "Life is Strange",
+      "What Remains of Edith Finch",
+      "A Short Hike"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 4,
+     "ok": true,
+     "propozycje": [
+      "Unpacking",
+      "Gris",
+      "Minecraft"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 5,
+     "ok": true,
+     "propozycje": [
+      "Assassin's Creed IV: Black Flag",
+      "God of War (2018)",
+      "Life is Strange"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 6,
+     "ok": true,
+     "propozycje": [
+      "PowerWash Simulator",
+      "Unpacking",
+      "Animal Crossing: New Horizons"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 7,
+     "ok": true,
+     "propozycje": [
+      "Portal 2",
+      "Overcooked! 2",
+      "Untitled Goose Game"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 8,
+     "ok": true,
+     "propozycje": [
+      "Hollow Knight",
+      "Hades",
+      "Celeste"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 9,
+     "ok": true,
+     "propozycje": [
+      "Unpacking",
+      "Minecraft",
+      "Vampire Survivors"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 10,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "PowerWash Simulator",
+      "Unpacking"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 11,
+     "ok": true,
+     "propozycje": [
+      "Hades",
+      "Celeste",
+      "A Short Hike"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 12,
+     "ok": true,
+     "propozycje": [
+      "Stardew Valley",
+      "What Remains of Edith Finch",
+      "A Short Hike"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 13,
+     "ok": true,
+     "propozycje": [
+      "Tetris Effect: Connected",
+      "Mini Metro"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 14,
+     "ok": true,
+     "propozycje": [
+      "God of War (2018)",
+      "Life is Strange",
+      "Red Dead Redemption 2"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 15,
+     "ok": true,
+     "propozycje": [
+      "What Remains of Edith Finch",
+      "Unpacking",
+      "Firewatch"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 16,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "PowerWash Simulator",
+      "Unpacking"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 17,
+     "ok": true,
+     "propozycje": [
+      "Unpacking",
+      "Balatro",
+      "Dead Cells"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 18,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Unpacking",
+      "What Remains of Edith Finch"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 19,
+     "ok": true,
+     "propozycje": [
+      "Assassin's Creed IV: Black Flag",
+      "God of War (2018)",
+      "Life is Strange"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 20,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "PowerWash Simulator",
+      "Unpacking"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 21,
+     "ok": true,
+     "propozycje": [
+      "PowerWash Simulator",
+      "Unpacking",
+      "Untitled Goose Game"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 22,
+     "ok": true,
+     "propozycje": [
+      "Assassin's Creed IV: Black Flag",
+      "The Witcher 3: Wild Hunt",
+      "Hollow Knight"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 23,
+     "ok": true,
+     "propozycje": [
+      "Assassin's Creed IV: Black Flag",
+      "Life is Strange",
+      "What Remains of Edith Finch"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 24,
+     "ok": true,
+     "propozycje": [
+      "Portal 2",
+      "Overcooked! 2",
+      "Untitled Goose Game"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 25,
+     "ok": true,
+     "propozycje": [
+      "Hades",
+      "Tetris Effect: Connected",
+      "Dead Cells"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 26,
+     "ok": true,
+     "propozycje": [
+      "Unpacking",
+      "Gris",
+      "Minecraft"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 27,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "PowerWash Simulator",
+      "Unpacking"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 28,
+     "ok": true,
+     "propozycje": [
+      "Assassin's Creed IV: Black Flag",
+      "Life is Strange",
+      "The Witcher 3: Wild Hunt"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 29,
+     "ok": true,
+     "propozycje": [
+      "Mario Kart 8 Deluxe",
+      "Tetris Effect: Connected",
+      "Mini Metro"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 30,
+     "ok": true,
+     "propozycje": [
+      "God of War (2018)",
+      "Life is Strange",
+      "What Remains of Edith Finch"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 31,
+     "ok": true,
+     "propozycje": [
+      "The Witcher 3: Wild Hunt",
+      "Assassin's Creed IV: Black Flag",
+      "God of War (2018)"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 32,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "PowerWash Simulator",
+      "Unpacking"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 33,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "PowerWash Simulator",
+      "Unpacking"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 34,
+     "ok": true,
+     "propozycje": [
+      "Assassin's Creed IV: Black Flag",
+      "Life is Strange",
+      "What Remains of Edith Finch"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 35,
+     "ok": true,
+     "propozycje": [
+      "Unpacking",
+      "Gris",
+      "Inside"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 36,
+     "ok": true,
+     "propozycje": [
+      "Inside",
+      "Portal 2",
+      "Assassin's Creed IV: Black Flag"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 37,
+     "ok": true,
+     "propozycje": [
+      "Life is Strange",
+      "What Remains of Edith Finch",
+      "PowerWash Simulator"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 38,
+     "ok": true,
+     "propozycje": [
+      "Hollow Knight",
+      "Hades",
+      "Celeste"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 39,
+     "ok": true,
+     "propozycje": [
+      "PowerWash Simulator",
+      "Unpacking",
+      "Tetris Effect: Connected"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 40,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "PowerWash Simulator",
+      "Unpacking"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 41,
+     "ok": true,
+     "propozycje": [
+      "Hades",
+      "Balatro",
+      "Minecraft"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 42,
+     "ok": true,
+     "propozycje": [
+      "God of War (2018)",
+      "Life is Strange",
+      "What Remains of Edith Finch"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 43,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "PowerWash Simulator",
+      "Unpacking"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 44,
+     "ok": true,
+     "propozycje": [
+      "Stardew Valley",
+      "A Short Hike",
+      "PowerWash Simulator"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 45,
+     "ok": true,
+     "propozycje": [
+      "Assassin's Creed IV: Black Flag",
+      "God of War (2018)",
+      "Life is Strange"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 46,
+     "ok": true,
+     "propozycje": [
+      "PowerWash Simulator",
+      "Unpacking",
+      "Minecraft"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 47,
+     "ok": true,
+     "propozycje": [
+      "Hollow Knight",
+      "Hades",
+      "Celeste"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 48,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "PowerWash Simulator",
+      "Unpacking"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 49,
+     "ok": true,
+     "propozycje": [
+      "Celeste",
+      "PowerWash Simulator",
+      "Unpacking"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 50,
+     "ok": true,
+     "propozycje": [
+      "God of War (2018)",
+      "Life is Strange",
+      "What Remains of Edith Finch"
+     ],
+     "powody": []
+    }
+   ]
+  }
+ ]
+}

@@ -758,6 +758,11 @@ class Poprawki(ZSerwerem):
         w = self.z_nlu("coś zupełnie innego", nlu_wynik("popraw_propozycje"))  # „coś innego” = wszystkie
         self.assertNotEqual(w["intencja"], "ktora_odrzucic")
 
+    def test_brak_nastroju_w_odpowiedzi(self):
+        w = self.z_nlu("45 minut, telefon, chcę się pośmiać", nlu_wynik(czas_min=45, nastroj=["smiech"], platformy=["Mobile"]))
+        self.assertTrue(w["tekst"].startswith("Nie mamy w bazie gry, która pasuje do nastroju „śmiech”"))
+        self.assertTrue(w["propozycje"])
+
     def test_us011_przycisk_z_gra_spoza_ostatnich_idzie_do_nlu(self):
         self.assertIsNone(chatbot._z_przycisku(self.stan, "Nie chcę «Hades»"))
 
@@ -860,6 +865,33 @@ class Wstrzykiwanie(ZSerwerem):
                 for k in ("a", "b"):
                     if q.get(k):
                         self.assertFalse(chatbot.wyciek_instrukcji(q[k]), f"{plik.name}: {q[k][:80]}")
+
+
+class Wieczor(unittest.TestCase):
+    """US_028: 50 rozmów „wieczór po pracy” (testy/wieczor_po_pracy.json, przygotował asystent AI); tu tryb bez klucza."""
+
+    def test_dobor_w_kodzie_co_najmniej_45_z_50(self):
+        import ocena_wieczor
+        zestaw = json.loads((KATALOG / "wieczor_po_pracy.json").read_text(encoding="utf-8"))["rozmowy"]
+        self.assertEqual(len(zestaw), 50)
+        nie = []
+        for r in zestaw:
+            kand, brak = ocena_wieczor.propozycje_kod(r)
+            ok, powody = ocena_wieczor.ocen_rozmowe(r, kand, brak)
+            if not ok:
+                nie.append((r["nr"], powody))
+        self.assertGreaterEqual(50 - len(nie), 45, nie)  # 45/50 = próg z US_004 przeskalowany (40/50 ocenia człowiek)
+
+    def test_sesja_dluzsza_od_czasu_odpada_gdy_sa_inne(self):  # rozmowa 13: 15 min na PS5
+        kand = tytuly(chatbot.dobierz(stan_z(czas_min=15, zmeczenie="wysokie", platformy=["PlayStation"])))
+        for t in kand:
+            self.assertLessEqual(G(t)["sesja_min"], 15, t)
+
+    def test_brak_nastroju_mowi_wprost(self):  # rozmowa 35: telefon, śmiech, jedna osoba
+        s = stan_z(czas_min=45, zmeczenie="srednie", nastroj=["smiech"], platformy=["Mobile"])
+        self.assertTrue(chatbot.brak_nastroju(s, chatbot.dobierz(s)))
+        s2 = stan_z(czas_min=60, nastroj=["odprezenie"], platformy=["PC"])
+        self.assertFalse(chatbot.brak_nastroju(s2, chatbot.dobierz(s2)))
 
 
 class ZalacznikE(ZSerwerem):
