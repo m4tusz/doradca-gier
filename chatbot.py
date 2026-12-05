@@ -24,7 +24,7 @@ from llm import LLMError, czat
 KATALOG_DIR = Path(__file__).parent
 KATALOG = json.loads((KATALOG_DIR / "dane" / "katalog_gier.json").read_text(encoding="utf-8"))["gry"]
 PO_ID = {g["id"]: g for g in KATALOG}
-WERSJE = ("A", "A2", "A3", "B")  # domyślna A3 (wybrana w rundzie 3)
+WERSJE = ("A", "A2", "A3", "A4", "B")  # domyślna A3 (wybrana w rundzie 3); A4 czeka na rundę 4 (testy/test_runda4.py)
 PROMPTY = {w: (KATALOG_DIR / "prompty" / f"prompt_{w}.md").read_text(encoding="utf-8") for w in WERSJE}
 PROMPT_NLU = (KATALOG_DIR / "prompty" / "nlu.md").read_text(encoding="utf-8")
 _EMAIL = json.loads((KATALOG_DIR / "konfiguracja.json").read_text(encoding="utf-8")).get("kontakt_email", "")
