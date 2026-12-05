@@ -55,16 +55,16 @@ Jakub prosi: **sprawdź jeszcze raz wszystko i zrób tak, jak ma wyglądać wed�
 ~/Downloads/Chatboty/
   do_przeslania/          prace oddane prowadzącej (NIE ZMIENIAJ bez prośby Jakuba)
     2_historyjki/  3_czarnoksieznik_z_krainy_Oz/  4_pracownia_promptu_systemowego/  5_pracownia_danych_chatbota/
-  archiwum/               kopie starszych wersji
+  archiwum/               kopie starszych wersji, POPRAWKI_PROWADZACEJ_2026-12-02.md
   KONTEKST_PROJEKTU.md    historia projektu (notatka z claude.ai)
-  Claude outputs/         m.in. „Pracownia intencji - Doradca gier.json” (6a) i plik z FR_001–FR_009
+  archiwum/materialy_z_claude/  „Pracownia intencji - Doradca gier.json” (6a) i plik z FR_001–FR_009 (dawniej „Claude outputs/”)
   doradca_gier/           KOD (repozytorium https://github.com/m4tusz/doradca-gier, publiczne, gałąź main)
     app.py                okno czatu w Streamlicie (ustawienia w oknie dialogowym, kafelki, karty gier, półka, formularz do zespołu)
     wyglad.py, wyglad.css wygląd „nocny salon gier”, karty, okładki ze Steama, podpowiedzi przy tytułach, animacja „pisze”
     chatbot.py            logika (bez interfejsu), tylko biblioteka standardowa
     llm.py                API zgodne z OpenAI (Groq), błędy, limity, budżet czasu 45 s
     dziennik.py           logi z maskowaniem i usuwaniem po 30 dniach
-    doradca.py, static/   stara wersja bez Streamlita (http.server + HTML)
+    static/fonts/         czcionki Manrope i Space Grotesk (OFL), serwowane przez Streamlit
     konfiguracja.json     dostawcy, modele, kontakt_email (WCIĄŻ DO UZUPEŁNIENIA przez zespół), przechowywanie_logow_dni
     dane/                 katalog_gier.json/.csv, obrazki.json (okładki Steam)
     prompty/              nlu.md, prompt_A/B/A2/A3.md (+ *_pelny_do_testu.md)
@@ -89,7 +89,7 @@ Jakub prosi: **sprawdź jeszcze raz wszystko i zrób tak, jak ma wyglądać wed�
 - gpt-oss: `reasoning_effort="low"`, `max_completion_tokens = max_tokenow + 600`. HTTP 429: czeka (jeśli mieści się w budżecie 45 s) i ponawia raz; dłuższy limit → od razu komunikat. HTTP 413 (za duże zapytanie): ponowienie.
 
 ## 6. Uruchamianie
-- `streamlit run app.py` → http://localhost:8501. Stara wersja: `python doradca.py`.
+- `streamlit run app.py` → http://localhost:8501. (Stara wersja bez Streamlita, `doradca.py` + `static/index.html`, usunięta 5.12; jest w historii repozytorium.)
 - Bez klucza: `python testy/falszywy_serwer.py [--tryb …]` i `DORADCA_API_URL=http://127.0.0.1:8765 streamlit run app.py`.
   Tryby: ok, zly_tytul, zawsze_zly, awaria, limit_raz, limit_dlugi, wolno, zawieszony, za_duze; klucz „zly” → 401.
 - `python testy/test_automatyczne.py`: testy automatyczne na atrapie (przed każdym commitem).
@@ -230,7 +230,7 @@ Sekcje 2–7 mamy w dużej mierze w pracach z zajęć (załączniki A–G tego p
 2. `docs/ADR.md`: decyzje architektoniczne (kontekst, decyzja, alternatywy, konsekwencje), m.in.: Streamlit zamiast http.server; Groq i dwa modele (20b do NLU, 120b do odpowiedzi) przez limity;
    architektura hybrydowa (dobór gier w kodzie, model tylko pisze); walidator tytułów; budżet 45 s i „Jeszcze chwilę…” po 10 s; klucz od użytkownika tylko w sesji; okładki ze Steama; prompt A3 jako domyślny (runda 3).
 3. `docs/ARCHITEKTURA.md` (PRD 8.1–8.4): diagram w Mermaid (potok wiadomości), opis komponentów; **8.2** schemat danych: pola katalogu gier i skala, format logów (`rozmowy.jsonl`, `oceny.jsonl`, `zgloszenia.jsonl`, maskowanie, 30 dni);
-   **8.3** punkty końcowe: Groq `/chat/completions` i `/models` (parametry, błędy 401/413/429/5xx), stara wersja `doradca.py` (`/api/czat` itd.); **8.4** integracje: Groq, Steam (okładki), Streamlit Community Cloud, mailto.
+   **8.3** punkty końcowe: Groq `/chat/completions` i `/models` (parametry, błędy 401/413/429/5xx); **8.4** integracje: Groq, Steam (okładki), Streamlit Community Cloud, mailto.
 4. `docs/UX_I_WYGLAD.md` (PRD 9.1–9.3): system projektowy (kolory obu motywów z kontrastem, czcionki Manrope/Space Grotesk, promienie, komponenty: karty gier, półka, kafelki, okno ustawień), kluczowe wymagania UX z odniesieniem do UX-01…10,
    punkty przerwania (zachowanie na telefonie ~375 px, tablecie, komputerze; sprawdź i opisz).
 5. `docs/METRYKI.md`: zmierzone wartości z prawdziwych uruchomień, z datą i sposobem pomiaru: P95/P99 `czas_ms`, odsetek tytułów spoza katalogu (cel 0%), wyniki `test_czasu.py` (10/10),

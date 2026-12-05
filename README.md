@@ -26,7 +26,6 @@ Projekt zespołu Jakuby (Jakub Matuszewski, Jakub Mojski) na zajęcia „Systemy
 
 Zatrzymanie: Ctrl+C w terminalu.
 
-Stara wersja bez Streamlita (tylko biblioteka standardowa) nadal działa: `python doradca.py`.
 
 ### Test bez klucza (fałszywy model)
 
@@ -64,10 +63,8 @@ Jedna wiadomość to zwykle 2 wywołania modelu.
 | `static/fonts/` | czcionki Manrope i Space Grotesk (licencja SIL OFL 1.1), serwowane z aplikacji zamiast z Google Fonts |
 | `dane/obrazki.json` | okładki gier ze sklepu Steam (56 z 60; reszta ma okładkę zastępczą), tworzone skryptem `testy/obrazki_steam.py` |
 | `dziennik.py` | zapis logów z maskowaniem danych osobowych i usuwaniem wpisów po 30 dniach |
-| `doradca.py` | stara wersja: lokalny serwer bez Streamlita |
 | `chatbot.py` | rdzeń chatbota: strażnicy, sloty, dobór gier, walidator, gotowe teksty |
 | `llm.py` | połączenie z modelem przez API zgodne z OpenAI |
-| `static/index.html` | okno czatu starej wersji |
 | `konfiguracja.json` | dostawcy modeli, adres e-mail zespołu (do uzupełnienia), port |
 | `dane/katalog_gier.json` | katalog 60 gier ze skalą (też jako `.csv` do Excela) |
 | `prompty/` | prompt systemowy A, B i A2 (z kreatora pracowni), prompt rozpoznawania, pełne wersje do testu |
