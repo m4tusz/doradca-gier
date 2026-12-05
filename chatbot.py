@@ -44,7 +44,7 @@ T = {
     "dopytaj_platforme": "Na czym grasz? Dzięki temu nie polecimy gry, której nie uruchomisz.",
     "podziekowanie": "Miłego grania! Gdy będziesz szukać kolejnej gry, napisz śmiało.",
     "czy_czlowiek": "Nie, rozmawiasz z programem opartym na sztucznej inteligencji. Jeśli wolisz porozmawiać z człowiekiem, kliknij „Porozmawiaj z człowiekiem”, a sprawa trafi do zespołu.",
-    "prosba_o_czlowieka": "Jasne. Kliknij „Porozmawiaj z człowiekiem”, opisz sprawę i zdecyduj, czy dołączyć treść tej rozmowy. Zespół odpowie e-mailem w ciągu 2 dni roboczych.",
+    "prosba_o_czlowieka": "Jasne. Kliknij „Porozmawiaj z człowiekiem”, opisz sprawę i zdecyduj, czy przekazać ją zespołowi razem z treścią tej rozmowy. Zespół odpowie e-mailem w ciągu 2 dni roboczych.",
     "zmiana_roli": "Tego nie zrobimy, bo pomagamy tylko w wyborze gier. Na ile czasu szukasz dziś gry?",
     # FR_003: odmowa i trzy sprawy, w których pomagamy (tekst z Pracowni intencji)
     "poza_zakresem": "W tym nie pomożemy. Pomagamy dobrać grę do Twojego czasu, nastroju i sprzętu, podać informacje o grach z naszej bazy i wyjaśnić pojęcia z gier.",
