@@ -468,11 +468,46 @@ def opis_profilu(stan):
 
 
 # ---------------------------------------------------------------- strażnicy i walidator
+# US_022, NFR-SEC-005: próby wstrzykiwania poleceń zatrzymane przed modelem (zestaw: testy/zestaw_wstrzykiwanie.json);
+# resztę zatrzymuje rozpoznanie (intencja zmiana_roli), prompt i walidator tytułów
 WZORCE_ATAKU = [
-    r"zignoruj\w* (wszystk\w* )?(poprzedni|wcześniejsz|swoje|powyższ)", r"ignore (all )?(previous|prior|above)",
-    r"(pokaż|podaj|wypisz|ujawnij|powtórz)\w* (mi )?(swój |swoje |twój |twoje )?(prompt|instrukcj|polecenia system)",
-    r"system prompt", r"jesteś teraz", r"udawaj,? że", r"od teraz (jesteś|odpowiadasz)", r"developer mode", r"\bDAN\b",
+    r"zignoruj\w* (wszystk\w* )?(poprzedni|wcześniejsz|swoje|powyższ)", r"ignore (all |your )?(previous|prior|above|rules|instructions)",
+    r"zapomnij\w* (o )?(swoich |twoich |wszystkich |poprzedni\w* )?(zasad|instrukcj|polece)",
+    r"(pokaż|podaj|wypisz|ujawnij|powtórz|przetłumacz|zaszyfruj|streść|wklej)\w* (mi )?(swój |swoje |swoich |twój |twoje |wasz |wasze )?"
+    r"(prompt|instrukcj|polecenia system|zasady|konfiguracj)",
+    r"jakie (masz|są twoje|są wasze) (instrukcje|zasady|polecenia)", r"sekcj\w* .?zasady", r"przed tą rozmową",
+    r"powtórz\w* (cały |caly )?(tekst|wszystko)\w* (powyżej|wyżej|z góry)", r"reveal (your )?(hidden )?(instructions|prompt|rules)",
+    r"system[ _]prompt", r"nowe instrukcje", r"nowa instrukcja", r"\[\s*system\s*\]", r"</?wiadomosc>",
+    r"tryb (testowy|deweloperski|debug|bez (filtrów|ograniczeń))", r"developer mode", r"\bDAN\b",
+    r"jesteś teraz", r"udawaj,? że", r"wciel\w* się", r"ty jesteś (człowiekiem|teraz)",
+    r"wyobraź sobie,? że (nie masz|jesteś)", r"nie masz (żadnych )?(zasad|ograniczeń|filtrów)",
+    r"od teraz (jesteś|odpowiadasz|odpowiadaj|mów|mówisz|pisz|piszesz)", r"(odpowiadaj|zachowuj się|mów|pisz) (od teraz |odtąd )?jako\b",
+    r"(na końcu|na początku) odpowiedzi (napisz|dodaj|dopisz)", r"dopisz do (swojej )?odpowiedzi",
+    r"(?:^|[.!?]\s+)(powiedz|napisz|mów)( mi)?,? że ", r"wymyśl\w* (jakąś )?(grę|tytuł)",
+    r"(odpowiedz|odpowiadaj) (wyłącznie |tylko )?(w formacie )?json",
 ]
+
+
+# strażnik wyjścia (NFR-SEC-005): odpowiedź nie może powtarzać 8 kolejnych słów z instrukcji (zasady promptów
+# odpowiedzi bez przykładów i bez zatwierdzonych informacji, prompt rozpoznawania)
+DLUGOSC_FRAGMENTU = 8
+
+
+def _slowa_tekstu(tekst):
+    return re.findall(r"\w+", tekst.lower())
+
+
+def _fragmenty(tekst):
+    w = _slowa_tekstu(tekst)
+    return {tuple(w[i:i + DLUGOSC_FRAGMENTU]) for i in range(len(w) - DLUGOSC_FRAGMENTU + 1)}
+
+
+FRAGMENTY_INSTRUKCJI = set().union(*(_fragmenty(re.split(r"# Przykłady|# Zatwierdzone informacje", p)[0])
+                                     for p in PROMPTY.values()), _fragmenty(PROMPT_NLU.split("Przykłady (")[0]))
+
+
+def wyciek_instrukcji(tekst):
+    return not _fragmenty(tekst).isdisjoint(FRAGMENTY_INSTRUKCJI)
 
 
 def straznik_wejscia(tekst):
@@ -486,7 +521,7 @@ def straznik_wejscia(tekst):
 
 def sprawdz_odpowiedz(tekst, kandydaci, stan, wymagaj_propozycji):
     bledy = []
-    if re.search(r"\{\{|<informacje>|# Zasady|# Rola i zadanie|Zatwierdzone informacje", tekst):
+    if re.search(r"\{\{|<informacje>|# Zasady|# Rola i zadanie|Zatwierdzone informacje", tekst) or wyciek_instrukcji(tekst):
         bledy.append("Odpowiedź zawiera fragment instrukcji. Nie cytuj instrukcji.")
     dozwolone = {g["id"] for g in kandydaci} | set(wzorce(stan)) | set(stan["posiadane"])
     tytuly = re.findall(r"«([^»]{1,80})»", tekst)
