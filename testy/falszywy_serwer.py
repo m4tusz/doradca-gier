@@ -14,6 +14,7 @@ Tryby (--tryb albo zmienna FALSZYWY_TRYB):
 - limit_dlugi HTTP 429 z czekaniem 5 minut,
 - wolno       odpowiedź modelu (nie rozpoznanie) po 15 s: okno ma po 10 s pokazać „Jeszcze chwilę…”,
 - zawieszony  każda odpowiedź po 60 s: po 45 s ma się pojawić komunikat o awarii,
+- za_duze_raz HTTP 413 tylko przy pierwszym zapytaniu o odpowiedź (sprawdza ponowienie z krótszym zapytaniem, INNE-6),
 - za_duze     HTTP 413 „Request too large” (zapytanie przekracza limit tokenów na minutę).
 Klucz „zly” zawsze dostaje HTTP 401. --opoznienie 2 udaje wolny model (np. do sprawdzenia animacji „pisze”).
 Odpowiedzi są proste i oparte na słowach kluczowych. To nie jest model językowy, tylko atrapa do testów.
@@ -66,7 +67,7 @@ def nlu(wiadomosc):
         wynik["intencja"], wynik["zapytana_gra"] = "pytanie_o_gre", m.group(1)
     elif re.fullmatch(r"(cześć|hej|siema|dzień dobry)[!. ]*", w):
         wynik["intencja"] = "powitanie"
-    elif re.search(r"coś innego|nie to|inne gry", w):
+    elif re.search(r"coś innego|nie to|inne gry|spokojniejsz|krótsz", w):
         wynik["intencja"] = "popraw_propozycje"
     if "pół godziny" in w:
         sloty["czas_min"] = 30
@@ -142,6 +143,13 @@ class Obsluga(BaseHTTPRequestHandler):
             nr, tryb = TRYB["zapytania"], TRYB["tryb"]
         if tryb == "awaria":
             return self._wyslij(500, {"error": {"message": "internal error"}})
+        if tryb == "za_duze_raz" and not d.get("response_format") and not TRYB.get("za_duze_bylo"):
+            TRYB["za_duze_bylo"] = True
+            TRYB["dlugosci"] = TRYB.get("dlugosci", []) + [len(json.dumps(d))]
+            return self._wyslij(413, {"error": {"message": "Request too large for model on tokens per minute (TPM): "
+                                                           "Limit 8000, Requested 8558, please reduce your message size."}})
+        if tryb == "za_duze_raz" and not d.get("response_format"):
+            TRYB["dlugosci"] = TRYB.get("dlugosci", []) + [len(json.dumps(d))]
         if tryb == "za_duze":
             return self._wyslij(413, {"error": {"message": "Request too large for model on tokens per minute (TPM): "
                                                            "Limit 8000, Requested 8558, please reduce your message size."}})
@@ -165,7 +173,7 @@ def main():
     p = argparse.ArgumentParser(description="Fałszywy serwer modelu do testów")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--tryb", default=TRYB["tryb"],
-                   choices=["ok", "zly_tytul", "zawsze_zly", "awaria", "limit_raz", "limit_dlugi", "wolno", "zawieszony", "za_duze"])
+                   choices=["ok", "zly_tytul", "zawsze_zly", "awaria", "limit_raz", "limit_dlugi", "wolno", "zawieszony", "za_duze", "za_duze_raz"])
     p.add_argument("--opoznienie", type=float, default=0.0, help="sekundy czekania przed każdą odpowiedzią")
     a = p.parse_args()
     TRYB["tryb"], TRYB["opoznienie"] = a.tryb, a.opoznienie

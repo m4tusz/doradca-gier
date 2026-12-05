@@ -86,6 +86,10 @@ def czat(url, klucz, model, wiadomosci, temperatura=0.4, max_tokenow=700, tryb_j
                 return czat(url, klucz, model, wiadomosci, temperatura, max_tokenow, tryb_json, limit_czasu, ponow=False,
                             termin=termin)
             raise LLMError("limit", opis, czekaj=czekaj)
+        if e.code == 413:
+            # zapytanie większe niż limit tokenów na minutę: ponowienie tej samej treści nic nie da,
+            # więc chatbot ponawia z krótszą historią i mniejszą liczbą gier (INNE-6)
+            raise LLMError("za_duze", opis)
         if e.code == 400 and tryb_json and "response_format" in opis:
             # niektóre modele nie obsługują trybu JSON: próbujemy bez niego
             return czat(url, klucz, model, wiadomosci, temperatura, max_tokenow, False, limit_czasu, ponow, termin=termin)
