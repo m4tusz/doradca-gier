@@ -78,7 +78,7 @@ def opis_czekania(sekundy):
         return f"około {m} {_odmiana(m, 'minutę', 'minuty', 'minut')}"
     h = round(s / 3600)
     return f"około {h} {_odmiana(h, 'godzinę', 'godziny', 'godzin')}"
-PRZYCISKI_CZAS = ["Mam pół godziny i jestem zmęczony", "Mam godzinę, chcę się odprężyć", "Mam cały wieczór, chcę się wciągnąć"]
+PRZYCISKI_CZAS = ["Mam pół godziny i mało sił", "Mam godzinę, chcę się odprężyć", "Mam cały wieczór, chcę się wciągnąć"]
 
 # ---------------------------------------------------------------- dopasowanie tytułów
 def norm(s):
@@ -448,7 +448,7 @@ def odpowiedz(stan, wiadomosc, ust):
                 if pod:
                     dl = f", a cała gra około {pod['dlugosc_glowna_h']:g} h" if pod.get("dlugosc_glowna_h") and not pod.get("bez_konca") else ""
                     dalej = (f"Podobna gra, którą znamy, to «{pod['tytul']}» ({pod['gatunek']}): jedna sesja to około {pod['sesja_min']} min{dl}.")
-                    stan["proponowane"].append(pod["tytul"])
+                    _dodaj(stan["proponowane"], pod["id"])
                 else:
                     dalej = T["nieznana_gra_bez_podobnej"]
                 return koniec(T["nieznana_gra"].format(tytul=nlu["zapytana_gra"]) + " " + dalej, intencja, czlowiek=True)
