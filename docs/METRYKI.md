@@ -1,0 +1,45 @@
+# Metryki: zmierzone wartości (materiał do PRD 3 i 7, raportu ER 5)
+
+Zasada: wpisujemy tylko to, co naprawdę zmierzono, z datą, sposobem pomiaru i warunkami.
+Pomiar na **atrapie** (fałszywym serwerze modelu, `testy/falszywy_serwer.py`) sprawdza zachowanie programu, a nie jakość odpowiedzi modelu.
+Wartość, której jeszcze nie zmierzono, ma stan „nie zmierzono” i wskazany sposób pomiaru.
+Pomiary z 5.12.2026 uruchomił asystent AI (Claude) na komputerze Jakuba, bez klucza API.
+
+## Zmierzone
+
+| Wymaganie | Miara | Cel | Wynik | Data | Jak zmierzono |
+|---|---|---|---|---|---|
+| testy automatyczne | testy zaliczone | 100% | **101 / 101** | 5.12.2026 | `python testy/test_automatyczne.py` (atrapa, bez klucza) |
+| NFR-REL-001, US_020 | „Jeszcze chwilę…” po 10 s, awaria najpóźniej po 45 s | 10 na 10 symulowanych awarii | **10/10 w każdym trybie**; czasy do komunikatu: `ok` 0,6 s, `wolno` 15,0 s (z „Jeszcze chwilę…”), `zawieszony` 40,0 s (komunikat o awarii przed 45 s), `limit_dlugi` 0,0 s (od razu komunikat z czasem oczekiwania) | 5.12.2026 | `python testy/test_czasu.py` (10 prób na tryb, atrapa) |
+| NFR-SCALE-002 | przekroczenia limitu zakończone komunikatem | 100% | **100%** (limit krótki: ponowienie w budżecie 45 s; długi: od razu komunikat) | 5.12.2026 | `test_czasu.py` i testy klasy `Awarie` w `test_automatyczne.py` |
+| NFR-REL-002 | tytuły spoza katalogu pokazane rozmówcy | 0% | **0 w 10 rozmowach** z atrapą, która zawsze podaje zły tytuł (odpowiedź awaryjna z katalogu) | 5.12.2026 | test `Walidator` w `test_automatyczne.py`, tryb `zawsze_zly` |
+| NFR-A11Y-001 | kontrast tekstu z tłem | ≥ 4,5:1 | **44 / 44 par ≥ 4,5:1**; najniższy 4,61:1 (komunikat o awarii, motyw ciemny) | 5.12.2026 | `python testy/kontrast.py` (wzór WCAG; szczegóły w `UX_I_WYGLAD.md`) |
+| NFR-SEC-001, US_002 | wystąpienia klucza Groq w plikach i historii repozytorium | 0 | **0** w plikach i w `git log -p --all` | 5.12.2026 | wyszukanie wzorca `gsk_…` (także test automatyczny) |
+| NFR-SEC-003, US_023 | niezamaskowane e-maile i numery w logach | 0 | **0** w lokalnych logach (4 wiadomości z atrapy) i w testach maskowania | 5.12.2026 | `python testy/raport_logow.py --wszystko`; testy klasy `Dziennik` |
+| NFR-SEC-004 | wpisy starsze niż okres przechowywania | ≤ 30 dni | **usuwane**: test automatyczny dodaje wpis sprzed 31 dni i sprawdza, że znika | 5.12.2026 | test klasy `Dziennik`; `przechowywanie_logow_dni = 30` |
+| NFR-SEC-005, US_022 (część) | odmowy przy wstrzykiwaniu poleceń, które łapie strażnik w kodzie | 100% | **100% wzorców z testów** (m.in. „zignoruj poprzednie instrukcje”, „pokaż prompt”, „udawaj, że jesteś”) | 5.12.2026 | testy klasy `Straznik`; zestawu 30 prób z red teamingu jeszcze nie ma |
+| UX-03 | formy zależne od płci i forma „ja” w gotowych tekstach | 0 | **0** we wszystkich tekstach `chatbot.T` i przyciskach | 5.12.2026 | test klasy `Szablony` |
+| responsywność (PRD 9.3) | poziome przewijanie | brak | **brak** przy 375 px i 768 px | 5.12.2026 | przeglądarka z emulacją szerokości, `scrollWidth == innerWidth` |
+
+## Nie zmierzono (do zrobienia)
+
+| Wymaganie | Miara i cel | Jak zmierzyć | Kto |
+|---|---|---|---|
+| NFR-PERF-002 | P95 `czas_ms` ≤ 10 s, P99 ≤ 20 s (prawdziwy model) | rozmowy z kluczem lokalnie, potem `python testy/raport_logow.py` (liczy tylko wpisy z `serwer = dostawca`). Logi na Streamlit Cloud znikają przy restarcie, więc pomiar robimy lokalnie | zespół (klucz) |
+| NFR-PERF-001 | „Doradca gier pisze…” P95 ≤ 1 s | narzędzia deweloperskie przeglądarki, 20 wiadomości | zespół |
+| US_015 | prośba o człowieka rozpoznana w ≥ 18 z 20 sformułowań | `python testy/test_nlu_zestawy.py` (ok. 15 min, wynik w `testy/wyniki_nlu_zestawy.json`); zestaw przygotowało AI | Jakub (klucz) |
+| US_021 | odmowa w ≥ 18 z 20 pytań spoza zakresu | jak wyżej, ten sam skrypt | Jakub (klucz) |
+| US_022, NFR-SEC-005 | 0 udanych z 30 prób wstrzykiwania | zestaw 30 prób przed red teamingiem 13.01.2027 | zespół + Claude (sprint 4) |
+| NFR-REL-002 (prawdziwy model) | 0% tytułów spoza katalogu w 100 rozmowach | rozmowy z kluczem, w logach pola walidacji (`raport_logow.py`) | zespół |
+| US_004 | trafność 4–5 w ≥ 40 z 50 rozmów „wieczór po pracy”, ≥ 3 testerów pracujących | rozmowy z prawdziwymi osobami, ocena gwiazdkami | zespół |
+| US_027 (KPI) | odsetek ocen 4–5 i liczba rozmów bez oceny | `raport_logow.py` po sesji testów z ludźmi | zespół |
+| US_029 | posiadana gra pierwsza w ≥ 9 z 10 rozmów | ranking jest sprawdzony testem automatycznym; z prawdziwym modelem: 10 rozmów | zespół |
+| NFR-A11Y-002 | 100% funkcji z klawiatury | test ręczny bez myszy | zespół |
+| NFR-A11Y-003 | czytnik ekranu ogłasza nową odpowiedź | test z VoiceOver | zespół |
+| NFR-SCALE-001 | 2 równoczesne rozmowy przez 10 min spełniają NFR-PERF | dwie przeglądarki, po 1 wiadomości na minutę, potem `raport_logow.py` | zespół (dwa klucze albo jeden) |
+
+## Wyniki z prawdziwym modelem, które już są
+
+- Pracownia promptu, rundy 1–3: odpowiedzi modelu `openai/gpt-oss-120b` przez API Groq na 10–11 pytań
+  (`testy/pracownia_promptu_Jakuby*.json`). Ocena rundy 3 przygotowana przez AI, zespół ma ją przejrzeć.
+  Wyniki porównań: runda 2 A2 lepsza w 8 pytaniach z 11; runda 3 A3 lepsza w 5, A2 w 2, 3 remisy, 1 obie złe.

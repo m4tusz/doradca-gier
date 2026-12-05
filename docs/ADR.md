@@ -1,0 +1,90 @@
+# Decyzje architektoniczne (ADR)
+
+Krótkie zapisy decyzji: kontekst, decyzja, alternatywy, konsekwencje. Materiał do PRD (sekcja 8) i do raportu ER (opis przedmiotu ewaluacji).
+Spisane 5.12.2026 przez asystenta AI (Claude) na podstawie kodu, historii repozytorium i ustaleń z zespołem; zespół powinien je przejrzeć.
+
+---
+
+## ADR-01. Okno czatu w Streamlicie zamiast własnego serwera http.server
+
+- **Kontekst:** pierwsza wersja miała własny serwer (`doradca.py` na `http.server`) i stronę w HTML/JS. Zespół chciał ciekawszego wyglądu, okien dialogowych i łatwego wdrożenia.
+- **Decyzja:** interfejs w Streamlicie (`app.py`); rdzeń (`chatbot.py`, `llm.py`) bez zmian, tylko biblioteka standardowa. Stara wersja usunięta 5.12.2026 (zostaje w historii repozytorium).
+- **Alternatywy:** dalszy rozwój http.server + HTML (więcej pracy nad interfejsem i bezpieczeństwem); Gradio (mniej swobody w wyglądzie).
+- **Konsekwencje:** gotowe komponenty (czat, okna dialogowe, przyciski), darmowe wdrożenie na Streamlit Community Cloud. Każde kliknięcie przeładowuje skrypt, więc stan trzymamy w `session_state`. Klucz API jest w pamięci sesji na serwerze, a nie w przeglądarce (treść NFR-SEC-001 trzeba do tego dopasować).
+
+## ADR-02. Groq (darmowy plan) i dwa modele: 20b do rozpoznania, 120b do odpowiedzi
+
+- **Kontekst:** wymóg prowadzącej: tylko darmowe modele. Darmowy plan Groq ma osobny limit dla każdego modelu (8 tys. tokenów i 30 zapytań na minutę).
+- **Decyzja:** rozpoznanie intencji (krótki JSON) robi `openai/gpt-oss-20b`, odpowiedź pisze `openai/gpt-oss-120b`. Oba z `reasoning_effort: low`.
+- **Alternatywy:** jeden model do wszystkiego (dwa zapytania na wiadomość z jednego limitu, szybciej wyczerpany); OpenRouter (jest w konfiguracji jako zapasowy dostawca, bez domyślnego modelu).
+- **Konsekwencje:** dwa limity zamiast jednego; tańsze i szybsze rozpoznanie. Zależność od jednego dostawcy: zmiana modelu wymaga ponownego testu promptu (te same 11 pytań).
+
+## ADR-03. Architektura hybrydowa: dobór gier w kodzie, model tylko pisze
+
+- **Kontekst:** chatbot ma polecać wyłącznie gry z własnego katalogu (wymóg prowadzącej) i nie może zmyślać. Modele językowe chętnie polecają gry spoza listy.
+- **Decyzja:** kod filtruje i układa ranking gier (`dobierz`), a model dostaje tylko 6 wybranych gier jako „Zatwierdzone informacje”. Trudne sytuacje (poza zakresem, prośba o człowieka, pytanie o AI, problem z graniem, gra dla grupy) obsługują gotowe teksty w kodzie.
+- **Alternatywy:** cały katalog w prompcie i wybór przez model (prompt ok. 7,5 tys. tokenów, na granicy limitu; wybór niepowtarzalny i trudny do sprawdzenia); RAG z bazą wektorową (zbędny przy 60 grach).
+- **Konsekwencje:** reguły typu „platforma to twardy filtr” i „posiadane gry pierwsze” da się sprawdzić testem automatycznym; krótszy prompt; model nie zobaczy gry, której kod nie wybrał.
+
+## ADR-04. Walidator tytułów i odpowiedź awaryjna
+
+- **Kontekst:** NFR-REL-002: 0% tytułów spoza katalogu pokazanych rozmówcy.
+- **Decyzja:** każdy tytuł w « » musi być wśród kandydatów (albo gier lubianych, posiadanych, z półki) i nie może być odrzucony. Przy błędzie model dostaje jedną poprawkę z opisem błędu; drugi błąd → program sam odpowiada dwiema najlepszymi grami z katalogu, bez modelu.
+- **Alternatywy:** samo polecenie w prompcie (nie daje gwarancji); usuwanie złych tytułów z tekstu (psuje zdania).
+- **Konsekwencje:** sprawdzone atrapą `zawsze_zly` (test automatyczny: 0 złych tytułów w 10 rozmowach). Wymóg zapisu tytułów w « » jest w prompcie; tytuł bez « » walidator przepuściłby niezauważony.
+
+## ADR-05. Budżet 45 s na wiadomość i „Jeszcze chwilę…” po 10 s
+
+- **Kontekst:** uwaga prowadzącej z 2.12.2026: dwa różne czasy awarii (US_020 i NFR). Wybraliśmy jeden zestaw: 10 s i 45 s.
+- **Decyzja:** cała odpowiedź (rozpoznanie, odpowiedź, poprawka, czekanie na limit) ma 45 s; liczy się w osobnym wątku na kopii stanu. Po 10 s okno pokazuje „Jeszcze chwilę…”, po 45 s komunikat o awarii z przyciskiem do zespołu. Krótki limit (≤ 25 s) program przeczekuje w budżecie, dłuższy od razu zgłasza z czasem oczekiwania.
+- **Alternatywy:** osobne limity czasu dla każdego zapytania (suma mogła przekroczyć 45 s).
+- **Konsekwencje:** `testy/test_czasu.py`: 10/10 w każdym trybie atrapy. Przerwana odpowiedź nie zmienia stanu rozmowy.
+
+## ADR-06. Klucz API od użytkownika, tylko w pamięci sesji
+
+- **Kontekst:** wymóg prowadzącej: klucz wpisuje użytkownik, nigdy w kodzie ani w repozytorium.
+- **Decyzja:** pole „Klucz API” w oknie ustawień; klucz jest w `session_state` tej sesji, nie trafia do logów ani plików. Na serwerze Streamlit Cloud nie ma żadnego klucza (brak „secrets”). Testy z prawdziwym modelem czytają klucz ze zmiennej środowiskowej wpisanej bez wyświetlania (`read -rs`).
+- **Alternatywy:** klucz zespołu w sekretach Streamlit Cloud (łamie wymóg; wspólny limit dla wszystkich testerów).
+- **Konsekwencje:** każdy tester potrzebuje własnego darmowego klucza Groq (instrukcja dla ewaluatorów). Test automatyczny sprawdza, że w plikach i historii repozytorium nie ma klucza Groq.
+
+## ADR-07. Okładki gier ze Steama
+
+- **Kontekst:** zespół chciał kart gier z obrazkiem.
+- **Decyzja:** adresy obrazków `header.jpg` ze sklepu Steam, zebrane skryptem `testy/obrazki_steam.py` (dokładna zgodność nazwy) do `dane/obrazki.json`: 56 z 60 gier. Brak okładki → okładka zastępcza z gradientem według nastroju.
+- **Alternatywy:** obrazki w repozytorium (prawa autorskie, rozmiar); bez okładek.
+- **Konsekwencje:** przeglądarka rozmówcy łączy się ze Steamem (adres IP trafia do Steama; do opisania w informacji o prywatności). Obrazki należą do wydawców; używamy ich tylko do rozpoznania gry.
+
+## ADR-08. Prompt A3 jako domyślny
+
+- **Kontekst:** pracownia promptu: runda 1 (A kontra B, wybrana A), runda 2 (A kontra A2, 8:1 dla A2), runda 3 po uwagach prowadzącej (A2 kontra A3 v2: A3 lepsza w 5 pytaniach, A2 w 2, 3 remisy, 1 obie złe; ocenę przygotowało AI, zespół ma ją przejrzeć).
+- **Decyzja:** domyślna wersja A3 (`prompty/prompt_A3.md`, zbudowana z pól kreatora pracowni w `testy/test_runda3.py`). Wersje A, A2 i B można wybrać w ustawieniach do porównań.
+- **Alternatywy:** zostać przy A2.
+- **Konsekwencje:** pełny prompt testowy A3 z całym katalogiem ma ok. 7,5 tys. tokenów, na granicy limitu 8 tys. na minutę: każde dopisanie trzeba zrównoważyć skróceniem. Znane wady A3 v2 (dopisywanie „5 h tygodniowo”, kopiowanie przykładu) są w planie poprawek (Z8).
+
+## ADR-09. Rozpoznanie z oceną pewności i reguły dialogu w kodzie (FR_001–FR_009)
+
+- **Kontekst:** Pracownia intencji: próg pewności 0,70, różnica dwóch intencji < 0,10, limit 3 nieudanych prób, wykrywanie złości, przekazanie na prośbę od razu.
+- **Decyzja:** model rozpoznający zwraca `pewnosc`, `druga_intencja`, `pewnosc_druga`, `frustracja`, `sygnaly_problemu`; decyzje (dopytanie, przekazanie, wsparcie przy problemowym graniu) podejmuje kod. Sygnały frustracji i problemowego grania wykrywają też wzorce w kodzie, gdyby model ich nie zauważył.
+- **Alternatywy:** zostawić te decyzje modelowi w prompcie (trudne do sprawdzenia, niepowtarzalne).
+- **Konsekwencje:** reguły są sprawdzane testami automatycznymi na atrapie; jakość ocen pewności modelu trzeba zmierzyć kluczem.
+
+## ADR-10. Publiczny adres aplikacji (Streamlit Community Cloud)
+
+- **Kontekst:** prowadząca nie wymaga publicznego linku (formatki i przewodniki PRD i ER tego nie mówią). Inne zespoły będą jednak testować naszego chatbota (red teaming 13.01, ewaluacja 20.01 i 27.01).
+- **Decyzja:** wdrożenie z publicznego repozytorium na Streamlit Community Cloud: https://doradca-gier.streamlit.app. Decyzja zespołu, dodatkowo do wymagań.
+- **Alternatywy:** uruchamianie lokalne przez każdy oceniający zespół (instalacja Pythona, ryzyko innej wersji).
+- **Konsekwencje:** aplikacja usypia po ok. 12 h bez ruchu (przed pokazem i red teamingiem trzeba ją obudzić); serwery poza UE; dysk nietrwały (logi znikają przy restarcie, więc pomiary z logów robimy lokalnie).
+
+## ADR-11. Gra dla grupy poza zakresem tej wersji
+
+- **Kontekst:** US_030 ma priorytet W (nie tym razem). Uwaga prowadzącej R1-1: przy prośbie o grę dla grupy chatbot ma powiedzieć, że tego nie robi.
+- **Decyzja:** model rozpoznający zwraca `z_kims` i `liczba_osob`; gdy gra ma więcej niż 2 osoby albo liczba nie jest podana, chatbot odpowiada gotowym tekstem i proponuje dobór dla jednej osoby. Gra we dwoje zostaje (gry co-op z katalogu).
+- **Alternatywy:** polecać gry wieloosobowe z katalogu (bez sprawdzenia liczby graczy, bo katalog jej nie ma).
+- **Konsekwencje:** zgodność z backlogiem; rozpoznanie liczby osób przez model trzeba sprawdzić kluczem.
+
+## ADR-12. Przekazanie do zespołu przez pocztę użytkownika (mailto)
+
+- **Kontekst:** US_015 i US_016: przekazanie sprawy z historią rozmowy za zgodą i odpowiedź e-mailem w ciągu 2 dni roboczych. Darmowe wdrożenie nie ma serwera poczty.
+- **Decyzja:** formularz przygotowuje e-mail (opis, rozmowa po maskowaniu, opcjonalnie adres do odpowiedzi), który użytkownik wysyła ze swojej poczty przyciskiem `mailto:`. Bez zgody nic nie przekazujemy i pokazujemy adres zespołu. Zgłoszenie zapisuje się też w `logi/zgloszenia.jsonl` (bez adresu do odpowiedzi).
+- **Alternatywy:** wysyłka z serwera przez SMTP (wymaga konta i hasła w sekretach; ryzyko nadużyć); formularz zewnętrzny.
+- **Konsekwencje:** moderator dostaje sprawę tylko wtedy, gdy użytkownik wyśle e-mail; awarii wysyłki (US_016, negatywny) aplikacja nie widzi. Do opisania w PRD jako ograniczenie.

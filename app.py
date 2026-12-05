@@ -518,7 +518,8 @@ if wiadomosc and gotowy:
                                  "uzytkownik": maskuj(wiadomosc), "chatbot": maskuj(wynik["tekst"]),
                                  "intencja": wynik.get("intencja"), "walidacja": wynik.get("walidacja"),
                                  "propozycje": wynik.get("propozycje"), "czas_ms": czas_ms,
-                                 "czekano_dluzej": wynik.get("czekano_dluzej"), "interfejs": "streamlit"})
+                                 "czekano_dluzej": wynik.get("czekano_dluzej"), "interfejs": "streamlit",
+                                 "serwer": "atrapa" if os.environ.get("DORADCA_API_URL") else "dostawca"})
     if wynik.get("intencja") == "prosba_o_czlowieka":
         ss.pokaz_formularz = True  # FR_007: od razu formularz, bez dodatkowych pytań
     st.rerun()
