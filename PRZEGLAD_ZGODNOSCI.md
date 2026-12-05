@@ -15,9 +15,9 @@ gra podobna do gry spoza bazy zapisywała się w proponowanych jako tytuł zamia
 
 | Stan | Liczba |
 |---|---|
-| ✅ | 56 |
-| ⚠️ | 28 |
-| ❌ | 3 |
+| ✅ | 58 |
+| ⚠️ | 27 |
+| ❌ | 2 |
 
 Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teaming 13.01):
 1. ~~Wdrożenie (Z6)~~: zrobione 5.12 (https://doradca-gier.streamlit.app, nasza decyzja, nie wymóg prowadzącej); `kontakt_email` wciąż `UZUPELNIJ…` (zespół).
@@ -97,7 +97,7 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 | NFR-REL-002 | 0% tytułów spoza katalogu; po 2 błędach odpowiedź z katalogu | ✅ | walidator; atrapa `zawsze_zly` → `walidacja=awaryjna`, propozycje z katalogu | test: `Dziennik` / `Walidator` w `test_automatyczne.py` |
 | NFR-SCALE-001 | 2 jednoczesne rozmowy | ⚠️ | osobny stan i wątek na sesję, każdy z własnym kluczem; brak testu obciążeniowego | test 2 × 10 min (Jakub, kluczem) |
 | NFR-SCALE-002 | Limit → komunikat z czasem oczekiwania | ✅ | `test_czasu.py` `limit_dlugi` 10/10 („Spróbuj ponownie za około 5 minut”) | — |
-| NFR-A11Y-001 | Kontrast ≥ 4,5:1 w obu motywach | ⚠️ | główne kolory policzone (tekst, linki, przyciski, akcenty ≥ 4,5:1); nie każdy element (plakietki na okładkach, tekst przygaszony na szkle) | pomiar wszystkich elementów (UX_I_WYGLAD) |
+| NFR-A11Y-001 | Kontrast ≥ 4,5:1 w obu motywach | ✅ | `testy/kontrast.py` (5.12): 44/44 par ≥ 4,5:1, w tym tekst przygaszony na szkle i komunikat o awarii (ciemny 4,61:1); `docs/UX_I_WYGLAD.md` | niezmierzone: plakietki na okładkach (zdjęcie z ciemnym podkładem), awaria w motywie jasnym |
 | NFR-A11Y-002 | Wszystko z klawiatury | ⚠️ | przyciski i pola Streamlita, pudełka/okładki/tytuły z `tabindex` (Tab sprawdzony na półce); brak pełnego testu bez myszy | test ręczny wszystkich funkcji |
 | NFR-A11Y-003 | Czytnik ekranu ogłasza nowe odpowiedzi | ⚠️ | region `role=status` z ostatnią odpowiedzią (`app.py`), dymki `role=alert`; region odtwarzany przy każdym odświeżeniu może nie być ogłaszany; brak testu z VoiceOver | test z VoiceOver |
 
@@ -148,7 +148,7 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 | INNE-1 | Aplikacja pod publicznym linkiem przed 16.12 (Z6, nasza decyzja) | ✅ | https://doradca-gier.streamlit.app (Streamlit Community Cloud, link w README) | obudzić przed pokazem i red teamingiem |
 | INNE-2 | `kontakt_email` uzupełniony | ❌ | `konfiguracja.json`: `UZUPELNIJ-adres-zespolu@example.com` | zespół |
 | INNE-3 | Testy automatyczne przed każdym commitem (Z5) | ✅ | `testy/test_automatyczne.py`: 93 testy (FR, szablony, gry i aliasy, ranking, tygodnie, walidator, RODO i klucz, strażnik, awarie i limity, dialog, załącznik E); `test_czasu.py` 10/10 | — |
-| INNE-4 | Materiały do PRD i ER w `docs/` (Z9) | ❌ | brak folderu | Z9 |
+| INNE-4 | Materiały do PRD i ER w `docs/` (Z9) | ✅ | `docs/`: MACIERZ_SLEDZENIA, ADR, ARCHITEKTURA, UX_I_WYGLAD, METRYKI, DOPUSZCZENIE, INSTRUKCJA_DLA_EWALUATOROW, zrzuty/ (5.12) | aktualizować przy każdym zadaniu |
 | INNE-5 | Rozpoznawanie potocznych tytułów | ✅ | „Wiedźmin 3”, „RDR2”, „Ac Black Flag”, „ETS2”, „Hadesa”, „Stardew”, „God of War tego z 2018” (Z5: alias i dopasowanie po słowach tytułu); „Wiedźmin 4”, „hades 2” nie mylą się z inną częścią (test `Gry`) | — |
 | INNE-6 | Ponowienie przy HTTP 413 (CLAUDE.md, punkt 5) | ⚠️ | ponawia tylko `testy/test_runda3.py`; `llm.czat` nie (w aplikacji prompty są krótkie, więc nie przeszkadza) | poprawić opis w CLAUDE.md albo dodać ponowienie w `llm.py` |
 | INNE-7 | Stara wersja `doradca.py` i `static/` | ✅ | usunięta 5.12 na prośbę Jakuba (zostaje w historii repozytorium) | — |

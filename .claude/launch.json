@@ -53,6 +53,18 @@
         "zawieszony"
       ],
       "port": 8765
+    },
+    {
+      "name": "falszywy-model-awaria",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "testy/falszywy_serwer.py",
+        "--port",
+        "8765",
+        "--tryb",
+        "awaria"
+      ],
+      "port": 8765
     }
   ]
 }

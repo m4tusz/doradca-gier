@@ -22,7 +22,7 @@ Projekt zespołu Jakuby (Jakub Matuszewski, Jakub Mojski) na zajęcia „Systemy
    streamlit run app.py
    ```
 
-4. W przeglądarce otworzy się okno czatu (http://localhost:8501). Kliknij „Ustawienia” w prawym górnym rogu (albo „Wpisz klucz”), wklej klucz i kliknij „Gotowe”. Potem napisz, ile masz czasu i na czym grasz.
+4. W przeglądarce otworzy się okno czatu (http://localhost:8501). Kliknij „Ustawienia” w lewym górnym rogu (albo „Wpisz klucz”), wklej klucz i kliknij „Gotowe”. Potem napisz, ile masz czasu i na czym grasz.
 
 Zatrzymanie: Ctrl+C w terminalu.
 
@@ -32,6 +32,10 @@ Zatrzymanie: Ctrl+C w terminalu.
 W jednym terminalu `python testy/falszywy_serwer.py`, w drugim `DORADCA_API_URL=http://127.0.0.1:8765 streamlit run app.py`.
 Jako klucz wpisz cokolwiek (klucz `zly` sprawdza komunikat o złym kluczu). Odpowiedzi atrapy nie są odpowiedziami modelu.
 Tryby atrapy (`--tryb`): `ok`, `zly_tytul`, `zawsze_zly`, `awaria`, `limit_raz`, `limit_dlugi`, `wolno` (odpowiedź po 15 s), `zawieszony` (po 60 s), `za_duze` (HTTP 413).
+
+### Testy automatyczne
+
+Przed każdym commitem: `python testy/test_automatyczne.py` (101 testów na atrapie, bez klucza, kilka sekund). Kontrast kolorów: `python testy/kontrast.py`. Czasy odpowiedzi i oceny z logów: `python testy/raport_logow.py`.
 
 ### Czasy oczekiwania (US_020)
 
@@ -47,7 +51,7 @@ Droga jednej wiadomości (architektura hybrydowa):
 3. **Pamięć rozmowy**: sloty `czas_min`, `tygodniowo_h`, `zmeczenie`, `nastroj`, `platformy`, gry posiadane, lubiane i odrzucone.
 4. **Dyrygent** (kod): dopytuje o brakujące informacje, sprawy spoza zakresu, prośbę o człowieka i trudne sytuacje obsługuje gotowymi tekstami, a prośby o grę kieruje do doboru.
 5. **Dobór gier** (kod, bez modelu): filtr po platformie i trybie gry, ranking według czasu, zmęczenia, nastroju i gustu. Gry, które rozmówca już ma, są na pierwszym miejscu.
-6. **Odpowiedź** (model, `prompty/prompt_A2.md`, a do porównań `prompt_A.md` albo `prompt_B.md`; wersję wybiera się w oknie czatu): model dostaje tylko wybrane gry jako „Zatwierdzone informacje”.
+6. **Odpowiedź** (model, `prompty/prompt_A3.md`, a do porównań `prompt_A.md`, `prompt_A2.md` albo `prompt_B.md`; wersję wybiera się w ustawieniach, zakładka „Rozmowa”): model dostaje tylko wybrane gry jako „Zatwierdzone informacje”.
 7. **Walidator**: każdy polecany tytuł musi pochodzić z wybranych gier. Przy błędzie model dostaje jedną szansę na poprawkę, a potem program odpowiada sam, bez modelu.
 8. **Półka z grami** (tylko w pamięci sesji): gry odłożone przyciskiem „Na półkę” nie wracają w propozycjach, a dobór szuka gier do nich podobnych, tak jak dla gier lubianych. Listę można pobrać jako plik .txt.
 9. **Strażnik wyjścia**: odpowiedź nie może zawierać fragmentów instrukcji.
@@ -65,10 +69,11 @@ Jedna wiadomość to zwykle 2 wywołania modelu.
 | `dziennik.py` | zapis logów z maskowaniem danych osobowych i usuwaniem wpisów po 30 dniach |
 | `chatbot.py` | rdzeń chatbota: strażnicy, sloty, dobór gier, walidator, gotowe teksty |
 | `llm.py` | połączenie z modelem przez API zgodne z OpenAI |
-| `konfiguracja.json` | dostawcy modeli, adres e-mail zespołu (do uzupełnienia), port |
+| `konfiguracja.json` | dostawcy modeli, adres e-mail zespołu (do uzupełnienia), okres przechowywania logów |
 | `dane/katalog_gier.json` | katalog 60 gier ze skalą (też jako `.csv` do Excela) |
-| `prompty/` | prompt systemowy A, B i A2 (z kreatora pracowni), prompt rozpoznawania, pełne wersje do testu |
-| `testy/` | pytania testowe i skrypty testu A/B (runda 1) oraz A/A2 (runda 2) |
+| `prompty/` | prompt systemowy A, B, A2 i A3 (z kreatora pracowni; domyślny A3), prompt rozpoznawania, pełne wersje do testu |
+| `testy/` | testy automatyczne (`test_automatyczne.py`), czasy (`test_czasu.py`), atrapa modelu, test rozpoznawania kluczem (`test_nlu_zestawy.py`), kontrast (`kontrast.py`), raport z logów (`raport_logow.py`), skrypty pracowni promptu (rundy 1–3) |
+| `docs/` | materiały do PRD i raportu ER: macierz śledzenia, architektura, decyzje (ADR), UX, metryki, warunki dopuszczenia, instrukcja dla ewaluatorów, zrzuty ekranu |
 | `logi/` | zapisy rozmów (z czasem odpowiedzi `czas_ms`), ocen i zgłoszeń; tworzone automatycznie, bez kluczy, z maskowaniem e-maili i numerów; wpisy starsze niż 30 dni (`przechowywanie_logow_dni`) są usuwane przy uruchomieniu |
 
 ## Test wersji A i B
@@ -102,4 +107,4 @@ Według zestawienia z października 2026: 30 zapytań na minutę, 1000 na dzień
 ## Użycie AI w projekcie
 
 Katalog gier, prompty i kod prototypu przygotowano z pomocą asystenta AI (Claude). Zespół sprawdza i poprawia dane oraz odpowiada za decyzje projektowe.
-Testy wykonano na symulowanym modelu. Pierwsze uruchomienie z prawdziwym kluczem to sprawdzenie, czy model trzyma się formatu.
+Testy automatyczne działają na symulowanym modelu (atrapie). Odpowiedzi w plikach pracowni promptu pochodzą z prawdziwego modelu przez API Groq; ocenę rundy 3 przygotowało AI i zespół ją przegląda.

@@ -201,7 +201,8 @@ Pochwały: runda 2 pracowni promptu (A2 z wniosków, te same 11 pytań, 8:1 dla 
 - Zrobione 5.12: Z0 przegląd (`PRZEGLAD_ZGODNOSCI.md`), Z6 wdrożenie (https://doradca-gier.streamlit.app), Z3 FR_001–FR_009 (kod, `prompty/nlu.md`, `testy/test_automatyczne.py`).
 - Zrobione 5.12: Z5 (`testy/test_automatyczne.py`: 93 testy na atrapie; `testy/zestawy_nlu.json` + `testy/test_nlu_zestawy.py`: 20 próśb o człowieka i 20 pytań spoza zakresu do testu kluczem; aliasy „Stardew”, „God of War tego z 2018”).
 - Zrobione 5.12 (Z8 i przegląd): gra dla grupy (US_030, R1-1e: `T["grupa"]`, slot NLU `liczba_osob`), UX-08 (krótkie gry + jedno pytanie o czas), formularz z opcjonalnym adresem do odpowiedzi po zgodzie (US_015, R1-4; adres nie trafia do logów), półka mówi „już jest na Twojej półce”.
-- Do zrobienia: Z9 (materiały do PRD i ER w `docs/`, punkt 13), Z8 reszta (A3 v2 bez wydłużania promptu, przypomnieć o `kontakt_email`), slot gatunku („fabularna”, „zręcznościowa”: encja `gatunek` z czarnoksiężnika, ranking dziś go nie zna).
+- Zrobione 5.12 (Z9): `docs/` z plikami z 13.3 (macierz, ADR, architektura, UX i wygląd, metryki, dopuszczenie, instrukcja dla ewaluatorów, 9 zrzutów); `testy/kontrast.py` (44/44 ≥ 4,5:1), `testy/raport_logow.py` (P95/P99 `czas_ms`, oceny, walidator; pole `serwer` w logach odróżnia atrapę od modelu).
+- Do zrobienia: Z8 reszta (A3 v2 bez wydłużania promptu, przypomnieć o `kontakt_email`), slot gatunku („fabularna”, „zręcznościowa”: encja `gatunek` z czarnoksiężnika, ranking dziś go nie zna).
 
 ## 13. PRD i ER: dokumenty, które piszemy równolegle z kodem (WAŻNE)
 
