@@ -174,7 +174,9 @@ class FR(ZSerwerem):
 
     def test_zaprzeczenie_po_propozycjach_daje_nowe(self):
         pierwsze = self.napisz("mam godzinę, gram na PC")["propozycje"]
-        w = self.napisz("nie")
+        w = self.napisz("nie")  # US_011: przy dwóch propozycjach „nie” jest niejasne → pytanie, którą odrzucić
+        self.assertEqual(w["intencja"], "ktora_odrzucic")
+        w = self.napisz(chatbot.PRZYCISK_ZADNA)
         self.assertTrue(w["propozycje"])
         self.assertFalse(set(w["propozycje"]) & set(pierwsze))
 
@@ -663,6 +665,83 @@ class KrotkoBezCzasu(ZSerwerem):
 
     def test_bez_platformy_i_czasu_najpierw_dopytanie(self):  # US_004, negatywny
         self.assertEqual(self.z_nlu("poleć coś", nlu_wynik())["tekst"], T["dopytaj_czas"])
+
+
+class Poprawki(ZSerwerem):
+    """Drobne rzeczy z przeglądu: US_008 i US_006 (gra spoza bazy), US_029 (żadna posiadana), US_011 („nie to”)."""
+
+    def test_us008_lubiana_spoza_bazy_jedyna_informacja_pyta_o_gust(self):
+        w = self.z_nlu("lubiłem Gothica, gram na PC", nlu_wynik(platformy=["PC"], lubiane_gry=["Gothic"]))
+        self.assertEqual(w["intencja"], "nieznana_gra")
+        self.assertIn("„Gothic” nie mamy", w["tekst"])
+        self.assertIn("co lubisz w tej grze", w["tekst"])
+        self.assertTrue(w["czlowiek"])  # droga zgłoszenia brakującej gry
+        self.assertEqual(w["propozycje"], [])
+
+    def test_us008_spoza_bazy_obok_innych_informacji_mowi_i_poleca(self):
+        w = self.z_nlu("lubiłem Gothica i Outer Wilds, mam godzinę, gram na PC",
+                       nlu_wynik(czas_min=60, platformy=["PC"], lubiane_gry=["Gothic", "Outer Wilds"]))
+        self.assertTrue(w["tekst"].startswith("Gry „Gothic” nie mamy w naszej bazie"))
+        self.assertIn("Porozmawiaj z człowiekiem", w["tekst"])
+        self.assertTrue(w["propozycje"])
+        self.assertTrue(w["czlowiek"])
+
+    def test_us008_dwie_gry_spoza_bazy_liczba_mnoga(self):
+        w = self.z_nlu("lubiłem Gothica i Wiedźmina 4, mam godzinę, gram na PC",
+                       nlu_wynik(czas_min=60, platformy=["PC"], lubiane_gry=["Gothic", "Wiedźmin 4"]))
+        self.assertTrue(w["tekst"].startswith("Gier „Gothic” i „Wiedźmin 4” nie mamy"))
+
+    def test_us008_nieznana_wspomniana_raz(self):
+        nlu = nlu_wynik(czas_min=60, platformy=["PC"], lubiane_gry=["Gothic", "Outer Wilds"])
+        self.z_nlu("lubiłem Gothica i Outer Wilds, mam godzinę, gram na PC", nlu)
+        w = self.z_nlu("coś innego, lubiłem Gothica", nlu_wynik("popraw_propozycje", lubiane_gry=["Gothic"]))
+        self.assertNotIn("Gothic", w["tekst"])  # o tej samej grze mówimy tylko raz
+
+    def test_us006_adres_zespolu_tylko_prawdziwy(self):
+        if chatbot.KONTAKT_EMAIL:
+            self.assertIn(chatbot.KONTAKT_EMAIL, T["nieznana_gra"])
+        else:  # adres wciąż do uzupełnienia: nie pokazujemy przykładowego adresu
+            self.assertNotIn("@", T["nieznana_gra"])
+            self.assertIn("Porozmawiaj z człowiekiem", T["nieznana_gra"])
+
+    def test_us029_zadna_posiadana_nie_pasuje_mowi_to(self):
+        # Baldur's Gate 3: sesja 120 min, skupienie 3; przy 15 min i dużym zmęczeniu nie pasuje
+        nlu = nlu_wynik(czas_min=15, zmeczenie="wysokie", platformy=["PC"], posiadane_gry=["Baldur's Gate 3"])
+        w = self.z_nlu("mam Baldur's Gate 3, ale mam tylko 15 minut i jestem padnięty, gram na PC", nlu)
+        self.assertNotIn(G("Baldur's Gate 3")["id"], [g["id"] for g in chatbot.dobierz(self.stan)])
+        self.assertTrue(w["tekst"].startswith(T["posiadane_nie_pasuja"]))
+        self.assertNotIn("Baldur's Gate 3", w["propozycje"])
+        w2 = self.z_nlu("coś innego", nlu_wynik("popraw_propozycje"))
+        self.assertNotIn(T["posiadane_nie_pasuja"], w2["tekst"])  # mówimy to raz
+
+    def test_us029_posiadana_pasuje_bez_komunikatu(self):
+        nlu = nlu_wynik(czas_min=30, platformy=["PC"], posiadane_gry=["Hades", "Celeste"])
+        w = self.z_nlu("mam Hadesa i Celeste, mam pół godziny, gram na PC", nlu)
+        self.assertNotIn(T["posiadane_nie_pasuja"], w["tekst"])
+
+    def test_us011_nie_to_przy_kilku_propozycjach_pyta_ktora(self):
+        pierwsze = self.z_nlu("mam godzinę, gram na PC", nlu_wynik(czas_min=60, platformy=["PC"]))["propozycje"]
+        self.assertGreaterEqual(len(pierwsze), 2)
+        w = self.z_nlu("nie to", nlu_wynik("popraw_propozycje"))
+        self.assertEqual(w["intencja"], "ktora_odrzucic")
+        self.assertEqual(w["przyciski"], [f"Nie chcę «{t}»" for t in pierwsze] + [chatbot.PRZYCISK_ZADNA])
+        self.assertEqual(self.stan["odrzucone"], [])  # nic jeszcze nie odrzucone
+        # przycisk z jedną grą: odrzucona tylko ta, bez wywołania modelu rozpoznającego
+        with mock.patch.object(chatbot, "_nlu", side_effect=AssertionError("NLU niepotrzebne")):
+            w = self.napisz(f"Nie chcę «{pierwsze[0]}»")
+        self.assertEqual(self.stan["odrzucone"], [G(pierwsze[0])["id"]])
+        self.assertNotIn(pierwsze[0], w["propozycje"])
+        self.assertTrue(w["propozycje"])
+
+    def test_us011_jasne_odrzucenie_bez_pytania(self):
+        pierwsze = self.z_nlu("mam godzinę, gram na PC", nlu_wynik(czas_min=60, platformy=["PC"]))["propozycje"]
+        w = self.z_nlu(f"w {pierwsze[0]} już grałem", nlu_wynik("popraw_propozycje", odrzucone_gry=[pierwsze[0]]))
+        self.assertNotEqual(w["intencja"], "ktora_odrzucic")
+        w = self.z_nlu("coś zupełnie innego", nlu_wynik("popraw_propozycje"))  # „coś innego” = wszystkie
+        self.assertNotEqual(w["intencja"], "ktora_odrzucic")
+
+    def test_us011_przycisk_z_gra_spoza_ostatnich_idzie_do_nlu(self):
+        self.assertIsNone(chatbot._z_przycisku(self.stan, "Nie chcę «Hades»"))
 
 
 class ZalacznikE(ZSerwerem):
