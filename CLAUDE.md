@@ -95,6 +95,7 @@ Jakub prosi: **sprawdź jeszcze raz wszystko i zrób tak, jak ma wyglądać wed�
 - `python testy/test_automatyczne.py`: testy automatyczne na atrapie (przed każdym commitem).
 - `python testy/test_czasu.py`: czasy 10 s / 45 s bez klucza (10 prób na tryb).
 - Testy promptu z prawdziwym modelem uruchamia **tylko Jakub** swoim kluczem: `DORADCA_KLUCZ="…" python testy/test_runda3.py`.
+- Test rozpoznawania intencji kluczem (US_015 i US_021, próg 18/20): `python testy/test_nlu_zestawy.py` (ok. 15 min, wynik w `testy/wyniki_nlu_zestawy.json`).
 
 ## 7. Limity Groqa i konwencje
 - Darmowy plan, osobno dla każdego modelu: 30 zapytań i 8 tys. tokenów na minutę; 1 tys. zapytań i 200 tys. tokenów na dzień. Prompt A3 z katalogiem ma ok. 7,5 tys. tokenów: **na granicy limitu, nie wydłużaj go**.
@@ -198,7 +199,8 @@ Pochwały: runda 2 pracowni promptu (A2 z wniosków, te same 11 pytań, 8:1 dla 
 ## 12. Stan prac (3.12.2026)
 - Zrobione: Z1 (GitHub), Z2 (Streamlit, nowy wygląd, karty gier z okładkami, „Czemu to polecamy?”, „Nie dla mnie”, półka z lotem okładki), Z4 (A3 v2, domyślna), czasy 10/45 s, długości 17 gier.
 - Zrobione 5.12: Z0 przegląd (`PRZEGLAD_ZGODNOSCI.md`), Z6 wdrożenie (https://doradca-gier.streamlit.app), Z3 FR_001–FR_009 (kod, `prompty/nlu.md`, `testy/test_automatyczne.py`).
-- Do zrobienia: Z5 (rozbudowa testów automatycznych), Z9 (materiały do PRD i ER w `docs/`, punkt 13), Z8 (drobne z przeglądu), US_030 (gra dla grupy), UX-08.
+- Zrobione 5.12: Z5 (`testy/test_automatyczne.py`: 93 testy na atrapie; `testy/zestawy_nlu.json` + `testy/test_nlu_zestawy.py`: 20 próśb o człowieka i 20 pytań spoza zakresu do testu kluczem; aliasy „Stardew”, „God of War tego z 2018”).
+- Do zrobienia: Z9 (materiały do PRD i ER w `docs/`, punkt 13), Z8 (drobne z przeglądu), US_030 (gra dla grupy; test `test_e37` czeka jako `expectedFailure`), UX-08, slot gatunku („fabularna”, „zręcznościowa”: encja `gatunek` z czarnoksiężnika, ranking dziś go nie zna).
 
 ## 13. PRD i ER: dokumenty, które piszemy równolegle z kodem (WAŻNE)
 

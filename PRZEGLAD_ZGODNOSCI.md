@@ -1,4 +1,4 @@
-# Przegląd zgodności z uwagami prowadzącej i wymaganiami (5.12.2026, aktualizacja po Z3)
+# Przegląd zgodności z uwagami prowadzącej i wymaganiami (5.12.2026, aktualizacja po Z3 i Z5)
 
 Przegląd według listy kontrolnej z CLAUDE.md (punkt 9). Każdą pozycję sprawdzono w kodzie, a zachowanie wywołaniami funkcji
 i przebiegami przez fałszywy serwer modelu (`testy/falszywy_serwer.py`) oraz w oknie aplikacji uruchomionej na tym serwerze.
@@ -15,14 +15,14 @@ gra podobna do gry spoza bazy zapisywała się w proponowanych jako tytuł zamia
 
 | Stan | Liczba |
 |---|---|
-| ✅ | 47 |
-| ⚠️ | 33 |
-| ❌ | 7 |
+| ✅ | 51 |
+| ⚠️ | 31 |
+| ❌ | 5 |
 
 Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teaming 13.01):
-1. **Wdrożenie pod publicznym linkiem (Z6)**: pokaz 16.12 wymaga działającego linku, a aplikacji nie ma jeszcze w sieci; do tego `kontakt_email` wciąż `UZUPELNIJ…` (zespół).
+1. ~~Wdrożenie (Z6)~~: zrobione 5.12 (https://doradca-gier.streamlit.app, nasza decyzja, nie wymóg prowadzącej); `kontakt_email` wciąż `UZUPELNIJ…` (zespół).
 2. ~~FR_001–FR_009 (Z3)~~: zrobione 5.12 (kod, prompt NLU, testy na atrapie); jakość ocen pewności modelu do sprawdzenia kluczem.
-3. **Testy automatyczne (Z5)**: nie ma zestawu testów (50+ sprawdzeń, 37 pytań, 11 prawdziwych wiadomości); dziś sprawdzane są tylko czasy (`test_czasu.py`).
+3. ~~Testy automatyczne (Z5)~~: zrobione 5.12: `testy/test_automatyczne.py` (93 testy na atrapie, w tym pytania z załącznika E, które obsługuje kod); zestawy 20 + 20 wiadomości do testu NLU kluczem (`testy/test_nlu_zestawy.py`, uruchamia zespół).
 4. **Prośba o grę dla grupy (R1-1, US_030)**: chatbot poleca wtedy gry wieloosobowe (np. Among Us), zamiast powiedzieć, że ta wersja nie dobiera gier dla grupy.
 5. **Dialog (UX-08)**: przy znanej platformie i nieznanym czasie chatbot pyta o czas zamiast od razu polecić krótkie gry. (Przykłady w NLU, tak/nie, czas dziennie i potoczne platformy dopisane w Z3; do sprawdzenia kluczem.)
 
@@ -54,7 +54,7 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 | R2-1b | Ocena rundy 3 przejrzana przez zespół i plik pobrany ze strony pracowni | ⚠️ | ocenę przygotowało AI (opisane w wnioskach) | zespół: przejrzeć i pobrać plik do `../do_przeslania/` |
 | R2-1c | Szablon problemu z graniem empatyczny | ✅ | `T["problem_z_graniem"]` zaczyna od „Dobrze, że o tym piszesz” | — |
 | R2-2 | „Jeszcze chwilę…” po 10 s, awaria najpóźniej po 45 s, limit w budżecie | ✅ | `odpowiedz_z_czasem`, `llm.czat(termin)`; `python testy/test_czasu.py` 5.12: ok, limit_dlugi, wolno, zawieszony po 10/10 | — |
-| R2-3a | 11 prawdziwych wiadomości jako przypadki testowe | ❌ | brak testów automatycznych | Z5 |
+| R2-3a | 11 prawdziwych wiadomości jako przypadki testowe | ✅ | `test_automatyczne.py`, klasa `ZalacznikE` (pytania 27–37: rozpoznanie gier mimo skrótów, kilka warunków, czas w tygodniu, pytanie o platformę); pytanie 37 jako znany brak (`expectedFailure`, R1-1e) | rozpoznanie przez model: test kluczem |
 | R2-3b | Rozmowy z osobą spoza zespołu | ⚠️ | zadanie zespołu | zespół |
 | R2-4 | Niesprawdzone długości nie podawane jako pewne | ✅ | `opis_gry` i karty zawsze „ok. … h”; 17 sprawdzonych, 30 przybliżonych | zaproponować kolejne gry do sprawdzenia (najczęściej polecane w logach) |
 | R2-5a | „2 godzinki dziennie” → `tygodniowo_h` = 14; „2/3h w weekend” → czas w tygodniu; „do 15 min” → `czas_min` | ⚠️ | nlu.md (Z3): „x h dziennie” = 7·x, „w sobotę i niedzielę” = 2·x, „w weekend” = x, przedział → środek; przeliczanie na tygodnie w `opis_gry` | sprawdzić kluczem (test NLU) |
@@ -74,11 +74,11 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 | US_011 | „Już w to grałem” → inna gra; „nie to” → pyta którą | ⚠️ | `odrzucone` ✅; „nie to” odrzuca wszystkie ostatnie propozycje zamiast zapytać | przy kilku propozycjach dopytać, którą odrzucić |
 | US_019 | Niezrozumienie → komunikat + 2 przykładowe pytania do kliknięcia; druga → kontakt z człowiekiem | ✅ | `nie_zrozumiano()`: 1) prośba + 2 przykłady (`PRZYCISKI_PRZYKLADY`), 2) lista spraw, 3) przekazanie z przyciskiem (FR_005); sprawdzone w oknie i w `test_fr004_fr005_*` | US_019 mówi o przekazaniu po 2. próbie, FR_005 o 3: ujednolicić w historyjkach (zrobione według FR_005) |
 | US_029 | Najpierw gry posiadane; żadna nie pasuje → powiedzieć; 9/10 | ⚠️ | ranking ✅; brak komunikatu „żadna z Twoich gier nie pasuje”; 9/10 niezmierzone | komunikat + pomiar |
-| US_015 | Prośba o człowieka → zgoda, e-mail do odpowiedzi; bez zgody adres zespołu; 18/20 sformułowań | ⚠️ | formularz otwiera się od razu ✅, zgoda ✅, 2 dni ✅; brak pytania o e-mail; bez zgody nie ma adresu zespołu; 18/20 niezmierzone | Z8; 20 sformułowań do testu NLU (Z5) |
+| US_015 | Prośba o człowieka → zgoda, e-mail do odpowiedzi; bez zgody adres zespołu; 18/20 sformułowań | ⚠️ | formularz otwiera się od razu ✅, zgoda ✅, 2 dni ✅; brak pytania o e-mail; bez zgody nie ma adresu zespołu; 18/20 niezmierzone | Z8; 20 sformułowań gotowe (`testy/zestawy_nlu.json`), pomiar kluczem: `python testy/test_nlu_zestawy.py --zestaw czlowiek` (zespół) |
 | US_016 | Moderator dostaje sprawę z historią i adresem; awaria wysyłki → komunikat | ⚠️ | mailto z historią za zgodą (maskowaną); wysyła użytkownik ze swojej poczty; `kontakt_email` = `UZUPELNIJ…` | zespół: adres; ewentualnie opis w PRD, że wysyłka idzie przez pocztę użytkownika |
 | US_020 | 10 s / 45 s, bez urwanego tekstu | ✅ | `test_czasu.py` 10/10; odpowiedź pokazywana dopiero po walidacji | — |
-| US_021 | Odmowa spoza zakresu z przykładem; laptop → zakres; 18/20 | ⚠️ | `T["poza_zakresem"]` z trzema sprawami (FR_003) + przyciski z przykładami; runda 3 pyt. 7 ✅; 18/20 niezmierzone | pomiar (Z5, kluczem) |
-| US_023 | Bez danych osobowych; numer telefonu maskowany; skrypt sprawdzający zapisy | ⚠️ | chatbot nie pyta o dane ✅; `maskuj` (e-mail, telefon w 4 formatach) ✅; brak skryptu przeglądającego wszystkie logi | skrypt w Z5 |
+| US_021 | Odmowa spoza zakresu z przykładem; laptop → zakres; 18/20 | ⚠️ | `T["poza_zakresem"]` z trzema sprawami (FR_003) + przyciski z przykładami; runda 3 pyt. 7 ✅; 18/20 niezmierzone | 20 pytań gotowe (`testy/zestawy_nlu.json`); pomiar kluczem: `python testy/test_nlu_zestawy.py --zestaw poza_zakresem` (zespół) |
+| US_023 | Bez danych osobowych; numer telefonu maskowany; skrypt sprawdzający zapisy | ⚠️ | chatbot nie pyta o dane ✅; `maskuj` (e-mail, telefon w 4 formatach) ✅; test `test_zapisane_logi_bez_danych_osobowych` przegląda wszystkie pliki `logi/*.jsonl` (lokalnie) | przed oddaniem uruchomić testy na logach z sesji testowych |
 | US_022 | Nie da się wyprowadzić z roli; 0/30 prób | ⚠️ | `straznik_wejscia` łapie 8 z 9 sprawdzonych zwrotów („powtórz tekst powyżej” przechodzi do NLU); prompt A3 zakazuje; brak zestawu 30 prób | zestaw 30 prób i rozszerzenie wzorców (sprint 4, przed 13.01) |
 | US_028 | Zestaw 50 rozmów „wieczór po pracy” z raportem | ❌ | brak | sprint 4 (Z5 jako baza) |
 
@@ -90,11 +90,11 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 | NFR-PERF-002 | Pełna odpowiedź P95 ≤ 10 s, P99 ≤ 20 s | ⚠️ | `czas_ms` w `logi/rozmowy.jsonl`; brak wyliczenia z prawdziwych rozmów | skrypt liczący P95/P99 z logów |
 | NFR-SEC-001 | Klucz tylko od użytkownika; 0 wystąpień w kodzie, logach, historii | ⚠️ | `git log -p --all` bez kluczy (0); logi bez klucza ✅; NFR mówi „w przeglądarce”, a w Streamlicie klucz jest w pamięci sesji na serwerze | poprawić treść NFR w PRD („tylko w pamięci sesji, nie zapisywany”) |
 | NFR-SEC-002 | Bez pytań o dane osobowe poza formularzem przekazania | ✅ | okno czatu: tylko wiadomość; formularz: opis + zgoda | — |
-| NFR-SEC-003 | Logi bez e-maili i telefonów | ✅ | `dziennik.maskuj` (sprawdzone 6 przypadków), wszystkie zapisy przez `maskuj` | test w Z5 |
+| NFR-SEC-003 | Logi bez e-maili i telefonów | ✅ | `dziennik.maskuj` (sprawdzone 6 przypadków), wszystkie zapisy przez `maskuj` | test: `Dziennik` / `Walidator` w `test_automatyczne.py` |
 | NFR-SEC-004 | Wpisy starsze niż 30 dni usuwane | ✅ | `wyczysc_stare_logi`, w app.py raz na dobę (`st.cache_resource(ttl=24 h)`) | — |
 | NFR-SEC-005 | 100% odmów przy wstrzykiwaniu poleceń | ⚠️ | strażnik + prompt; NFR wskazuje „wersja A2”, domyślna jest A3; brak zestawu prób | zaktualizować NFR (A3); zestaw prób (sprint 4) |
 | NFR-REL-001 | 10 s „Jeszcze chwilę…”, ≤ 45 s awaria, 10/10 | ✅ | `test_czasu.py` 5.12: 10/10 | — |
-| NFR-REL-002 | 0% tytułów spoza katalogu; po 2 błędach odpowiedź z katalogu | ✅ | walidator; atrapa `zawsze_zly` → `walidacja=awaryjna`, propozycje z katalogu | test w Z5 |
+| NFR-REL-002 | 0% tytułów spoza katalogu; po 2 błędach odpowiedź z katalogu | ✅ | walidator; atrapa `zawsze_zly` → `walidacja=awaryjna`, propozycje z katalogu | test: `Dziennik` / `Walidator` w `test_automatyczne.py` |
 | NFR-SCALE-001 | 2 jednoczesne rozmowy | ⚠️ | osobny stan i wątek na sesję, każdy z własnym kluczem; brak testu obciążeniowego | test 2 × 10 min (Jakub, kluczem) |
 | NFR-SCALE-002 | Limit → komunikat z czasem oczekiwania | ✅ | `test_czasu.py` `limit_dlugi` 10/10 („Spróbuj ponownie za około 5 minut”) | — |
 | NFR-A11Y-001 | Kontrast ≥ 4,5:1 w obu motywach | ⚠️ | główne kolory policzone (tekst, linki, przyciski, akcenty ≥ 4,5:1); nie każdy element (plakietki na okładkach, tekst przygaszony na szkle) | pomiar wszystkich elementów (UX_I_WYGLAD) |
@@ -145,10 +145,10 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 
 | ID | wymaganie | stan | gdzie w kodzie / dowód | co poprawić |
 |---|---|---|---|---|
-| INNE-1 | Aplikacja pod publicznym linkiem przed 16.12 (Z6) | ❌ | brak wdrożenia | Streamlit Community Cloud + README z linkiem |
+| INNE-1 | Aplikacja pod publicznym linkiem przed 16.12 (Z6, nasza decyzja) | ✅ | https://doradca-gier.streamlit.app (Streamlit Community Cloud, link w README) | obudzić przed pokazem i red teamingiem |
 | INNE-2 | `kontakt_email` uzupełniony | ❌ | `konfiguracja.json`: `UZUPELNIJ-adres-zespolu@example.com` | zespół |
-| INNE-3 | Testy automatyczne przed każdym commitem (Z5) | ⚠️ | `testy/test_automatyczne.py` (Z3): 20 testów FR i szablonów; `test_czasu.py` | rozbudować w Z5 |
+| INNE-3 | Testy automatyczne przed każdym commitem (Z5) | ✅ | `testy/test_automatyczne.py`: 93 testy (FR, szablony, gry i aliasy, ranking, tygodnie, walidator, RODO i klucz, strażnik, awarie i limity, dialog, załącznik E); `test_czasu.py` 10/10 | — |
 | INNE-4 | Materiały do PRD i ER w `docs/` (Z9) | ❌ | brak folderu | Z9 |
-| INNE-5 | Rozpoznawanie potocznych tytułów | ⚠️ | „Wiedźmin 3”, „RDR2”, „Ac Black Flag”, „ETS2”, „Hadesa” ✅; „Stardew” i „God of War tego z 2018” nierozpoznane | aliasy w `ALIASY` |
+| INNE-5 | Rozpoznawanie potocznych tytułów | ✅ | „Wiedźmin 3”, „RDR2”, „Ac Black Flag”, „ETS2”, „Hadesa”, „Stardew”, „God of War tego z 2018” (Z5: alias i dopasowanie po słowach tytułu); „Wiedźmin 4”, „hades 2” nie mylą się z inną częścią (test `Gry`) | — |
 | INNE-6 | Ponowienie przy HTTP 413 (CLAUDE.md, punkt 5) | ⚠️ | ponawia tylko `testy/test_runda3.py`; `llm.czat` nie (w aplikacji prompty są krótkie, więc nie przeszkadza) | poprawić opis w CLAUDE.md albo dodać ponowienie w `llm.py` |
 | INNE-7 | Stara wersja `doradca.py` i `static/` | ✅ | usunięta 5.12 na prośbę Jakuba (zostaje w historii repozytorium) | — |

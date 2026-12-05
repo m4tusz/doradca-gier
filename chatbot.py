@@ -162,7 +162,7 @@ ALIASY = {
     "mario kart": "Mario Kart 8 Deluxe", "cyberpunk": "Cyberpunk 2077", "overcooked": "Overcooked! 2",
     "animal crossing": "Animal Crossing: New Horizons", "powerwash": "PowerWash Simulator", "goose game": "Untitled Goose Game",
     "tetris": "Tetris Effect: Connected", "tetris effect": "Tetris Effect: Connected", "cities skylines": "Cities: Skylines",
-    "edith finch": "What Remains of Edith Finch", "obra dinn": "Return of the Obra Dinn",
+    "edith finch": "What Remains of Edith Finch", "obra dinn": "Return of the Obra Dinn", "stardew": "Stardew Valley",
 }
 _TYTULY = {norm(g["tytul"]): g for g in KATALOG}
 for _g in KATALOG:  # tytuł bez podtytułu, np. „Cities”, „Tetris Effect”
@@ -189,7 +189,13 @@ def znajdz_gre(nazwa):
         r = difflib.SequenceMatcher(None, n, klucz).ratio()
         if r > wynik:
             najlepsza, wynik = g, r
-    return najlepsza if wynik >= 0.86 else None
+    if wynik >= 0.86:
+        return najlepsza
+    # tytuł z dopowiedzeniem, np. „God of War tego z 2018”: wszystkie słowa tytułu są w nazwie (te same numery)
+    slowa = set(n.split())
+    pasujace = [(len(k), g) for k, g in list(_TYTULY.items()) + list(_ALIASY.items())
+                if len(k) >= 6 and set(k.split()) <= slowa and set(re.findall(r"\d+", k)) == cyfry]
+    return max(pasujace, key=lambda x: x[0])[1] if pasujace else None
 
 
 def podobna_gra(nazwa):
