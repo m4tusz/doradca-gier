@@ -72,6 +72,23 @@ def naglowek(maly=False):
             f'{pod}{chipy}</div></div>')
 
 
+# US_006: link do strony gry. Gry ze Steama: strona sklepu z appid; pozostałe: oficjalne strony (sprawdzone 5.12.2026)
+STRONY_SPOZA_STEAM = {
+    "G007": ("https://animalcrossing.nintendo.com/new-horizons/", "Nintendo"),
+    "G039": ("https://www.minecraft.net/", "minecraft.net"),
+    "G052": ("https://zelda.nintendo.com/breath-of-the-wild/", "Nintendo"),
+    "G060": ("https://mariokart8.nintendo.com/", "Nintendo"),
+}
+
+
+def strona_gry(g):
+    """(adres, nazwa serwisu) strony gry albo None."""
+    appid = OBRAZKI.get(g["id"], {}).get("steam_appid")
+    if appid:
+        return f"https://store.steampowered.com/app/{appid}/", "Steam"
+    return STRONY_SPOZA_STEAM.get(g["id"])
+
+
 def _gradient(g):
     a, b = GRADIENTY.get((g["nastroj"] or ["wciagniecie"])[0], GRADIENTY["wciagniecie"])
     return f"linear-gradient(135deg, {a}, {b})"
@@ -127,7 +144,17 @@ def karta(g, k, platformy_uzytkownika):
             f'<span class="dg-opis-nakladka" aria-hidden="true">{e(g["opis"])}</span></div>'
             f'<div class="dg-karta-tytul">{e(g["tytul"])}</div>'
             f'<div class="dg-karta-meta">{e(g["gatunek"])} · {g["rok"]}</div>'
-            f'<dl class="dg-fakty">{dl}</dl><div class="dg-platformy">{platformy}</div>')
+            f'<dl class="dg-fakty">{dl}</dl><div class="dg-platformy">{platformy}</div>{_link_strony(g)}')
+
+
+def _link_strony(g):
+    strona = strona_gry(g)
+    if not strona:
+        return ""
+    adres, serwis = strona
+    return (f'<a class="dg-strona" href="{e(adres)}" target="_blank" rel="noopener noreferrer" '
+            f'aria-label="Strona gry {e(g["tytul"])} w serwisie {e(serwis)} (otwiera się w nowej karcie)">'
+            f'Strona gry ({e(serwis)}) ↗</a>')
 
 
 def _dymek(g):

@@ -196,6 +196,8 @@
 .dg-platformy span { font-size: .7rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;
   background: var(--dg-szklo-mocne); border: 1px solid var(--dg-ramka); color: var(--dg-tekst); }
 .dg-platformy span.dg-twoja { border-color: var(--dg-fiolet); background: var(--dg-zaznaczenie); }
+.dg-strona { display: inline-block; margin: 4px 14px 8px; font-size: .8rem; font-weight: 700; color: var(--dg-akcent-tekst) !important; text-decoration: underline; text-underline-offset: 3px; }
+.dg-strona:focus-visible { outline: 2px solid var(--dg-fiolet); outline-offset: 2px; border-radius: 4px; }
 
 /* „Czemu to polecamy?” i „Nie dla mnie” w karcie */
 [class*="st-key-karta_"] [data-testid="stExpander"] details { border-radius: 14px; background: var(--dg-szklo); border-color: var(--dg-ramka); }
