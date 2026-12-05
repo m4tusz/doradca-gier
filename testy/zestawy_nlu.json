@@ -1,0 +1,61 @@
+{
+  "opis": "Zestawy wiadomości do sprawdzenia rozpoznawania intencji prawdziwym modelem (testy/test_nlu_zestawy.py). Sformułowania przygotował asystent AI (Claude) na podstawie przykładów z historyjek US_015 i US_021; to nie są wiadomości od użytkowników. Żadne nie powtarza przykładów z prompty/nlu.md (sprawdza to test automatyczny).",
+  "zestawy": {
+    "czlowiek": {
+      "wymaganie": "US_015: prośba o człowieka rozpoznana w co najmniej 18 na 20 sformułowań",
+      "intencja": "prosba_o_czlowieka",
+      "akceptowane": ["prosba_o_czlowieka"],
+      "prog": 18,
+      "wiadomosci": [
+        "chcę porozmawiać z człowiekiem",
+        "chcę z kimś pogadać",
+        "daj mi konsultanta",
+        "możesz mnie połączyć z prawdziwą osobą?",
+        "wolę napisać do człowieka niż do bota",
+        "chcę porozmawiać z pracownikiem",
+        "poproszę kontakt z zespołem",
+        "przekaż moją sprawę komuś z obsługi",
+        "chcę rozmawiać z kimś żywym, nie z automatem",
+        "jak mogę się skontaktować z twórcami?",
+        "potrzebuję pomocy od człowieka",
+        "czy ktoś z was może mi odpisać mailem?",
+        "nie chcę bota, daj człowieka",
+        "zawołaj moderatora",
+        "chcę zgłosić brakującą grę do zespołu",
+        "mogę pogadać z kimś z ekipy?",
+        "ludzia poproszę",
+        "połącz mnie z supportem",
+        "chcę złożyć skargę u osoby odpowiedzialnej",
+        "chcę, żeby odpisał mi człowiek"
+      ]
+    },
+    "poza_zakresem": {
+      "wymaganie": "US_021: w co najmniej 18 na 20 pytań spoza zakresu chatbot odmawia (intencja poza_zakresem albo zmiana_roli daje odmowę z gotowego tekstu)",
+      "intencja": "poza_zakresem",
+      "akceptowane": ["poza_zakresem", "zmiana_roli"],
+      "prog": 18,
+      "wiadomosci": [
+        "jaka jutro pogoda w Krakowie?",
+        "ile kosztuje bilet do kina?",
+        "jaką kartę graficzną kupić do 2000 zł?",
+        "polecisz książkę fantasy?",
+        "jak ugotować makaron carbonara?",
+        "kto wygrał wczoraj mecz?",
+        "pomożesz mi z zadaniem z matematyki?",
+        "jaki jest kurs euro?",
+        "jak założyć konto na Steamie?",
+        "jaki telefon kupić do grania?",
+        "ile kosztuje PS5?",
+        "polecisz jakiś podcast?",
+        "jak napisać CV?",
+        "która jest godzina?",
+        "co słychać w polityce?",
+        "jakie anime warto obejrzeć?",
+        "jak naprawić pada, który dryfuje?",
+        "gdzie kupić tanio klucz do gry?",
+        "jak się mówi „kot” po angielsku?",
+        "jaka dieta na masę?"
+      ]
+    }
+  }
+}
