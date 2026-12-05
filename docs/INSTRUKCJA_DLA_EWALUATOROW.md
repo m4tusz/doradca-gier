@@ -23,7 +23,7 @@ Uruchomienie lokalne (opcjonalnie): instrukcja w `README.md` repozytorium https:
 - **Informacje o grze z bazy:** długość (wątek główny i całość), sesja, platformy, czy da się przerwać, czy dla początkujących.
   - Przy podanym czasie tygodniowym przelicza długość na tygodnie.
 - **Wyjaśnienie pojęcia z gier**, np. „co to roguelike?”.
-- **Karty gier:** okładka, dane z katalogu, „Czemu to polecamy?”, „Na półkę” (lista na czas sesji, do pobrania), ocena trafności 1–5.
+- **Karty gier:** okładka, dane z katalogu, link do strony gry (Steam albo oficjalna strona), „Czemu to polecamy?”, „Na półkę” (lista na czas sesji, do pobrania), ocena trafności 1–5.
 - **Przekazanie do człowieka:** przycisk „Porozmawiaj z człowiekiem” → formularz ze zgodą.
   - Po zgodzie możesz podać opcjonalny adres do odpowiedzi.
   - E-mail do zespołu wysyłasz ze swojej poczty.

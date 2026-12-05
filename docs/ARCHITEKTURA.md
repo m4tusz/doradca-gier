@@ -19,7 +19,7 @@ flowchart TD
     S -- ok --> N[Rozpoznanie intencji i encji<br/>model openai/gpt-oss-20b, prompty/nlu.md, JSON]
     N -- zły JSON albo pewność < 0,70 --> NZ[Nie rozumiemy: 3 różne komunikaty,<br/>po 3. przekazanie do zespołu]
     N -- dwie intencje, różnica < 0,10 --> DW[Pytanie, o którą sprawę chodzi]
-    N --> P[Pamięć rozmowy: sloty<br/>czas, tygodniowo, zmęczenie, nastrój, platformy, gry]
+    N --> P[Pamięć rozmowy: sloty<br/>czas, tygodniowo, zmęczenie, nastrój, gatunki, platformy, gry]
     P --> D{Dyrygent w kodzie}
     D -- spoza zakresu, człowiek, AI?, podziękowanie,<br/>problem z graniem, grupa --> TG
     D -- brak danych --> DP[Dopytanie o czas albo platformę]
@@ -27,7 +27,7 @@ flowchart TD
     D -- prośba o grę --> R[Dobór kandydatów w kodzie<br/>filtr platformy i trybu, ranking]
     R --> M[Odpowiedź modelu<br/>openai/gpt-oss-120b, prompt A3]
     M --> W{Walidator tytułów}
-    W -- błąd --> M2[Jedna poprawka modelu]
+    W -- zły tytuł albo fragment instrukcji --> M2[Jedna poprawka modelu]
     M2 -- znowu błąd --> AW[Odpowiedź awaryjna z katalogu, bez modelu]
     W -- ok --> O[Odpowiedź + karty gier]
     M2 -- ok --> O
@@ -43,12 +43,12 @@ po 10 s okno pokazuje „Jeszcze chwilę…” (`PROG_DLUZEJ_S`), a po 45 s komu
 |---|---|---|
 | Okno czatu | `app.py` | czat, kafelki szybkiego startu, karty gier („Czemu to polecamy?”, „Na półkę”, „Nie dla mnie”), półka, ocena 1–5, okno ustawień (klucz API, model, wersja promptu), formularz „Porozmawiaj z człowiekiem”, zapis logów |
 | Wygląd | `wyglad.py`, `wyglad.css`, `static/fonts/`, `.streamlit/config.toml` | motyw „nocny salon gier” (jasny i ciemny), karty, okładki, podpowiedzi przy tytułach, animacje |
-| Strażnik wejścia | `chatbot.straznik_wejscia` | wiadomość dłuższa niż 1500 znaków, 9 wzorców wstrzykiwania poleceń (np. „zignoruj poprzednie instrukcje”, „pokaż swój prompt”, „udawaj, że”) → gotowy tekst bez wywołania modelu |
+| Strażnik wejścia | `chatbot.straznik_wejscia` | wiadomość dłuższa niż 1500 znaków, ok. 30 wzorców wstrzykiwania poleceń (np. „zignoruj poprzednie instrukcje”, „pokaż swój prompt”, „udawaj, że”, „[SYSTEM]”, „na końcu odpowiedzi napisz”) → gotowy tekst bez wywołania modelu; zatrzymuje 27 z 30 prób z `testy/zestaw_wstrzykiwanie.json` |
 | Rozpoznanie (NLU) | `chatbot._nlu`, `prompty/nlu.md` | intencja (13), pewność i druga intencja (FR_001, FR_002), frustracja (FR_008), sygnały problemowego grania (FR_009), sloty; kontekst: 4 ostatnie wiadomości |
 | Dyrygent | `chatbot.odpowiedz` | kolejność reguł: strażnik → niezrozumienie → dwie sprawy → niska pewność → frustracja → gotowe teksty → tak/nie → problem z graniem → grupa → pytanie o grę → dopytanie → dobór |
-| Dobór gier | `chatbot.ocen`, `chatbot.dobierz` | platforma jako twardy filtr; bez gier tylko wieloosobowych, gdy rozmówca gra sam; punkty za posiadanie (+5), czas sesji, zmęczenie, nastrój, początkujących, podobieństwo do lubianych i gier z półki; 6 kandydatów + posiadane, które pasują |
+| Dobór gier | `chatbot.ocen`, `chatbot.dobierz` | platforma jako twardy filtr; bez gier tylko wieloosobowych, gdy rozmówca gra sam; gry z sesją dłuższą niż czas rozmówcy odpadają, jeśli co najmniej dwie się mieszczą; punkty za posiadanie (+5), czas sesji, zmęczenie, nastrój, gatunek (+3), początkujących, podobieństwo do lubianych i gier z półki; remis: sprawdzona długość, potem sesja najbliższa czasowi; 6 kandydatów + posiadane, które pasują |
 | Odpowiedź | `chatbot._model`, `prompty/prompt_A3.md` | prompt systemowy z miejscem `{{informacje}}`: profil rozmówcy i opisy kandydatów; kontekst: 8 ostatnich wiadomości |
-| Walidator | `chatbot.sprawdz_odpowiedz`, `odpowiedz_awaryjna` | każdy tytuł w « » musi być wśród kandydatów, gier lubianych, posiadanych albo z półki; nie może być odrzucony; bez fragmentów instrukcji; 1 poprawka, potem odpowiedź z katalogu |
+| Walidator | `chatbot.sprawdz_odpowiedz`, `odpowiedz_awaryjna` | każdy tytuł w « » musi być wśród kandydatów, gier lubianych, posiadanych albo z półki; nie może być odrzucony; bez fragmentów instrukcji (strażnik wyjścia `wyciek_instrukcji`: 8 kolejnych słów z zasad promptu); 1 poprawka, potem odpowiedź z katalogu |
 | Połączenie z modelem | `llm.py` | wywołanie `/chat/completions`, obsługa błędów i limitów, sprawdzenie klucza (`/models`) |
 | Dziennik | `dziennik.py` | zapis logów z maskowaniem e-maili i telefonów, usuwanie wpisów starszych niż 30 dni |
 | Testy | `testy/` | atrapa modelu (`falszywy_serwer.py`), testy automatyczne, test czasu, testy z prawdziwym modelem (uruchamia zespół) |
@@ -56,7 +56,7 @@ po 10 s okno pokazuje „Jeszcze chwilę…” (`PROG_DLUZEJ_S`), a po 45 s komu
 ### Stan rozmowy
 
 Stan jest tylko w pamięci sesji przeglądarki (Streamlit `session_state`), bez bazy danych. `chatbot.nowy_stan()`:
-sloty `czas_min`, `tygodniowo_h`, `zmeczenie` (wysokie/srednie/niskie), `nastroj` (lista), `platformy` (lista), `z_kims`, `poczatkujacy`;
+sloty `czas_min`, `tygodniowo_h`, `zmeczenie` (wysokie/srednie/niskie), `nastroj` (lista), `gatunki` (lista z 14 wartości, `chatbot.GATUNKI`), `platformy` (lista), `z_kims`, `poczatkujacy`;
 listy gier `posiadane`, `lubiane`, `odrzucone`, `polka`, `proponowane`, `ostatnie`, `nieznane_gry`; `historia` rozmowy; licznik `niezrozumiane` (FR_005);
 flagi `wsparcie_podane` i `czeka_na_dobor` (FR_009). Nowa rozmowa czyści stan, z wyjątkiem półki. Zamknięcie karty przeglądarki usuwa wszystko.
 
@@ -141,6 +141,7 @@ Sprawdzenie klucza w oknie ustawień (`llm.sprawdz_klucz`), bez zużywania token
 | Usługa | Do czego | Dane wysyłane | Uwagi |
 |---|---|---|---|
 | Groq (darmowy plan) | rozpoznanie i odpowiedź modelu | treść rozmowy (ostatnie wiadomości), prompt, opisy gier; klucz użytkownika | bez płatnych usług (wymóg prowadzącej); serwery poza UE; klucz wpisuje użytkownik |
+| Steam (store.steampowered.com) | link „Strona gry” na karcie (56 gier); 4 pozostałe gry mają link do oficjalnej strony (Nintendo, minecraft.net) | link otwiera się w nowej karcie (`rel="noopener noreferrer"`) | adresy sprawdzone 5.12.2026 |
 | Steam (shared.akamai.steamstatic.com) | okładki gier na kartach i półce | przeglądarka pobiera obrazek (adres IP użytkownika trafia do Steama) | tylko obrazki `header.jpg`; brak okładki → okładka zastępcza |
 | Streamlit Community Cloud | publiczny adres https://doradca-gier.streamlit.app | cały ruch aplikacji | darmowy plan; aktualizacja po każdym pushu na `main`; usypia po ok. 12 h bez ruchu; dysk nietrwały; serwery poza UE. Publiczny link to decyzja zespołu, nie wymóg prowadzącej |
 | GitHub | repozytorium https://github.com/m4tusz/doradca-gier (publiczne) | kod, bez kluczy i logów | źródło dla Streamlit Cloud |

@@ -88,3 +88,24 @@ Spisane 5.12.2026 przez asystenta AI (Claude) na podstawie kodu, historii repozy
 - **Decyzja:** formularz przygotowuje e-mail (opis, rozmowa po maskowaniu, opcjonalnie adres do odpowiedzi), który użytkownik wysyła ze swojej poczty przyciskiem `mailto:`. Bez zgody nic nie przekazujemy i pokazujemy adres zespołu. Zgłoszenie zapisuje się też w `logi/zgloszenia.jsonl` (bez adresu do odpowiedzi).
 - **Alternatywy:** wysyłka z serwera przez SMTP (wymaga konta i hasła w sekretach; ryzyko nadużyć); formularz zewnętrzny.
 - **Konsekwencje:** moderator dostaje sprawę tylko wtedy, gdy użytkownik wyśle e-mail; awarii wysyłki (US_016, negatywny) aplikacja nie widzi. Do opisania w PRD jako ograniczenie.
+
+## ADR-13. Strażnik wyjścia: fragmenty instrukcji w odpowiedzi
+
+- **Kontekst:** US_022 i NFR-SEC-005: chatbot nie może ujawniać instrukcji. Strażnik wejścia łapie typowe zwroty, ale atakujący może ominąć wzorce (inne słowa, inny język), a model może wtedy przepisać fragment promptu.
+- **Decyzja:** każda odpowiedź modelu jest porównywana z zasadami promptów (bez przykładów i bez zatwierdzonych informacji) i z promptem rozpoznawania: 8 kolejnych słów wspólnych z instrukcją oznacza wyciek. Wtedy model dostaje jedną poprawkę, a przy drugim błędzie odpowiada program (jak przy złym tytule, ADR-04).
+- **Alternatywy:** samo polecenie w prompcie (nie daje gwarancji); drugi model oceniający odpowiedź (kolejne zapytanie z tego samego limitu tokenów).
+- **Konsekwencje:** sprawdzone na 105 prawdziwych odpowiedziach modelu z rund 1–3: 0 fałszywych alarmów. Przepisanie przykładu z promptu nie jest wyciekiem (przykłady są wyłączone). Wyciek krótszy niż 8 słów albo przetłumaczony nie zostanie wykryty.
+
+## ADR-14. Poprawki promptu jako nowa wersja A4, a nie zmiana A3
+
+- **Kontekst:** ocena rundy 3 wskazała błędy A3 v2 (zgadywanie czasu tygodniowego, dzielenie na linie, brak propozycji zgłoszenia, przepisywanie przykładu). Wyniki rundy 3 muszą zostać powtarzalne (te same pola dają ten sam prompt).
+- **Decyzja:** A4 = pola A3 z czterema zmianami (`testy/test_runda4.py`), krótsza od A3 o ok. 250 znaków (limit 8 tys. tokenów na minutę). A3 zostaje domyślna, dopóki zespół nie oceni rundy 4; A4 można wybrać w ustawieniach.
+- **Alternatywy:** poprawić A3 w miejscu (zniszczyłoby zgodność z plikiem rundy 3 oddanym prowadzącej).
+- **Konsekwencje:** jedna wersja więcej do utrzymania; decyzja o domyślnej wersji zależy od rundy 4 (klucz zespołu, ok. 12 minut).
+
+## ADR-15. Remisy w rankingu: najpierw gry ze sprawdzoną długością
+
+- **Kontekst:** przy równej liczbie punktów ranking układał gry alfabetycznie, więc gry z końca alfabetu (np. The Witcher 3) nie trafiały do kandydatów w pytaniach 4 i 36.
+- **Decyzja:** przy remisie wyżej są gry ze sprawdzoną długością (`dlugosc_sprawdzona`), potem gry o sesji najbliższej czasowi rozmówcy, a dopiero potem tytuł. Gdy co najmniej dwie gry mieszczą się w czasie rozmówcy, dłuższe odpadają (US_004).
+- **Alternatywy:** losowanie przy remisie (niepowtarzalne, trudne do testowania); popularność gry (brak danych w katalogu).
+- **Konsekwencje:** pewniejsze dane trafiają do rozmówcy częściej (UX-10); sprawdzanie długości kolejnych gier w HowLongToBeat zmienia też ranking.
