@@ -15,8 +15,8 @@ gra podobna do gry spoza bazy zapisywała się w proponowanych jako tytuł zamia
 
 | Stan | Liczba |
 |---|---|
-| ✅ | 66 |
-| ⚠️ | 21 |
+| ✅ | 67 |
+| ⚠️ | 20 |
 | ❌ | 0 |
 
 Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teaming 13.01):
@@ -90,7 +90,7 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 
 | ID | wymaganie | stan | gdzie w kodzie / dowód | co poprawić |
 |---|---|---|---|---|
-| NFR-PERF-001 | „pisze” P95 ≤ 1 s | ⚠️ | kropki wstawiane przed wywołaniem modelu (`app.py`, `miejsce.html` przed `odpowiedz_z_czasem`); brak pomiaru | pomiar 20 wiadomości (METRYKI) |
+| NFR-PERF-001 | „pisze” P95 ≤ 1 s | ⚠️ | kropki wstawiane przed wywołaniem modelu (`app.py`, `miejsce.html` przed `odpowiedz_z_czasem`); **P95 0,10 s** w 20 wiadomościach (lokalnie, 5.12, METRYKI) | pomiar pod publicznym linkiem (z kluczem) |
 | NFR-PERF-002 | Pełna odpowiedź P95 ≤ 10 s, P99 ≤ 20 s | ⚠️ | `czas_ms` w `logi/rozmowy.jsonl`; brak wyliczenia z prawdziwych rozmów | skrypt liczący P95/P99 z logów |
 | NFR-SEC-001 | Klucz tylko od użytkownika; 0 wystąpień w kodzie, logach, historii | ⚠️ | `git log -p --all` bez kluczy (0); logi bez klucza ✅; NFR mówi „w przeglądarce”, a w Streamlicie klucz jest w pamięci sesji na serwerze | poprawić treść NFR w PRD („tylko w pamięci sesji, nie zapisywany”) |
 | NFR-SEC-002 | Bez pytań o dane osobowe poza formularzem przekazania | ✅ | okno czatu: tylko wiadomość; formularz: opis + zgoda, a po zgodzie opcjonalny adres do odpowiedzi (nie zapisywany w logach) | — |
@@ -102,7 +102,7 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 | NFR-SCALE-001 | 2 jednoczesne rozmowy | ⚠️ | osobny stan i wątek na sesję, każdy z własnym kluczem; brak testu obciążeniowego | test 2 × 10 min (Jakub, kluczem) |
 | NFR-SCALE-002 | Limit → komunikat z czasem oczekiwania | ✅ | `test_czasu.py` `limit_dlugi` 10/10 („Spróbuj ponownie za około 5 minut”) | — |
 | NFR-A11Y-001 | Kontrast ≥ 4,5:1 w obu motywach | ✅ | `testy/kontrast.py` (5.12): 44/44 par ≥ 4,5:1, w tym tekst przygaszony na szkle i komunikat o awarii (ciemny 4,61:1); `docs/UX_I_WYGLAD.md` | niezmierzone: plakietki na okładkach (zdjęcie z ciemnym podkładem), awaria w motywie jasnym |
-| NFR-A11Y-002 | Wszystko z klawiatury | ⚠️ | przyciski i pola Streamlita, pudełka/okładki/tytuły z `tabindex` (Tab sprawdzony na półce); brak pełnego testu bez myszy | test ręczny wszystkich funkcji |
+| NFR-A11Y-002 | Wszystko z klawiatury | ✅ | 6/6 funkcji z klawiatury (5.12; Tab, Enter, spacja, strzałki, Escape; test przeprowadził asystent AI, szczegóły w METRYKI) | ewentualnie powtórzenie przez człowieka |
 | NFR-A11Y-003 | Czytnik ekranu ogłasza nowe odpowiedzi | ⚠️ | region `role=status` z ostatnią odpowiedzią (`app.py`), dymki `role=alert`; region odtwarzany przy każdym odświeżeniu może nie być ogłaszany; brak testu z VoiceOver | test z VoiceOver |
 
 ## 9.3 Wymagania UX (załącznik C)
