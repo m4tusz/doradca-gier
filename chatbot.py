@@ -27,6 +27,11 @@ PO_ID = {g["id"]: g for g in KATALOG}
 WERSJE = ("A", "A2", "A3", "B")  # domyślna A3 (wybrana w rundzie 3)
 PROMPTY = {w: (KATALOG_DIR / "prompty" / f"prompt_{w}.md").read_text(encoding="utf-8") for w in WERSJE}
 PROMPT_NLU = (KATALOG_DIR / "prompty" / "nlu.md").read_text(encoding="utf-8")
+_EMAIL = json.loads((KATALOG_DIR / "konfiguracja.json").read_text(encoding="utf-8")).get("kontakt_email", "")
+# adres zespołu podajemy dopiero, gdy zespół wpisze prawdziwy (US_006, US_008); do tego czasu sam przycisk
+KONTAKT_EMAIL = _EMAIL if "@" in _EMAIL and not _EMAIL.upper().startswith("UZUPELNIJ") else ""
+ZGLOS_GRE = ("Brakującą grę możesz zgłosić zespołowi przyciskiem „Porozmawiaj z człowiekiem”"
+             + (f" albo e-mailem na adres {KONTAKT_EMAIL}." if KONTAKT_EMAIL else "."))
 
 INTENCJE = {"powitanie", "polec_gre", "popraw_propozycje", "pytanie_o_gre", "wyjasnij_pojecie", "prosba_o_czlowieka",
             "czy_czlowiek", "podziekowanie", "problem_z_graniem", "zmiana_roli", "poza_zakresem",
@@ -68,7 +73,14 @@ T = {
     # UX-08: znana platforma, nieznany czas → od razu gry z krótką sesją i jedno pytanie o czas
     "krotko_czas": "Ile masz dziś czasu na granie? Wtedy dopasujemy propozycje do długości sesji.",
     "brak_gier": "Nie mamy w bazie gry, która spełnia wszystkie warunki naraz ({warunki}). Z którego warunku możesz zrezygnować?",
-    "nieznana_gra": "Nie mamy gry „{tytul}” w swojej bazie, więc nie powiemy o niej nic pewnego. Możesz zgłosić ją zespołowi przyciskiem „Porozmawiaj z człowiekiem”.",
+    "nieznana_gra": "Nie mamy gry „{tytul}” w swojej bazie, więc nie powiemy o niej nic pewnego. " + ZGLOS_GRE,
+    # US_008: lubiana gra spoza bazy w prośbie o grę
+    "nieznane_w_prosbie": "{gry} nie mamy w naszej bazie, więc dobieramy na podstawie pozostałych informacji. " + ZGLOS_GRE,
+    "nieznane_tylko": "{gry} nie mamy w naszej bazie, więc nie wiemy, co Ci się w niej podoba. Napisz, co lubisz w tej grze (na przykład fabułę, eksplorację albo spokojne tempo), albo podaj inną grę. " + ZGLOS_GRE,
+    # US_029, negatywny: żadna z posiadanych gier nie pasuje na dziś
+    "posiadane_nie_pasuja": "Żadna z gier, które już masz, nie pasuje dziś do Twojego czasu i nastroju, więc polecamy coś nowego.",
+    # US_011, negatywny: „nie to” przy kilku propozycjach
+    "ktora_odrzucic": "Której propozycji to dotyczy? Kliknij grę, której nie chcesz, albo napisz, że żadna nie pasuje.",
     "nieznana_gra_bez_podobnej": "Jeśli chcesz, polecimy coś z gier, które znamy.",
     "awaria": "Mamy chwilową awarię i nie możemy teraz odpowiedzieć. Spróbuj za kilka minut albo napisz do zespołu przyciskiem „Porozmawiaj z człowiekiem”.",
     "klucz": "Klucz API jest nieprawidłowy albo go brakuje. Sprawdź go w polu „Klucz API” i spróbuj ponownie.",
@@ -79,6 +91,8 @@ PRZYCISKI_PRZYKLADY = ["Mam godzinę, gram na PC, chcę się odprężyć", "Co t
 PRZYCISKI_SPRAWY = ["Dobierz mi grę na dziś", "Chcę informacje o grze", "Wyjaśnij pojęcie z gier"]
 PRZYCISKI_PO_WSPARCIU = ["Poproszę jednak propozycję gry"]
 PRZYCISKI_GRUPA = ["Dobierz grę dla mnie"]
+PRZYCISK_ZADNA = "Żadna nie pasuje"
+NIEJASNE_ODRZUCENIE = r"(nie|nie to|nie ta|nie tę|nie ta gra|to nie to|nie pasuje|nie bardzo)[.! ]*"
 
 # Pracownia intencji (6a): parametry polityki rozpoznawania
 PROG_PEWNOSCI = 0.70  # FR_001
@@ -215,6 +229,23 @@ def podobna_gra(nazwa):
         if r > wynik:
             najlepsza, wynik = g, r
     return najlepsza if wynik >= 0.8 else None
+
+
+def lista_tytulow(tytuly):
+    """„A” albo „A” i „B” albo „A”, „B” i „C” (cudzysłowy, bo to nazwy spoza katalogu)."""
+    t = [f"„{x}”" for x in tytuly]
+    return t[0] if len(t) == 1 else ", ".join(t[:-1]) + " i " + t[-1]
+
+
+def _z_przycisku(stan, wiadomosc):
+    """Wynik rozpoznania dla przycisków z pytania „której propozycji to dotyczy?” (US_011), bez wywołania modelu."""
+    m = re.fullmatch(r"Nie chcę «(.+)»", wiadomosc.strip())
+    g = znajdz_gre(m.group(1)) if m else None
+    if not (wiadomosc.strip() == PRZYCISK_ZADNA or (g and g["id"] in stan["ostatnie"])):
+        return None
+    return {"intencja": "popraw_propozycje", "pewnosc": 1.0, "druga_intencja": None, "pewnosc_druga": 0.0,
+            "frustracja": False, "sygnaly_problemu": False, "zapytana_gra": None, "pojecie": None,
+            "sloty": {"odrzucone_gry": [g["tytul"]] if g else []}}
 
 
 # ---------------------------------------------------------------- stan rozmowy
@@ -506,7 +537,7 @@ def odpowiedz(stan, wiadomosc, ust):
     if straz:
         return koniec(T[straz], straz)
     try:
-        nlu = _nlu(stan, wiadomosc, ust)
+        nlu = _z_przycisku(stan, wiadomosc) or _nlu(stan, wiadomosc, ust)
         if nlu is None:
             return nie_zrozumiano()
         intencja = nlu["intencja"]
@@ -529,7 +560,15 @@ def odpowiedz(stan, wiadomosc, ust):
             and intencja in ("polec_gre", "popraw_propozycje", "zaprzeczenie", "poza_zakresem")
         if frustracja:
             intencja = "popraw_propozycje"
+        # US_011, negatywny: „nie to” przy kilku propozycjach → pytamy, którą odrzucić, zamiast odrzucać wszystkie
+        if (intencja in ("popraw_propozycje", "zaprzeczenie") and not frustracja and not stan.get("czeka_na_dobor")
+                and len(stan["ostatnie"]) >= 2 and not (nlu.get("sloty") or {}).get("odrzucone_gry")
+                and re.fullmatch(NIEJASNE_ODRZUCENIE, wiadomosc.lower().strip())):
+            return koniec(T["ktora_odrzucic"], "ktora_odrzucic",
+                          przyciski=[f"Nie chcę «{PO_ID[i]['tytul']}»" for i in stan["ostatnie"]] + [PRZYCISK_ZADNA])
+        ile_nieznanych = len(stan["nieznane_gry"])
         scal_sloty(stan, nlu, intencja)
+        nowe_nieznane = stan["nieznane_gry"][ile_nieznanych:]
 
         if intencja == "poza_zakresem":
             return koniec(T["poza_zakresem"], intencja, przyciski=PRZYCISKI_PRZYKLADY)
@@ -586,6 +625,12 @@ def odpowiedz(stan, wiadomosc, ust):
 
         # polec_gre, popraw_propozycje, powitanie z informacjami
         s = stan["sloty"]
+        wstep = ""
+        if nowe_nieznane:  # US_008, negatywny: gra spoza bazy → mówimy wprost i podajemy drogę zgłoszenia
+            gry = ("Gry " if len(nowe_nieznane) == 1 else "Gier ") + lista_tytulow(nowe_nieznane)
+            if not (stan["lubiane"] or stan["posiadane"] or s["nastroj"] or s["zmeczenie"] or s["czas_min"]):
+                return koniec(T["nieznane_tylko"].format(gry=gry), "nieznana_gra", czlowiek=True)
+            wstep = T["nieznane_w_prosbie"].format(gry=gry)
         bez_czasu = (nlu.get("sloty", {}).get("czas_min") is None and s["czas_min"] is None and not s["zmeczenie"]
                      and not s["nastroj"] and not stan["lubiane"] and not stan["posiadane"] and "czas" not in stan["pytano"])
         if bez_czasu and not s["platformy"]:  # US_004: „poleć coś” bez żadnych informacji → dopytanie
@@ -606,6 +651,11 @@ def odpowiedz(stan, wiadomosc, ust):
         if not kandydaci:
             warunki = opis_profilu(stan).rstrip(".")
             return koniec(T["brak_gier"].format(warunki=warunki), "brak_gier")
+        # US_029, negatywny: rozmówca podał swoje gry, ale żadna nie pasuje → mówimy to przed nową propozycją
+        moje = [i for i in stan["posiadane"] if i not in stan["odrzucone"]]
+        if moje and not any(g["id"] in moje for g in kandydaci) and stan.get("posiadane_powiedziano") != moje:
+            stan["posiadane_powiedziano"] = moje
+            wstep = f"{wstep} {T['posiadane_nie_pasuja']}".strip()
         informacje = "\n".join(opis_gry(g, stan) for g in kandydaci)
         if frustracja:  # FR_008: zdanie z przyznaniem błędu i kontakt dokłada kod, więc model pisze krócej
             informacje = ("Rozmówca jest zniechęcony poprzednimi propozycjami: odpowiedz najwyżej w 3 zdaniach, bez "
@@ -619,13 +669,16 @@ def odpowiedz(stan, wiadomosc, ust):
         if krotko:
             bez_pytania = re.sub(r"\s*[^.!?]*\?\s*$", "", tekst)  # jedno pytanie w odpowiedzi (UX-02)
             tekst = f"{bez_pytania if '«' in bez_pytania else tekst} {T['krotko_czas']}"
+        if wstep:
+            tekst = f"{wstep} {tekst}"
         # tytuły lubianych gier i gier z półki to odniesienia („podobna do…”), a nie nowe propozycje
         polecone = list(dict.fromkeys(g["id"] for t in re.findall(r"«([^»]{1,80})»", tekst)
                                       if (g := znajdz_gre(t)) and g["id"] not in wzorce(stan)))
         stan["ostatnie"] = polecone
         for gid in polecone:
             _dodaj(stan["proponowane"], gid)
-        return koniec(tekst, intencja, walidacja=wal, propozycje=[PO_ID[i]["tytul"] for i in polecone], czlowiek=frustracja)
+        return koniec(tekst, intencja, walidacja=wal, propozycje=[PO_ID[i]["tytul"] for i in polecone],
+                      czlowiek=frustracja or bool(nowe_nieznane))
     except LLMError as e:
         print(f"[błąd modelu] {e.rodzaj}: {e.szczegoly[:300]}", flush=True)
         stan["historia"] += [{"role": "user", "content": wiadomosc}]
