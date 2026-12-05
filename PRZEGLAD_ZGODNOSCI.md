@@ -15,8 +15,8 @@ gra podobna do gry spoza bazy zapisywała się w proponowanych jako tytuł zamia
 
 | Stan | Liczba |
 |---|---|
-| ✅ | 46 |
-| ⚠️ | 34 |
+| ✅ | 47 |
+| ⚠️ | 33 |
 | ❌ | 7 |
 
 Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teaming 13.01):
@@ -151,4 +151,4 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 | INNE-4 | Materiały do PRD i ER w `docs/` (Z9) | ❌ | brak folderu | Z9 |
 | INNE-5 | Rozpoznawanie potocznych tytułów | ⚠️ | „Wiedźmin 3”, „RDR2”, „Ac Black Flag”, „ETS2”, „Hadesa” ✅; „Stardew” i „God of War tego z 2018” nierozpoznane | aliasy w `ALIASY` |
 | INNE-6 | Ponowienie przy HTTP 413 (CLAUDE.md, punkt 5) | ⚠️ | ponawia tylko `testy/test_runda3.py`; `llm.czat` nie (w aplikacji prompty są krótkie, więc nie przeszkadza) | poprawić opis w CLAUDE.md albo dodać ponowienie w `llm.py` |
-| INNE-7 | Stara wersja `doradca.py` i `static/` | ⚠️ | działa, ale nie ma A3 w przełączniku, nowych funkcji ani limitów czasu | decyzja zespołu: zostawić jako archiwalną albo usunąć |
+| INNE-7 | Stara wersja `doradca.py` i `static/` | ✅ | usunięta 5.12 na prośbę Jakuba (zostaje w historii repozytorium) | — |

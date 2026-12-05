@@ -1,10 +1,20 @@
 {
  "domyslny_dostawca": "groq",
  "dostawcy": {
-  "groq": {"nazwa": "Groq (darmowy plan)", "url": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-120b", "model_nlu": "openai/gpt-oss-20b", "klucz_url": "https://console.groq.com/keys"},
-  "openrouter": {"nazwa": "OpenRouter", "url": "https://openrouter.ai/api/v1", "model": "", "klucz_url": "https://openrouter.ai/keys"}
+  "groq": {
+   "nazwa": "Groq (darmowy plan)",
+   "url": "https://api.groq.com/openai/v1",
+   "model": "openai/gpt-oss-120b",
+   "model_nlu": "openai/gpt-oss-20b",
+   "klucz_url": "https://console.groq.com/keys"
+  },
+  "openrouter": {
+   "nazwa": "OpenRouter",
+   "url": "https://openrouter.ai/api/v1",
+   "model": "",
+   "klucz_url": "https://openrouter.ai/keys"
+  }
  },
  "kontakt_email": "UZUPELNIJ-adres-zespolu@example.com",
- "przechowywanie_logow_dni": 30,
- "port": 8501
+ "przechowywanie_logow_dni": 30
 }
