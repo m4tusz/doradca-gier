@@ -376,8 +376,10 @@ def scal_sloty(stan, nlu, intencja):
             g = znajdz_gre(tytul)
             if g:
                 _dodaj(stan[pole], g["id"])
-            else:
-                _dodaj(stan["nieznane_gry"], str(tytul))
+            else:  # nazwa spoza katalogu bez « » i cudzysłowów: « » oznaczają u nas tylko gry z katalogu
+                nazwa = str(tytul).strip(" «»„”\"'")
+                if nazwa:
+                    _dodaj(stan["nieznane_gry"], nazwa)
     if intencja == "popraw_propozycje" and not (n.get("odrzucone_gry")):
         # „nie to”, „coś innego”: poprzednie propozycje traktujemy jako odrzucone
         for gid in stan["ostatnie"]:

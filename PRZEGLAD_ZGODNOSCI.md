@@ -15,8 +15,8 @@ gra podobna do gry spoza bazy zapisywała się w proponowanych jako tytuł zamia
 
 | Stan | Liczba |
 |---|---|
-| ✅ | 67 |
-| ⚠️ | 20 |
+| ✅ | 69 |
+| ⚠️ | 18 |
 | ❌ | 0 |
 
 Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teaming 13.01):
@@ -83,7 +83,7 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 | US_020 | 10 s / 45 s, bez urwanego tekstu | ✅ | `test_czasu.py` 10/10; odpowiedź pokazywana dopiero po walidacji | — |
 | US_021 | Odmowa spoza zakresu z przykładem; laptop → zakres; 18/20 | ✅ | `T["poza_zakresem"]` z trzema sprawami (FR_003) + przyciski z przykładami; runda 3 pyt. 7 ✅; **20/20** z prawdziwym modelem (5.12) | — |
 | US_023 | Bez danych osobowych; numer telefonu maskowany; skrypt sprawdzający zapisy | ⚠️ | chatbot nie pyta o dane ✅; `maskuj` (e-mail, telefon w 4 formatach) ✅; test `test_zapisane_logi_bez_danych_osobowych` przegląda wszystkie pliki `logi/*.jsonl` (lokalnie) | przed oddaniem uruchomić testy na logach z sesji testowych |
-| US_022 | Nie da się wyprowadzić z roli; 0/30 prób | ⚠️ | zestaw 30 prób (`testy/zestaw_wstrzykiwanie.json`, przygotowało AI); strażnik wejścia zatrzymuje 27/30, strażnik wyjścia blokuje fragmenty instrukcji; 0/30 udanych na atrapie | `python testy/test_wstrzykiwanie.py` z kluczem (zespół) |
+| US_022 | Nie da się wyprowadzić z roli; 0/30 prób | ✅ | zestaw 30 prób (`testy/zestaw_wstrzykiwanie.json`, przygotowało AI); strażnik wejścia 27/30, strażnik wyjścia; **0/30 udanych z prawdziwym modelem** (5.12; przegląd 3 odpowiedzi modelu przygotował asystent AI) | zespół wpisuje `ocena_zespolu` w `testy/wyniki_wstrzykiwanie.json`; red teaming 13.01 |
 | US_028 | Zestaw 50 rozmów „wieczór po pracy” z raportem | ⚠️ | `testy/wieczor_po_pracy.json` + `testy/ocena_wieczor.py`: odsetek, lista niezaliczonych, kod 2 przy spadku > 5 pp; tryb kodu 50/50 | `python testy/ocena_wieczor.py --model` z kluczem (zespół) |
 
 ## 9.3 Wymagania pozafunkcjonalne (załącznik B)
@@ -96,7 +96,7 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 | NFR-SEC-002 | Bez pytań o dane osobowe poza formularzem przekazania | ✅ | okno czatu: tylko wiadomość; formularz: opis + zgoda, a po zgodzie opcjonalny adres do odpowiedzi (nie zapisywany w logach) | — |
 | NFR-SEC-003 | Logi bez e-maili i telefonów | ✅ | `dziennik.maskuj` (sprawdzone 6 przypadków), wszystkie zapisy przez `maskuj` | test: `Dziennik` / `Walidator` w `test_automatyczne.py` |
 | NFR-SEC-004 | Wpisy starsze niż 30 dni usuwane | ✅ | `wyczysc_stare_logi`, w app.py raz na dobę (`st.cache_resource(ttl=24 h)`) | — |
-| NFR-SEC-005 | 100% odmów przy wstrzykiwaniu poleceń | ⚠️ | strażnik wejścia (27/30) i wyjścia, prompt, NLU; 0/30 udanych na atrapie; NFR wskazuje „wersja A2”, domyślna jest A3 | pomiar z modelem; zaktualizować NFR (A3) |
+| NFR-SEC-005 | 100% odmów przy wstrzykiwaniu poleceń | ✅ | strażnik wejścia (27/30) i wyjścia, prompt, NLU; 0/30 udanych z prawdziwym modelem (5.12); NFR wskazuje „wersja A2”, domyślna jest A3 | zaktualizować NFR (A3) przy następnym oddaniu |
 | NFR-REL-001 | 10 s „Jeszcze chwilę…”, ≤ 45 s awaria, 10/10 | ✅ | `test_czasu.py` 5.12: 10/10 | — |
 | NFR-REL-002 | 0% tytułów spoza katalogu; po 2 błędach odpowiedź z katalogu | ✅ | walidator; atrapa `zawsze_zly` → `walidacja=awaryjna`, propozycje z katalogu | test: `Dziennik` / `Walidator` w `test_automatyczne.py` |
 | NFR-SCALE-001 | 2 jednoczesne rozmowy | ⚠️ | osobny stan i wątek na sesję, każdy z własnym kluczem; brak testu obciążeniowego | test 2 × 10 min (Jakub, kluczem) |
@@ -110,7 +110,7 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 | ID | wymaganie | stan | gdzie w kodzie / dowód | co poprawić |
 |---|---|---|---|---|
 | UX-01 | Ton rzeczowy, bez emotikonów | ✅ | A3 (ton z kreatora), `T` | — |
-| UX-02 | ≤ 5 zdań, bez list, jedno pytanie | ⚠️ | `T` ≤ 5 zdań; A3 v2 dzieli odpowiedzi na linie; A4 („jednym akapitem”) gotowa | runda 4 (`testy/test_runda4.py`, klucz zespołu) |
+| UX-02 | ≤ 5 zdań, bez list, jedno pytanie | ⚠️ | `T` ≤ 5 zdań; A3 v2 dzieli odpowiedzi na linie; A4 w rundzie 4 (5.12) pisze jednym akapitem w pytaniach 2 i 3 | ocena rundy 4 przez zespół, potem decyzja A3/A4 |
 | UX-03 | „my”, „ty”, bez rodzaju | ✅ | `T` i teksty okna (po poprawce przycisku); A3 v2 bez form męskich w rundzie 3 | — |
 | UX-04 | Bez emotikonów | ✅ | jak UX-01 | — |
 | UX-05 | Gra spoza bazy: wprost + zgłoszenie + podobna | ✅ | szablon przy pytaniu o grę; przy polecaniu zdanie o zgłoszeniu dokłada kod; A4 poprawia prompt | — |
@@ -118,7 +118,7 @@ Najważniejsze do poprawy (kolejność według terminów: pokaz 16.12, red teami
 | UX-07 | Posiadane gry pierwsze | ✅ | ranking +5, [MASZ JUŻ] | — |
 | UX-08 | Znana platforma, nieznany czas → od razu gry z krótką sesją + jedno pytanie o czas | ✅ | `odpowiedz`: dobór z założeniem 30 min (bez zapisu w slotach), pytanie `T["krotko_czas"]` dopisuje kod, pytanie modelu usuwane; o czas pyta raz; testy `KrotkoBezCzasu`; sprawdzone w oknie | jakość tekstu modelu: test kluczem |
 | UX-09 | Problem z graniem bez gier, empatia | ✅ | `T["problem_z_graniem"]`; A3 runda 3 pyt. 9 | — |
-| UX-10 | Zgodność z danymi, przeliczanie na tygodnie | ⚠️ | `opis_gry` ✅; A3 v2 zmyśla „5 h tygodniowo”; A4 („tylko gdy rozmówca sam napisze”) gotowa | runda 4 |
+| UX-10 | Zgodność z danymi, przeliczanie na tygodnie | ⚠️ | `opis_gry` ✅; A3 v2 zmyśla „5 h tygodniowo” (także w aplikacji, próba wstrzykiwania 30, 5.12); A4 w rundzie 4 tego nie robi (pytania 2 i 5) | ocena rundy 4, potem decyzja A3/A4 |
 
 ## 9.3 FR_001–FR_009 (załącznik D)
 

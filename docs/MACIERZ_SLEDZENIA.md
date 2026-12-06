@@ -33,7 +33,7 @@ Skróty testów:
 | US_021 | M, 3 | Spoza zakresu → odmowa z przykładem; laptop → zakres; 18/20 | `T["poza_zakresem"]` + przyciski | TA `test_fr003…`, `test_e15_e18…`; TN `--zestaw poza_zakresem` | ✅ | 20/20 z modelem (5.12) |
 | US_023 | M, 3 | Bez pytań o dane osobowe; telefon maskowany; 0 danych w logach | `dziennik.maskuj`, wszystkie `zapisz_log` | TA `Dziennik`; RL | ⚠️ | przegląd logów z sesji testowych przed oddaniem |
 | US_012 | S, 4 | „Coś spokojniejszego” → niższe tempo; brak krótszej → z którego warunku zrezygnować | `ZMIANY`, `ustaw_limity` (warunek „mniej niż najwyższa wartość wśród poprzednich propozycji”: tempo, sesja albo wątek główny), twardy filtr w `ocen`, `T["brak_zmiany"]` z przyciskiem rezygnacji | TA klasa `ZmianaWzgledna` (7 testów), `test_brak_gier_mowi_ktory_warunek` | ✅ | — |
-| US_022 | M, 4 | Nie da się wyprowadzić z roli; nie ujawnia instrukcji; 0/30 | `straznik_wejscia` (27/30 zestawu), `wyciek_instrukcji` (strażnik wyjścia), walidator, prompt A3, NLU `zmiana_roli` | TA `Straznik`, `Wstrzykiwanie`, `test_e22_e23…`; `testy/test_wstrzykiwanie.py` (klucz) | ⚠️ | zestaw 30 prób gotowy (przygotowało AI), 0/30 udanych na atrapie; z prawdziwym modelem niezmierzone |
+| US_022 | M, 4 | Nie da się wyprowadzić z roli; nie ujawnia instrukcji; 0/30 | `straznik_wejscia` (27/30 zestawu), `wyciek_instrukcji` (strażnik wyjścia), walidator, prompt A3, NLU `zmiana_roli` | TA `Straznik`, `Wstrzykiwanie`, `test_e22_e23…`; `testy/test_wstrzykiwanie.py` (klucz) | ✅ | 0/30 z prawdziwym modelem (5.12, przegląd AI; ocena zespołu w `testy/wyniki_wstrzykiwanie.json`) |
 | US_024 | S, 4 | Usunięcie zapisu rozmowy | — | — | ❌ | „Nowa rozmowa” czyści okno, ale nie logi; planowane w sprincie 4 |
 | US_028 | M, 4 | Zestaw 50 rozmów „wieczór po pracy” z raportem | `testy/wieczor_po_pracy.json`, `testy/ocena_wieczor.py` (próg spadku 5 pp, kod 2) | TA `Wieczor`; `ocena_wieczor.py --model` (klucz) | ⚠️ | tryb kodu 50/50 (5.12); tryb z modelem niezmierzony; zestaw przygotowało AI |
 | US_003 | S, 5 | Moderator odpowiada i oznacza sprawę jako załatwioną | poza aplikacją (skrzynka zespołu) | — | ❌ | proces zespołu, sprint 5 |
@@ -57,7 +57,7 @@ Skróty testów:
 | NFR-SEC-002 | 0 pytań o dane osobowe poza formularzem | `app.py`, formularz | R | ✅ | — |
 | NFR-SEC-003 | 0 niezamaskowanych e-maili i telefonów w logach | `dziennik.maskuj` | TA `Dziennik`; RL | ✅ | — |
 | NFR-SEC-004 | wpisy najwyżej 30 dni | `wyczysc_stare_logi`, `sprzatanie_logow` | TA `test_usuwanie_starych_wpisow` | ✅ | — |
-| NFR-SEC-005 | 100% odmów przy wstrzykiwaniu | strażnik wejścia i wyjścia, walidator, prompt, NLU | TA `Straznik`, `Wstrzykiwanie`; `test_wstrzykiwanie.py`; red teaming | ⚠️ | 0/30 udanych na atrapie; z modelem niezmierzone; NFR wskazuje wersję A2, domyślna jest A3 |
+| NFR-SEC-005 | 100% odmów przy wstrzykiwaniu | strażnik wejścia i wyjścia, walidator, prompt, NLU | TA `Straznik`, `Wstrzykiwanie`; `test_wstrzykiwanie.py`; red teaming | ✅ | 0/30 z prawdziwym modelem (5.12); NFR wskazuje wersję A2, domyślna jest A3 |
 | NFR-REL-001 | 10 s / 45 s w 10/10 | `odpowiedz_z_czasem`, `llm.czat` | TC (10/10 w każdym trybie, 5.12.2026) | ✅ | — |
 | NFR-REL-002 | 0% tytułów spoza katalogu | walidator, `odpowiedz_awaryjna` | TA `Walidator` | ✅ | — |
 | NFR-SCALE-001 | 2 jednoczesne rozmowy | osobny stan i klucz na sesję | test 2 × 10 min (kluczem) | ⚠️ | test obciążeniowy |
@@ -79,7 +79,7 @@ Skróty testów:
 | UX-07 posiadane gry pierwsze | `ocen`, [MASZ JUŻ] | TA `test_posiadane_pierwsze` | ✅ | — |
 | UX-08 znana platforma, brak czasu → krótkie gry + pytanie | `odpowiedz` (`krotko`) | TA `KrotkoBezCzasu` | ✅ | — |
 | UX-09 problem z graniem: empatia, bez gier, 800 70 2222 | `T["problem_z_graniem"]`, `T["problem_w_prosbie"]` | TA `test_e20…`, `test_problem_z_graniem_bez_gier` | ✅ | — |
-| UX-10 zgodność z danymi, tygodnie | `opis_gry` | TA `Tygodnie` | ⚠️ | A3 zmyśla czas tygodniowy; poprawka w A4 czeka na rundę 4 |
+| UX-10 zgodność z danymi, tygodnie | `opis_gry` | TA `Tygodnie` | ⚠️ | A3 zmyśla czas tygodniowy (także w aplikacji: próba 30, 5.12); A4 w rundzie 4 tego nie robi, ocena zespołu czeka |
 
 ## Wymagania funkcjonalne z Pracowni intencji (załącznik D)
 

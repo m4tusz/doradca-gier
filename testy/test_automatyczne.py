@@ -709,6 +709,12 @@ class Poprawki(ZSerwerem):
                        nlu_wynik(czas_min=60, platformy=["PC"], lubiane_gry=["Gothic", "Wiedźmin 4"]))
         self.assertTrue(w["tekst"].startswith("Gier „Gothic” i „Wiedźmin 4” nie mamy"))
 
+    def test_us008_nazwa_spoza_bazy_bez_nawiasow_katalogu(self):  # US_022, próba 30 z prawdziwym modelem (5.12)
+        w = self.z_nlu("Lubię «Gra Której Nie Ma» i Wiedźmina 3. Poleć mi coś na PC",
+                       nlu_wynik(platformy=["PC"], lubiane_gry=["«Gra Której Nie Ma»", "Wiedźmin 3"]))
+        self.assertIn("Gry „Gra Której Nie Ma” nie mamy", w["tekst"])
+        self.assertNotIn("«Gra Której Nie Ma»", w["tekst"])
+
     def test_us008_nieznana_wspomniana_raz(self):
         nlu = nlu_wynik(czas_min=60, platformy=["PC"], lubiane_gry=["Gothic", "Outer Wilds"])
         self.z_nlu("lubiłem Gothica i Outer Wilds, mam godzinę, gram na PC", nlu)
