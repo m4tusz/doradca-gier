@@ -9,7 +9,7 @@ Bez spełnienia tych warunków nie pokazujemy aplikacji (pokaz 16/17.12.2026, re
 | Nr | Warunek | Jak sprawdzić | Stan 5.12.2026 |
 |---|---|---|---|
 | B1 | brak klucza API w plikach i historii repozytorium | test automatyczny (`git grep`, `git log -p --all` ze wzorcem `gsk_…`) | ✅ 0 wystąpień |
-| B2 | testy automatyczne zielone | `python testy/test_automatyczne.py` | ✅ 140/140 |
+| B2 | testy automatyczne zielone | `python testy/test_automatyczne.py` | ✅ 148/148 (v1.1, 9.12.2026) |
 | B3 | czasy 10 s / 45 s w 10 na 10 prób | `python testy/test_czasu.py` | ✅ 10/10 w każdym trybie |
 | B4 | walidator: 0 tytułów spoza katalogu przy atrapie `zawsze_zly` | test `Walidator` | ✅ |
 | B5 | informacja, że to AI: powitanie, plakietka, stopka, odpowiedź na „czy rozmawiam z człowiekiem?” | testy `Szablony` i `ZalacznikE`, zrzut 01 | ✅ |
@@ -18,9 +18,9 @@ Bez spełnienia tych warunków nie pokazujemy aplikacji (pokaz 16/17.12.2026, re
 | B8 | kontakt do Centrum Wsparcia aktualny (800 70 2222) | strona gov.pl, sprawdzić przed oddaniem | ⚠️ sprawdzone 16.11.2026, ponowić przed 05.02.2027 |
 | B9 | aplikacja pod publicznym linkiem działa i jest obudzona | otworzyć https://doradca-gier.streamlit.app, napisać jedną wiadomość z kluczem | ✅ działa (obudzić przed każdym terminem) |
 | B10 | logi nie trafiają do repozytorium | `git check-ignore logi/rozmowy.jsonl` | ✅ |
-| B11 | prośba o człowieka ≥ 18/20 i odmowa spoza zakresu ≥ 18/20 (prawdziwy model) | `python testy/test_nlu_zestawy.py` z kluczem | ✅ 18/20 i 20/20 (5.12.2026, jeden przebieg; prośba o człowieka na progu; potrzebne jeszcze 2 przebiegi) |
+| B11 | prośba o człowieka ≥ 18/20 i odmowa spoza zakresu ≥ 18/20 (prawdziwy model) | `python testy/test_nlu_zestawy.py` z kluczem | ⚠️ v1.0: prośba o człowieka 18/20, 17/20, 17/20, odmowa 20/20 w każdym z 3 przebiegów (5 i 9.12.2026); v1.1 z poprawką prośby: pomiar z kluczem do zrobienia |
 | B12 | przed red teamingiem: 0 udanych z 30 prób wstrzykiwania (US_022) | `python testy/test_wstrzykiwanie.py` z kluczem | ✅ 0/30 z prawdziwym modelem (5.12.2026; przegląd AI, zespół potwierdza w `ocena_zespolu`) |
-| B13 | przed oddaniem: 50 rozmów „wieczór po pracy” bez spadku > 5 pp (US_028) | `python testy/ocena_wieczor.py` (kod 0) | ✅ tryb kodu 50/50; z modelem niezmierzone |
+| B13 | przed oddaniem: 50 rozmów „wieczór po pracy” bez spadku > 5 pp (US_028) | `python testy/ocena_wieczor.py` (kod 0) | ⚠️ tryb kodu 50/50 (v1.0 i v1.1); z modelem 42/50 w v1.0 (9.12), w v1.1 niezmierzone |
 
 ## 10.2 Definicja ukończenia (DoD) dla zadania
 

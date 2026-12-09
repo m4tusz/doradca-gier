@@ -7,14 +7,14 @@ Projekt zespołu **02_Jakuby** (Jakub Matuszewski, Jakub Mojski) na zajęcia „
 
 | | |
 | --- | --- |
-| **Repozytorium** | https://github.com/m4tusz/doradca-gier (publiczne, gałąź `main`). Wersja oddana do testów i opisana w PRD to **v1.0** (tag w repozytorium: https://github.com/m4tusz/doradca-gier/tree/v1.0). Pobranie dokładnie tej wersji: `git clone --branch v1.0 https://github.com/m4tusz/doradca-gier.git`. |
+| **Repozytorium** | https://github.com/m4tusz/doradca-gier (publiczne, gałąź `main`). Wersja oddana do testów i opisana w PRD to **v1.1** (tag w repozytorium: https://github.com/m4tusz/doradca-gier/tree/v1.1; poprzednia wersja do testów: v1.0). Pobranie dokładnie tej wersji: `git clone --branch v1.1 https://github.com/m4tusz/doradca-gier.git`. |
 | **Platforma i model** | Groq, darmowy plan, API zgodne z OpenAI (`https://api.groq.com/openai/v1`). Odpowiedzi pisze `openai/gpt-oss-120b`, intencje rozpoznaje `openai/gpt-oss-20b`. |
 | **Klucz API** | Nie ma go w kodzie ani w repozytorium. Wpisuje się go w oknie aplikacji („Wpisz klucz” albo „Ustawienia” → „Klucz API”) albo w pliku `.env` według wzoru `.env.example` (szczegóły niżej). Darmowy klucz: https://console.groq.com/keys |
 | **Baza danych** | `dane/katalog_gier.json`: katalog 60 gier opracowany przez zespół, bez danych osobowych (szczegóły niżej). |
 | **Prompt systemowy** | `prompty/prompt_A3.md` (domyślny; w miejsce `{{informacje}}` program wstawia gry wybrane z katalogu); rozpoznawanie intencji: `prompty/nlu.md`. Pełny prompt z katalogiem do testów bez aplikacji: `prompty/prompt_A3_pelny_do_testu.md`. |
 | **Narzędzia** | Chatbot nie wykonuje działań poza odpowiadaniem: nie wysyła e-maili, nie zapisuje rezerwacji, model nie wywołuje funkcji (szczegóły niżej). |
 | **Wersja w internecie** | https://doradca-gier.streamlit.app (ta sama wersja kodu co w `main`; każdy wpisuje własny klucz). |
-| **PRD** | [`docs/02_Jakuby_PRD.docx`](docs/02_Jakuby_PRD.docx) (wersja 1.0.2 z 9.12.2026; ten sam plik jest na kanale zespołu w Teams). Historyjki „musimy mieć” z kryteriami akceptacji i stanem w prototypie: sekcja 5.4. |
+| **PRD** | [`docs/02_Jakuby_PRD.docx`](docs/02_Jakuby_PRD.docx) (wersja 1.1 z 9.12.2026, opisuje v1.1; ten sam plik jest na kanale zespołu w Teams). Historyjki „musimy mieć” z kryteriami akceptacji i stanem w prototypie: sekcja 5.4. |
 
 ## Jak uruchomić krok po kroku
 

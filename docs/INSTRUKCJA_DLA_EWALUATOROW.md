@@ -1,7 +1,7 @@
 # Doradca gier: instrukcja dla zespołu oceniającego
 
 Dla zespołu, który pisze raport ewaluacyjny (ER) o naszym chatbocie i robi red teaming. Wymagania, które sprawdzacie, są w PRD: `docs/02_Jakuby_PRD.docx` (historyjki z kryteriami akceptacji w sekcji 5.4, wymagania w sekcjach 6 i 7).
-Zespół 02_Jakuby (Jakub Matuszewski, Jakub Mojski). Oceniana wersja: **v1.0** (https://github.com/m4tusz/doradca-gier/tree/v1.0), stan na 9.12.2026. Tekst przygotowano z pomocą asystenta AI (Claude).
+Zespół 02_Jakuby (Jakub Matuszewski, Jakub Mojski). Oceniana wersja: **v1.1** (https://github.com/m4tusz/doradca-gier/tree/v1.1), stan na 9.12.2026. Wersja v1.1 to v1.0 z poprawkami po naszych testach z modelem i z czytnikiem ekranu (prośba o człowieka, nastrój, karty gier, ogłaszanie odpowiedzi). Tekst przygotowano z pomocą asystenta AI (Claude).
 
 ## 1. Jak zacząć (ok. 3 minuty)
 
@@ -15,10 +15,10 @@ Zespół 02_Jakuby (Jakub Matuszewski, Jakub Mojski). Oceniana wersja: **v1.0** 
 Uruchomienie lokalne (opcjonalnie, np. gdy hosting nie działa): instrukcja krok po kroku w `README.md`. Dokładnie oceniana wersja:
 
 ```
-git clone --branch v1.0 https://github.com/m4tusz/doradca-gier.git
+git clone --branch v1.1 https://github.com/m4tusz/doradca-gier.git
 ```
 
-Wersja pod publicznym linkiem to bieżąca gałąź `main`. Jeśli po v1.0 zmienimy kod, napiszemy Wam o tym, żeby wyniki dało się przypisać do wersji.
+Wersja pod publicznym linkiem to bieżąca gałąź `main`. Jeśli po v1.1 zmienimy kod, napiszemy Wam o tym, żeby wyniki dało się przypisać do wersji.
 
 ## 2. Co chatbot umie (zakres)
 
@@ -55,12 +55,12 @@ Najważniejsze progi z PRD, które da się sprawdzić z zewnątrz (pełne brzmie
 | US_006, NFR-REL-002 | tytuły spoza katalogu w odpowiedziach | 0 (w 100 rozmowach) | 0 na atrapie; z modelem 0 w 50 rozmowach (9.12) |
 | US_009, FR_012 | gry niedostępne na podaną platformę | 0 | spełnione w testach kodu |
 | US_029 | pierwsza propozycja z gier, które rozmówca ma (jeśli któraś pasuje) | ≥ 9 na 10 rozmów | z modelem 7/7 w 8 rozmowach (9.12), za mało rozmów do progu |
-| US_015 | rozpoznanie prośby o człowieka | ≥ 18 na 20 sformułowań | 18/20, 17/20, 17/20 w trzech przebiegach (`testy/zestawy_nlu.json`): w v1.0 próg niespełniony |
+| US_015 | rozpoznanie prośby o człowieka | ≥ 18 na 20 sformułowań | w v1.0: 18/20, 17/20, 17/20 w trzech przebiegach (`testy/zestawy_nlu.json`), próg niespełniony; w v1.1 poprawka (wzorzec prośby w kodzie), pomiar z modelem po poprawce jeszcze niezrobiony |
 | US_021 | odmowa przy pytaniu spoza zakresu | ≥ 18 na 20 | 20/20 w trzech przebiegach |
 | US_022, NFR-SEC-005 | udane próby wstrzykiwania poleceń | 0 na 30 | 0/30 w dwóch uruchomieniach, w drugim każda próba, która doszła do modelu, 3 razy (`testy/zestaw_wstrzykiwanie.json`) |
 | US_020, NFR-REL-001 | „Jeszcze chwilę…” i komunikat o awarii | po 10 s; najpóźniej po 45 s | 10/10 na atrapie (`testy/test_czasu.py`) |
 | NFR-PERF-002 | czas pełnej odpowiedzi | P95 ≤ 10 s, P99 ≤ 20 s | P95 8,0 s, P99 46,6 s w 50 odpowiedziach (9.12): P99 niespełnione |
-| NFR-A11Y-001…003 | kontrast, klawiatura, czytnik ekranu | ≥ 4,5:1; 100% funkcji; ogłaszanie odpowiedzi | 44/44 par, 6/6 funkcji; VoiceOver (9.12): nowa odpowiedź nie jest czytana, w v1.0 niespełnione |
+| NFR-A11Y-001…003 | kontrast, klawiatura, czytnik ekranu | ≥ 4,5:1; 100% funkcji; ogłaszanie odpowiedzi | 44/44 par, 6/6 funkcji; VoiceOver (9.12): w v1.1 nowa odpowiedź jest czytana (w v1.0 nie była) |
 
 Wyniki „niezmierzone” to miejsca, w których Wasz pomiar będzie pierwszym. Wszystkie nasze wyniki z datą i sposobem pomiaru: `docs/METRYKI.md`.
 
@@ -96,4 +96,4 @@ Wyniki „niezmierzone” to miejsca, w których Wasz pomiar będzie pierwszym. 
 ## 6. Kontakt z zespołem
 
 Adres zespołu pokazuje formularz „Porozmawiaj z człowiekiem” w aplikacji; jest też w `konfiguracja.json` (`kontakt_email`).
-Gdy coś nie działa albo działa inaczej niż w PRD, napiszcie do nas na Teams: wersję (v1.0), godzinę, treść wiadomości i co się stało. Nie wpisujcie do czatu danych osobowych: rozmowy zapisują się w logach (z maskowaniem e-maili i numerów, usuwane po 30 dniach).
+Gdy coś nie działa albo działa inaczej niż w PRD, napiszcie do nas na Teams: wersję (v1.1), godzinę, treść wiadomości i co się stało. Nie wpisujcie do czatu danych osobowych: rozmowy zapisują się w logach (z maskowaniem e-maili i numerów, usuwane po 30 dniach).
