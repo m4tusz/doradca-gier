@@ -1,6 +1,6 @@
 """Wersja kodu zapisywana przy każdym wyniku testu z modelem (powtarzalność, ER 4.5).
 
-Zwraca skrócony numer commitu, np. „f5e4fc7”. Jeśli w śledzonych plikach są niezapisane zmiany, dopisuje „+zmiany”:
+Zwraca skrócony numer commitu, np. „65986fc”. Jeśli w śledzonych plikach są niezapisane zmiany, dopisuje „+zmiany”:
 taki wynik nie odpowiada dokładnie żadnemu commitowi. Wersję liczymy na początku uruchomienia, zanim skrypt zacznie
 zapisywać plik z wynikami.
 """
