@@ -47,7 +47,6 @@ Po wejściu poprawek z gałęzi `poprawki-po-testach` (po ewaluacji) trzeba powt
 
 | Wymaganie | Miara i cel | Jak zmierzyć | Kto |
 |---|---|---|---|
-| prompt A4 | przegląd oceny A4 kontra A3 przygotowanej przez AI 9.12.2026 (A3 lepsza w 4 pytaniach, A4 w 3, 3 remisy, 1 obie złe; zostaje A3) | przejrzeć ocenę w `testy/pracownia_promptu_Jakuby_A4.json` na stronie pracowni promptu | zespół |
 | US_004 | trafność 4–5 w ≥ 40 z 50 rozmów „wieczór po pracy”, ≥ 3 testerów pracujących | bez pomiaru z ludźmi: zespół nie prowadzi testów z użytkownikami (nie są wymagane na zajęciach); opisujemy to jako ograniczenie, a regułę może zmierzyć zespół oceniający (ER) | — |
 | US_027 (KPI) | odsetek ocen 4–5 i liczba rozmów bez oceny | ocena gwiazdkami jest w aplikacji, raport: `raport_logow.py`; bez testów z użytkownikami brak danych z prawdziwych rozmów | — |
 | US_029 | posiadana gra pierwsza w ≥ 9 z 10 rozmów | 8 rozmów z modelem już jest (wyżej); brakuje co najmniej 2 rozmów z posiadanymi grami | zespół |
@@ -57,5 +56,5 @@ Po wejściu poprawek z gałęzi `poprawki-po-testach` (po ewaluacji) trzeba powt
 ## Wyniki z prawdziwym modelem, które już są
 
 - Pracownia promptu, rundy 1–3: odpowiedzi modelu `openai/gpt-oss-120b` przez API Groq na 10–11 pytań
-  (`testy/pracownia_promptu_Jakuby*.json`). Ocena rundy 3 przygotowana przez AI, zespół ma ją przejrzeć.
-  Wyniki porównań: runda 2 A2 lepsza w 8 pytaniach z 11; runda 3 A3 lepsza w 5, A2 w 2, 3 remisy, 1 obie złe.
+  (`testy/pracownia_promptu_Jakuby*.json`). Oceny rund 3 i 4 przygotowało AI, zespół je przejrzał i potwierdził (9.12.2026).
+  Wyniki porównań: runda 2 A2 lepsza w 8 pytaniach z 11; runda 3 A3 lepsza w 5, A2 w 2, 3 remisy, 1 obie złe; runda 4 (`pracownia_promptu_Jakuby_A4.json`) A3 lepsza w 4, A4 w 3, 3 remisy, 1 obie złe, więc domyślna zostaje A3.

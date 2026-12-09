@@ -56,9 +56,9 @@ Spisane 5.12.2026 przez asystenta AI (Claude) na podstawie kodu, historii repozy
 
 ## ADR-08. Prompt A3 jako domyślny
 
-- **Kontekst:** pracownia promptu: runda 1 (A kontra B, wybrana A), runda 2 (A kontra A2, 8:1 dla A2), runda 3 po przeglądzie (A2 kontra A3 v2: A3 lepsza w 5 pytaniach, A2 w 2, 3 remisy, 1 obie złe; ocenę przygotowało AI, zespół ma ją przejrzeć).
+- **Kontekst:** pracownia promptu: runda 1 (A kontra B, wybrana A), runda 2 (A kontra A2, 8:1 dla A2), runda 3 po przeglądzie (A2 kontra A3 v2: A3 lepsza w 5 pytaniach, A2 w 2, 3 remisy, 1 obie złe), runda 4 (A3 kontra A4, krótsza A3 z poprawkami: A3 lepsza w 4, A4 w 3, 3 remisy, 1 obie złe). Oceny rund 3 i 4 przygotowało AI, zespół je przejrzał i potwierdził (9.12.2026).
 - **Decyzja:** domyślna wersja A3 (`prompty/prompt_A3.md`, zbudowana z pól kreatora pracowni w `testy/test_runda3.py`). Wersje A, A2 i B można wybrać w ustawieniach do porównań.
-- **Alternatywy:** zostać przy A2.
+- **Alternatywy:** zostać przy A2; przejść na A4 (odrzucone w rundzie 4: poprawia zmyślanie godzin i dzielenie na linie, ale odpowiedzi są dłuższe, a w pytaniu 4 poleca grę w innym nastroju).
 - **Konsekwencje:** pełny prompt testowy A3 z całym katalogiem ma ok. 7,5 tys. tokenów, na granicy limitu 8 tys. na minutę: każde dopisanie trzeba zrównoważyć skróceniem. Znane wady A3 v2 (dopisywanie „5 h tygodniowo”, kopiowanie przykładu) są w planie poprawek (Z8).
 
 ## ADR-09. Rozpoznanie z oceną pewności i reguły dialogu w kodzie (FR_001–FR_009)
