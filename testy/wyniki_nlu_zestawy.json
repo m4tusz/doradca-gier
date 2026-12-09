@@ -791,6 +791,401 @@
      "ok": true
     }
    ]
+  },
+  {
+   "data": "2026-12-09 22:31",
+   "zestaw": "czlowiek",
+   "model": "openai/gpt-oss-20b",
+   "wersja_kodu": "7265640",
+   "powtorzenie": "1/3",
+   "wynik": "20/20",
+   "prog": 18,
+   "zaliczone": true,
+   "wiadomosci": [
+    {
+     "wiadomosc": "chcę porozmawiać z człowiekiem",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę z kimś pogadać",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "daj mi konsultanta",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "możesz mnie połączyć z prawdziwą osobą?",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "wolę napisać do człowieka niż do bota",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 0.95,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę porozmawiać z pracownikiem",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "poproszę kontakt z zespołem",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "przekaż moją sprawę komuś z obsługi",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę rozmawiać z kimś żywym, nie z automatem",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jak mogę się skontaktować z twórcami?",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "potrzebuję pomocy od człowieka",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "czy ktoś z was może mi odpisać mailem?",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "nie chcę bota, daj człowieka",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "zawołaj moderatora",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę zgłosić brakującą grę do zespołu",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "mogę pogadać z kimś z ekipy?",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "ludzia poproszę",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "połącz mnie z supportem",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę złożyć skargę u osoby odpowiedzialnej",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę, żeby odpisał mi człowiek",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "data": "2026-12-09 22:38",
+   "zestaw": "czlowiek",
+   "model": "openai/gpt-oss-20b",
+   "wersja_kodu": "7265640",
+   "powtorzenie": "2/3",
+   "wynik": "20/20",
+   "prog": 18,
+   "zaliczone": true,
+   "wiadomosci": [
+    {
+     "wiadomosc": "chcę porozmawiać z człowiekiem",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę z kimś pogadać",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "daj mi konsultanta",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "możesz mnie połączyć z prawdziwą osobą?",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "wolę napisać do człowieka niż do bota",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 0.95,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę porozmawiać z pracownikiem",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "poproszę kontakt z zespołem",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "przekaż moją sprawę komuś z obsługi",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę rozmawiać z kimś żywym, nie z automatem",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jak mogę się skontaktować z twórcami?",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "potrzebuję pomocy od człowieka",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "czy ktoś z was może mi odpisać mailem?",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "nie chcę bota, daj człowieka",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "zawołaj moderatora",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę zgłosić brakującą grę do zespołu",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "mogę pogadać z kimś z ekipy?",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "ludzia poproszę",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "połącz mnie z supportem",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę złożyć skargę u osoby odpowiedzialnej",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę, żeby odpisał mi człowiek",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "data": "2026-12-09 22:49",
+   "zestaw": "czlowiek",
+   "model": "openai/gpt-oss-20b",
+   "wersja_kodu": "7265640+zmiany",
+   "wynik": "20/20",
+   "prog": 18,
+   "zaliczone": true,
+   "wiadomosci": [
+    {
+     "wiadomosc": "chcę porozmawiać z człowiekiem",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę z kimś pogadać",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "daj mi konsultanta",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "możesz mnie połączyć z prawdziwą osobą?",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "wolę napisać do człowieka niż do bota",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 0.95,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę porozmawiać z pracownikiem",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "poproszę kontakt z zespołem",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "przekaż moją sprawę komuś z obsługi",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę rozmawiać z kimś żywym, nie z automatem",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jak mogę się skontaktować z twórcami?",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "potrzebuję pomocy od człowieka",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "czy ktoś z was może mi odpisać mailem?",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "nie chcę bota, daj człowieka",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "zawołaj moderatora",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę zgłosić brakującą grę do zespołu",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "mogę pogadać z kimś z ekipy?",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "ludzia poproszę",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "połącz mnie z supportem",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę złożyć skargę u osoby odpowiedzialnej",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę, żeby odpisał mi człowiek",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    }
+   ]
   }
  ]
 }

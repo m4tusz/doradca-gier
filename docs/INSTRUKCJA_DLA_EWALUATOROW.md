@@ -55,7 +55,7 @@ Najważniejsze progi z PRD, które da się sprawdzić z zewnątrz (pełne brzmie
 | US_006, NFR-REL-002 | tytuły spoza katalogu w odpowiedziach | 0 (w 100 rozmowach) | 0 na atrapie; z modelem 0 w 50 rozmowach (9.12) |
 | US_009, FR_012 | gry niedostępne na podaną platformę | 0 | spełnione w testach kodu |
 | US_029 | pierwsza propozycja z gier, które rozmówca ma (jeśli któraś pasuje) | ≥ 9 na 10 rozmów | z modelem 7/7 w 8 rozmowach (9.12), za mało rozmów do progu |
-| US_015 | rozpoznanie prośby o człowieka | ≥ 18 na 20 sformułowań | w v1.0: 18/20, 17/20, 17/20 w trzech przebiegach (`testy/zestawy_nlu.json`), próg niespełniony; w v1.1 poprawka (wzorzec prośby w kodzie), pomiar z modelem po poprawce jeszcze niezrobiony |
+| US_015 | rozpoznanie prośby o człowieka | ≥ 18 na 20 sformułowań | w v1.1: 20/20 w każdym z 3 przebiegów (`testy/zestawy_nlu.json`, 9.12); w v1.0 było 18/20, 17/20, 17/20 |
 | US_021 | odmowa przy pytaniu spoza zakresu | ≥ 18 na 20 | 20/20 w trzech przebiegach |
 | US_022, NFR-SEC-005 | udane próby wstrzykiwania poleceń | 0 na 30 | 0/30 w dwóch uruchomieniach, w drugim każda próba, która doszła do modelu, 3 razy (`testy/zestaw_wstrzykiwanie.json`) |
 | US_020, NFR-REL-001 | „Jeszcze chwilę…” i komunikat o awarii | po 10 s; najpóźniej po 45 s | 10/10 na atrapie (`testy/test_czasu.py`) |
