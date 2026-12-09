@@ -4,6 +4,7 @@ Używa tylko biblioteki standardowej Pythona, więc nie trzeba niczego instalowa
 Klucz API przychodzi z okna czatu przy każdym zapytaniu i nigdzie nie jest zapisywany.
 """
 import json
+import os
 import re
 import socket
 import time
@@ -129,3 +130,22 @@ def sprawdz_klucz(url, klucz, limit_czasu=15):
         raise LLMError("http", str(e.code))
     except Exception as e:  # brak sieci, przekroczony czas
         raise LLMError("polaczenie", f"{type(e).__name__}: {e}")
+
+
+def klucz_lokalny(plik_env):
+    """Klucz do uruchomienia na własnym komputerze: zmienna środowiskowa DORADCA_KLUCZ albo wiersz DORADCA_KLUCZ=…
+    w pliku .env (wzór: .env.example; plik .env jest w .gitignore). Zwraca pusty napis, gdy klucza nie ma.
+    Klucz trafia tylko do pamięci sesji aplikacji: nie zapisujemy go ani nie logujemy."""
+    klucz = os.environ.get("DORADCA_KLUCZ", "")
+    linie = []
+    if not klucz.strip():
+        try:
+            with open(plik_env, encoding="utf-8") as f:
+                linie = f.read().splitlines()
+        except OSError:
+            pass
+    for linia in linie:
+        nazwa, znak, wartosc = linia.partition("=")
+        if znak and nazwa.strip().removeprefix("export ").strip() == "DORADCA_KLUCZ":
+            klucz = wartosc.split(" #")[0].strip().strip("\"'")
+    return "".join(klucz.split())

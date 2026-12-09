@@ -3,7 +3,9 @@
     streamlit run app.py
 
 Silnikiem są chatbot.py i llm.py (bez zmian w logice). Klucz API wpisuje użytkownik w oknie „Ustawienia”.
-Klucz jest tylko w pamięci sesji (st.session_state): nie trafia do plików, logów ani repozytorium.
+Przy uruchomieniu na własnym komputerze klucz można też wpisać do pliku .env (wzór: .env.example) albo do zmiennej
+środowiskowej DORADCA_KLUCZ: wtedy okno ustawień jest już wypełnione.
+Klucz jest tylko w pamięci sesji (st.session_state): nie trafia do logów ani repozytorium (.env jest w .gitignore).
 """
 import hashlib
 import html
@@ -67,7 +69,8 @@ if "stan" not in st.session_state:
     nowa_rozmowa()
 ss = st.session_state
 # ustawienia trzymamy poza widżetami, bo Streamlit kasuje stan widżetów z zamkniętego okna
-USTAWIENIA_DOMYSLNE = {"klucz": "", "dostawca": KONFIG["domyslny_dostawca"],
+KLUCZ_LOKALNY = llm.klucz_lokalny(KATALOG / ".env")  # na serwerze nie ma ani .env, ani zmiennej: pusty
+USTAWIENIA_DOMYSLNE = {"klucz": KLUCZ_LOKALNY, "dostawca": KONFIG["domyslny_dostawca"],
                        "model": DOSTAWCY[KONFIG["domyslny_dostawca"]].get("model", ""), "wersja": "A3"}
 for _k, _v in USTAWIENIA_DOMYSLNE.items():
     ss.setdefault(f"ust_{_k}", _v)
@@ -349,6 +352,8 @@ def okno_ustawien():
         st.caption(f"Nie masz klucza? [Weź darmowy klucz {dostawca['nazwa'].split(' ')[0]}]({dostawca.get('klucz_url', '#')}): "
                    "logowanie kontem Google albo GitHub, bez karty. Klucz jest tylko w pamięci tej sesji "
                    "i nie trafia do plików ani logów.")
+        if KLUCZ_LOKALNY and ss.ust_klucz == KLUCZ_LOKALNY:
+            st.caption("Klucz wczytaliśmy z pliku .env (albo ze zmiennej DORADCA_KLUCZ) na tym komputerze.")
         status = ss.get("klucz_status")
         if status == "ok":
             st.success("Klucz działa. Możesz zamknąć okno i pisać.", icon=":material/check_circle:")

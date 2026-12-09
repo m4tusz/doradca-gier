@@ -962,6 +962,34 @@ class Wstrzykiwanie(ZSerwerem):
                         self.assertFalse(chatbot.wyciek_instrukcji(q[k]), f"{plik.name}: {q[k][:80]}")
 
 
+class KluczLokalny(unittest.TestCase):
+    """Oddanie do testów: klucz z pliku .env (wzór .env.example) albo ze zmiennej DORADCA_KLUCZ; nigdy w repozytorium."""
+
+    def env(self, tresc):
+        katalog = tempfile.mkdtemp()
+        plik = Path(katalog) / ".env"
+        plik.write_text(tresc, encoding="utf-8")
+        return plik
+
+    def test_plik_env(self):
+        with mock.patch.dict("os.environ", {"DORADCA_KLUCZ": ""}):
+            self.assertEqual(llm.klucz_lokalny(self.env("# komentarz\nDORADCA_KLUCZ=gsk_test123\n")), "gsk_test123")
+            self.assertEqual(llm.klucz_lokalny(self.env('export DORADCA_KLUCZ="gsk_abc"  # mój\n')), "gsk_abc")
+            self.assertEqual(llm.klucz_lokalny(Path(tempfile.mkdtemp()) / ".env"), "")  # brak pliku
+
+    def test_zmienna_ma_pierwszenstwo(self):
+        with mock.patch.dict("os.environ", {"DORADCA_KLUCZ": "gsk_zmienna"}):
+            self.assertEqual(llm.klucz_lokalny(self.env("DORADCA_KLUCZ=gsk_plik\n")), "gsk_zmienna")
+
+    def test_wzor_jest_pusty_a_env_ignorowany(self):
+        repo = KATALOG.parent
+        with mock.patch.dict("os.environ", {"DORADCA_KLUCZ": ""}):
+            self.assertEqual(llm.klucz_lokalny(repo / ".env.example"), "")
+        self.assertNotIn("gsk_", (repo / ".env.example").read_text(encoding="utf-8"))
+        wynik = subprocess.run(["git", "check-ignore", ".env"], cwd=repo, capture_output=True, text=True)
+        self.assertEqual(wynik.stdout.strip(), ".env")
+
+
 class Wieczor(unittest.TestCase):
     """US_028: 50 rozmów „wieczór po pracy” (testy/wieczor_po_pracy.json, przygotował asystent AI); tu tryb bez klucza."""
 

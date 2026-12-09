@@ -1,31 +1,92 @@
 # Doradca gier
 
-Chatbot AI, który dobiera grę wideo do czasu, zmęczenia, nastroju, platformy i gustu rozmówcy.
+Chatbot AI, który dobiera grę wideo do czasu, zmęczenia, nastroju, platformy i gustu rozmówcy. Poleca wyłącznie gry z własnego katalogu (60 gier).
 Projekt zespołu Jakuby (Jakub Matuszewski, Jakub Mojski) na zajęcia „Systemy chatbot oparte na sztucznej inteligencji”, 2026/2027.
 
-## Aplikacja w internecie
+## Oddanie do testów: najważniejsze w skrócie
 
-**https://doradca-gier.streamlit.app** (Streamlit Community Cloud, darmowy plan, z tego repozytorium; aktualizuje się po każdym pushu na `main`).
+| | |
+| --- | --- |
+| **Repozytorium** | https://github.com/m4tusz/doradca-gier (publiczne, gałąź `main`). Testowaną wersję wyznacza numer commitu. |
+| **Platforma i model** | Groq, darmowy plan, API zgodne z OpenAI (`https://api.groq.com/openai/v1`). Odpowiedzi pisze `openai/gpt-oss-120b`, intencje rozpoznaje `openai/gpt-oss-20b`. |
+| **Klucz API** | Nie ma go w kodzie ani w repozytorium. Wpisuje się go w oknie aplikacji („Wpisz klucz” albo „Ustawienia” → „Klucz API”) albo w pliku `.env` według wzoru `.env.example` (szczegóły niżej). Darmowy klucz: https://console.groq.com/keys |
+| **Baza danych** | `dane/katalog_gier.json`: katalog 60 gier opracowany przez zespół, bez danych osobowych (szczegóły niżej). |
+| **Prompt systemowy** | `prompty/prompt_A3.md` (domyślny; w miejsce `{{informacje}}` program wstawia gry wybrane z katalogu); rozpoznawanie intencji: `prompty/nlu.md`. Pełny prompt z katalogiem do testów bez aplikacji: `prompty/prompt_A3_pelny_do_testu.md`. |
+| **Narzędzia** | Chatbot nie wykonuje działań poza odpowiadaniem: nie wysyła e-maili, nie zapisuje rezerwacji, model nie wywołuje funkcji (szczegóły niżej). |
+| **Wersja w internecie** | https://doradca-gier.streamlit.app (ta sama wersja kodu co w `main`; każdy wpisuje własny klucz). |
+| **PRD** | osobny plik na kanale zespołu w Teams. Materiały, z których powstaje: `docs/`. |
 
-- Każdy użytkownik wpisuje własny darmowy klucz Groq: przycisk „Ustawienia” u góry, link „Weź darmowy klucz Groq”. Na serwerze nie ma żadnego klucza.
+## Jak uruchomić krok po kroku
+
+1. Zainstaluj Pythona 3.10 lub nowszego (https://www.python.org). Sprawdzisz to w terminalu: `python3 --version` (Windows: `python --version`).
+2. Pobierz projekt i wejdź do jego folderu:
+
+   ```
+   git clone https://github.com/m4tusz/doradca-gier.git
+   cd doradca-gier
+   ```
+
+3. Zainstaluj bibliotekę Streamlit (jedyna zależność; rdzeń chatbota używa tylko biblioteki standardowej Pythona):
+
+   ```
+   python3 -m pip install -r requirements.txt
+   ```
+
+   Windows: `python -m pip install -r requirements.txt`.
+4. Wpisz klucz API, jednym z dwóch sposobów:
+   - **plik `.env`:** skopiuj wzór (`cp .env.example .env`, Windows: `copy .env.example .env`), otwórz `.env` w edytorze tekstu i wpisz klucz po znaku `=`, np. `DORADCA_KLUCZ=gsk_...`. Plik `.env` jest w `.gitignore`, więc klucz nie trafi do repozytorium;
+   - **w oknie aplikacji:** pomiń ten krok i wklej klucz po uruchomieniu (krok 6).
+5. Uruchom aplikację:
+
+   ```
+   python3 -m streamlit run app.py
+   ```
+
+   Windows: `python -m streamlit run app.py`. Przeglądarka otworzy http://localhost:8501.
+6. Jeśli klucz nie jest w `.env`: kliknij „Wpisz klucz” (albo „Ustawienia” w lewym górnym rogu), wklej klucz i kliknij „Gotowe”. Aplikacja od razu sprawdza klucz; zły klucz daje komunikat bez szczegółów technicznych.
+7. Napisz, ile masz czasu, na czym grasz i jak się czujesz, np. „mam godzinę po pracy, gram na PC, jestem zmęczony”, albo użyj kafelków „Szybki start”.
+
+Zatrzymanie: Ctrl+C w terminalu. Klucz jest tylko w pamięci sesji aplikacji: nie zapisujemy go w logach ani w żadnym pliku.
+Co chatbot umie, czego celowo nie robi i jakie ma ograniczenia: `docs/INSTRUKCJA_DLA_EWALUATOROW.md`.
+
+## Baza danych (katalog gier)
+
+`dane/katalog_gier.json` to jedyne źródło wiedzy chatbota o grach (`dane/katalog_gier.csv` to kopia do podglądu w Excelu; chatbot jej nie czyta).
+Zawiera 60 gier: prawdziwe tytuły (chatbot ma polecać gry, które naprawdę istnieją, US_006) z opisem opracowanym przez zespół z pomocą AI.
+Fakty (rok, platformy, długość przejścia) pochodzą z HowLongToBeat i sklepów, a tempo, skupienie, przyjazność dla początkujących, długość sesji i nastrój to ocena zespołu według skali opisanej w polu `meta` pliku.
+**W bazie nie ma żadnych osób, adresów, numerów ani kont użytkowników.** Dane o rozmowach powstają dopiero w trakcie działania, w folderze `logi/` (z zamaskowanymi adresami e-mail i numerami telefonów, usuwane po 30 dniach, poza repozytorium).
+
+**Rekord testowy.** Żeby dopisać własną grę, dodaj na końcu listy `"gry"` w `dane/katalog_gier.json` obiekt z tymi samymi polami co pozostałe gry i uruchom aplikację ponownie (Ctrl+C, potem `python3 -m streamlit run app.py`). Przykład wymyślonej gry:
+
+```json
+{"id": "G061", "tytul": "Latarnia we Mgle", "rok": 2026, "gatunek": "logiczna, przygodowa",
+ "platformy": ["PC", "Switch"], "tryb": ["single"], "dlugosc_glowna_h": 4, "dlugosc_pelna_h": 6, "bez_konca": false,
+ "sesja_min": 30, "przerwanie": true, "tempo": 1, "skupienie": 2, "dla_poczatkujacych": 1, "nastroj": ["odprezenie"],
+ "opis": "Gra testowa: zapalasz latarnie na wyspie i rozwiązujesz proste zagadki.",
+ "zrodlo_dlugosci": "", "dlugosc_sprawdzona": false}
+```
+
+Wartości pól: `platformy` z listy PC, PlayStation, Xbox, Switch, Mobile; `tryb`: single, co-op, multiplayer; `tempo`, `skupienie`, `dla_poczatkujacych`: 1–3 (1 = spokojne, da się grać zmęczonym, przyjazna początkującym);
+`nastroj`: odprezenie, wciagniecie, wyzwanie, emocje, smiech, rywalizacja; `sesja_min`: typowa sesja w minutach. Gra bez okładki dostaje okładkę zastępczą.
+Po ponownym uruchomieniu chatbot rozpoznaje tytuł („Latarnia we Mgle, ile trwa?”), a przy prośbie „mam pół godziny, gram na Switchu, chcę coś logicznego na odprężenie” dobór stawia ją wśród trzech propozycji (sprawdzone na świeżej kopii repozytorium 9.12.2026; na Switchu jest więcej spokojnych gier, więc przy innych prośbach może nie trafić do pierwszej trójki).
+
+## Narzędzia: co chatbot robi poza odpowiadaniem
+
+Model językowy tylko rozpoznaje intencje i pisze tekst odpowiedzi. Nie wywołuje funkcji i nie ma dostępu do internetu. Gry wybiera zwykły kod z katalogu, a walidator sprawdza, czy model polecił tylko te gry.
+Poza tekstem aplikacja:
+- zapisuje lokalnie logi rozmów, ocen gwiazdkowych i zgłoszeń w `logi/*.jsonl` (bez klucza; adresy e-mail i numery telefonów zamaskowane; wpisy starsze niż 30 dni usuwane);
+- przy „Porozmawiaj z człowiekiem” przygotowuje treść wiadomości do zespołu i otwiera program pocztowy użytkownika (link `mailto:`). **Wiadomość wysyła sam użytkownik ze swojej poczty**; aplikacja nie wysyła e-maili;
+- pozwala pobrać listę gier z „półki” jako plik .txt;
+- pokazuje okładki gier, które przeglądarka ładuje ze sklepu Steam, i link do strony gry.
+
+## Wersja w internecie
+
+**https://doradca-gier.streamlit.app** (Streamlit Community Cloud, darmowy plan; aktualizuje się po każdym pushu na `main`).
+- Na serwerze nie ma żadnego klucza: każdy wpisuje własny („Wpisz klucz”).
 - Aplikacja zasypia po ok. 12 godzinach bez ruchu. Pierwsze otwarcie po przerwie trwa do minuty (przycisk „Yes, get this app back up”).
 - Logi rozmów na serwerze są tymczasowe: znikają przy każdym restarcie aplikacji.
 
-## Jak uruchomić
-
-1. Zainstaluj Pythona 3.10 lub nowszego (python.org). Sprawdzisz to w terminalu poleceniem `python --version`.
-2. Weź darmowy klucz API od Groq: https://console.groq.com/keys (logowanie kontem Google albo GitHub, bez karty płatniczej).
-3. Otwórz terminal w folderze `doradca_gier` i wpisz:
-
-   ```
-   pip install -r requirements.txt
-   streamlit run app.py
-   ```
-
-4. W przeglądarce otworzy się okno czatu (http://localhost:8501). Kliknij „Ustawienia” w lewym górnym rogu (albo „Wpisz klucz”), wklej klucz i kliknij „Gotowe”. Potem napisz, ile masz czasu i na czym grasz.
-
-Zatrzymanie: Ctrl+C w terminalu.
-
+## Dla zespołu: testy i narzędzia deweloperskie
 
 ### Test bez klucza (fałszywy model)
 
@@ -35,7 +96,7 @@ Tryby atrapy (`--tryb`): `ok`, `zly_tytul`, `zawsze_zly`, `awaria`, `limit_raz`,
 
 ### Testy automatyczne
 
-Przed każdym commitem: `python testy/test_automatyczne.py` (140 testów na atrapie, bez klucza, kilka sekund). Dobór gier na 50 rozmowach „wieczór po pracy”: `python testy/ocena_wieczor.py`. Kontrast kolorów: `python testy/kontrast.py`. Czasy odpowiedzi i oceny z logów: `python testy/raport_logow.py`.
+Przed każdym commitem: `python testy/test_automatyczne.py` (144 testy na atrapie, bez klucza, kilka sekund). Dobór gier na 50 rozmowach „wieczór po pracy”: `python testy/ocena_wieczor.py`. Kontrast kolorów: `python testy/kontrast.py`. Czasy odpowiedzi i oceny z logów: `python testy/raport_logow.py`.
 
 ### Czasy oczekiwania (US_020)
 
@@ -69,7 +130,8 @@ Jedna wiadomość to zwykle 2 wywołania modelu.
 | `dziennik.py` | zapis logów z maskowaniem danych osobowych i usuwaniem wpisów po 30 dniach |
 | `chatbot.py` | rdzeń chatbota: strażnicy, sloty, dobór gier, walidator, gotowe teksty |
 | `llm.py` | połączenie z modelem przez API zgodne z OpenAI |
-| `konfiguracja.json` | dostawcy modeli, adres e-mail zespołu (do uzupełnienia), okres przechowywania logów |
+| `konfiguracja.json` | dostawcy modeli, adres e-mail zespołu, okres przechowywania logów |
+| `.env.example` | wzór pliku `.env` z pustym miejscem na klucz API (`.env` jest w `.gitignore`) |
 | `dane/katalog_gier.json` | katalog 60 gier ze skalą (też jako `.csv` do Excela) |
 | `prompty/` | prompt systemowy A, B, A2 i A3 (z kreatora pracowni; domyślny A3), prompt rozpoznawania, pełne wersje do testu |
 | `testy/` | testy automatyczne (`test_automatyczne.py`), czasy (`test_czasu.py`), atrapa modelu, test rozpoznawania kluczem (`test_nlu_zestawy.py`), wstrzykiwanie poleceń (`test_wstrzykiwanie.py`, 30 prób), 50 rozmów „wieczór po pracy” (`ocena_wieczor.py`), runda 4 promptu (`test_runda4.py`), kontrast (`kontrast.py`), raport z logów (`raport_logow.py`), skrypty pracowni promptu (rundy 1–3) |
@@ -101,8 +163,7 @@ Według zestawienia z października 2026: 30 zapytań na minutę, 1000 na dzień
 ## Przed publikacją (np. GitHub, LinkedIn)
 
 - Usuń folder `logi/`. Jest też w `.gitignore`.
-- Wpisz adres zespołu w `konfiguracja.json` (`kontakt_email`).
-- Nie wklejaj klucza API do żadnego pliku.
+- Nie wklejaj klucza API do żadnego pliku poza `.env` (który jest w `.gitignore`). Sprawdzenie: `git log -p | grep -i gsk_` nie zwraca nic.
 
 ## Użycie AI w projekcie
 
