@@ -1,6 +1,6 @@
 """Czwarta runda „Pracowni promptu systemowego”: A3 (z rundy 3) kontra A4.
 
-A4 to A3 z poprawkami z oceny rundy 3 (CLAUDE.md, zadanie Z8), bez wydłużania promptu (limit 8 tys. tokenów na minutę):
+A4 to A3 z poprawkami z oceny rundy 3, bez wydłużania promptu (limit 8 tys. tokenów na minutę):
 1. tygodnie liczymy tylko wtedy, gdy rozmówca sam poda czas tygodniowy (A3 dopisywała „przy 5 h tygodniowo”, pytania 2 i 5),
    a zasada 9 jest krótsza (jeden przykład zamiast dwóch);
 2. przy grze spoza bazy zawsze propozycja zgłoszenia jej zespołowi (pytanie 5);

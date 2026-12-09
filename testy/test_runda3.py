@@ -266,7 +266,7 @@ def main():
             time.sleep(a.przerwa)
     zapisz()
     print(f"\nGotowe: {plik}. Wczytajcie go na stronie pracowni (zakładka „Kreator”, przycisk „Wczytaj plik JSON”) "
-          "i oceńcie odpowiedzi w zakładce „Test i wnioski”. Prowadząca chce zobaczyć co najmniej pytania 4, 8 i 9.")
+          "i oceńcie odpowiedzi w zakładce „Test i wnioski”. Oceńcie co najmniej pytania 4, 8 i 9.")
 
 
 if __name__ == "__main__":

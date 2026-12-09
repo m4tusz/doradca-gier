@@ -1,7 +1,7 @@
 # Macierz śledzenia wymagań (materiał do PRD 6.4 i ER 3.1)
 
 Stan na 5.12.2026. Każde wymaganie: gdzie jest w kodzie, który test je sprawdza i jaki ma stan. Aktualizujemy przy każdej zmianie.
-Stany jak w `PRZEGLAD_ZGODNOSCI.md`: ✅ spełnione i sprawdzone · ⚠️ częściowo albo bez pomiaru reguły liczbowej · ❌ brak · — poza tą wersją.
+Stany: ✅ spełnione i sprawdzone · ⚠️ częściowo albo bez pomiaru reguły liczbowej · ❌ brak · — poza tą wersją.
 Przygotował asystent AI (Claude) na podstawie kodu i testów; zespół powinien przejrzeć.
 
 Skróty testów:
@@ -12,7 +12,7 @@ Skróty testów:
 - **K** = `testy/kontrast.py`, **RL** = `testy/raport_logow.py`,
 - **R** = test ręczny w oknie aplikacji.
 
-## Historyjki użytkownika (załącznik A CLAUDE.md)
+## Historyjki użytkownika
 
 | ID | Prio, sprint | Wymaganie (skrót) | Gdzie w kodzie | Test | Stan | Czego brakuje |
 |---|---|---|---|---|---|---|
@@ -95,7 +95,7 @@ Skróty testów:
 | FR_008 frustracja → przyznać błąd, poprawić, kontakt | `sygnaly_frustracji`, `T["frustracja_*"]` | TA `test_fr008…`, `test_e21…` | ✅ |
 | FR_009 problemowe granie w prośbie → najpierw wsparcie | `sygnaly_problemu`, `T["problem_w_prosbie"]` | TA `test_fr009…` (3 testy) | ✅ |
 
-## Wymagania prowadzącej (CLAUDE.md, punkt 3)
+## Wymagania projektu
 
 | Wymóg | Gdzie | Test | Stan |
 |---|---|---|---|

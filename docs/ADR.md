@@ -14,14 +14,14 @@ Spisane 5.12.2026 przez asystenta AI (Claude) na podstawie kodu, historii repozy
 
 ## ADR-02. Groq (darmowy plan) i dwa modele: 20b do rozpoznania, 120b do odpowiedzi
 
-- **Kontekst:** wymóg prowadzącej: tylko darmowe modele. Darmowy plan Groq ma osobny limit dla każdego modelu (8 tys. tokenów i 30 zapytań na minutę).
+- **Kontekst:** wymaganie projektu: tylko darmowe modele. Darmowy plan Groq ma osobny limit dla każdego modelu (8 tys. tokenów i 30 zapytań na minutę).
 - **Decyzja:** rozpoznanie intencji (krótki JSON) robi `openai/gpt-oss-20b`, odpowiedź pisze `openai/gpt-oss-120b`. Oba z `reasoning_effort: low`.
 - **Alternatywy:** jeden model do wszystkiego (dwa zapytania na wiadomość z jednego limitu, szybciej wyczerpany); OpenRouter (jest w konfiguracji jako zapasowy dostawca, bez domyślnego modelu).
 - **Konsekwencje:** dwa limity zamiast jednego; tańsze i szybsze rozpoznanie. Zależność od jednego dostawcy: zmiana modelu wymaga ponownego testu promptu (te same 11 pytań).
 
 ## ADR-03. Architektura hybrydowa: dobór gier w kodzie, model tylko pisze
 
-- **Kontekst:** chatbot ma polecać wyłącznie gry z własnego katalogu (wymóg prowadzącej) i nie może zmyślać. Modele językowe chętnie polecają gry spoza listy.
+- **Kontekst:** chatbot ma polecać wyłącznie gry z własnego katalogu (wymaganie projektu) i nie może zmyślać. Modele językowe chętnie polecają gry spoza listy.
 - **Decyzja:** kod filtruje i układa ranking gier (`dobierz`), a model dostaje tylko 6 wybranych gier jako „Zatwierdzone informacje”. Trudne sytuacje (poza zakresem, prośba o człowieka, pytanie o AI, problem z graniem, gra dla grupy) obsługują gotowe teksty w kodzie.
 - **Alternatywy:** cały katalog w prompcie i wybór przez model (prompt ok. 7,5 tys. tokenów, na granicy limitu; wybór niepowtarzalny i trudny do sprawdzenia); RAG z bazą wektorową (zbędny przy 60 grach).
 - **Konsekwencje:** reguły typu „platforma to twardy filtr” i „posiadane gry pierwsze” da się sprawdzić testem automatycznym; krótszy prompt; model nie zobaczy gry, której kod nie wybrał.
@@ -35,14 +35,14 @@ Spisane 5.12.2026 przez asystenta AI (Claude) na podstawie kodu, historii repozy
 
 ## ADR-05. Budżet 45 s na wiadomość i „Jeszcze chwilę…” po 10 s
 
-- **Kontekst:** uwaga prowadzącej z 2.12.2026: dwa różne czasy awarii (US_020 i NFR). Wybraliśmy jeden zestaw: 10 s i 45 s.
+- **Kontekst:** wniosek z przeglądu z 2.12.2026: dwa różne czasy awarii (US_020 i NFR). Wybraliśmy jeden zestaw: 10 s i 45 s.
 - **Decyzja:** cała odpowiedź (rozpoznanie, odpowiedź, poprawka, czekanie na limit) ma 45 s; liczy się w osobnym wątku na kopii stanu. Po 10 s okno pokazuje „Jeszcze chwilę…”, po 45 s komunikat o awarii z przyciskiem do zespołu. Krótki limit (≤ 25 s) program przeczekuje w budżecie, dłuższy od razu zgłasza z czasem oczekiwania.
 - **Alternatywy:** osobne limity czasu dla każdego zapytania (suma mogła przekroczyć 45 s).
 - **Konsekwencje:** `testy/test_czasu.py`: 10/10 w każdym trybie atrapy. Przerwana odpowiedź nie zmienia stanu rozmowy.
 
 ## ADR-06. Klucz API od użytkownika, tylko w pamięci sesji
 
-- **Kontekst:** wymóg prowadzącej: klucz wpisuje użytkownik, nigdy w kodzie ani w repozytorium.
+- **Kontekst:** wymaganie projektu: klucz wpisuje użytkownik, nigdy w kodzie ani w repozytorium.
 - **Decyzja:** pole „Klucz API” w oknie ustawień; klucz jest w `session_state` tej sesji, nie trafia do logów ani plików. Na serwerze Streamlit Cloud nie ma żadnego klucza (brak „secrets”). Testy z prawdziwym modelem czytają klucz ze zmiennej środowiskowej wpisanej bez wyświetlania (`read -rs`).
 - **Alternatywy:** klucz zespołu w sekretach Streamlit Cloud (łamie wymóg; wspólny limit dla wszystkich testerów).
 - **Konsekwencje:** każdy tester potrzebuje własnego darmowego klucza Groq (instrukcja dla ewaluatorów). Test automatyczny sprawdza, że w plikach i historii repozytorium nie ma klucza Groq.
@@ -56,7 +56,7 @@ Spisane 5.12.2026 przez asystenta AI (Claude) na podstawie kodu, historii repozy
 
 ## ADR-08. Prompt A3 jako domyślny
 
-- **Kontekst:** pracownia promptu: runda 1 (A kontra B, wybrana A), runda 2 (A kontra A2, 8:1 dla A2), runda 3 po uwagach prowadzącej (A2 kontra A3 v2: A3 lepsza w 5 pytaniach, A2 w 2, 3 remisy, 1 obie złe; ocenę przygotowało AI, zespół ma ją przejrzeć).
+- **Kontekst:** pracownia promptu: runda 1 (A kontra B, wybrana A), runda 2 (A kontra A2, 8:1 dla A2), runda 3 po przeglądzie (A2 kontra A3 v2: A3 lepsza w 5 pytaniach, A2 w 2, 3 remisy, 1 obie złe; ocenę przygotowało AI, zespół ma ją przejrzeć).
 - **Decyzja:** domyślna wersja A3 (`prompty/prompt_A3.md`, zbudowana z pól kreatora pracowni w `testy/test_runda3.py`). Wersje A, A2 i B można wybrać w ustawieniach do porównań.
 - **Alternatywy:** zostać przy A2.
 - **Konsekwencje:** pełny prompt testowy A3 z całym katalogiem ma ok. 7,5 tys. tokenów, na granicy limitu 8 tys. na minutę: każde dopisanie trzeba zrównoważyć skróceniem. Znane wady A3 v2 (dopisywanie „5 h tygodniowo”, kopiowanie przykładu) są w planie poprawek (Z8).
@@ -70,14 +70,14 @@ Spisane 5.12.2026 przez asystenta AI (Claude) na podstawie kodu, historii repozy
 
 ## ADR-10. Publiczny adres aplikacji (Streamlit Community Cloud)
 
-- **Kontekst:** prowadząca nie wymaga publicznego linku (formatki i przewodniki PRD i ER tego nie mówią). Inne zespoły będą jednak testować naszego chatbota (red teaming 13.01, ewaluacja 20.01 i 27.01).
+- **Kontekst:** projekt nie wymaga publicznego linku (formatki i przewodniki PRD i ER tego nie mówią). Inne zespoły będą jednak testować naszego chatbota (red teaming 13.01, ewaluacja 20.01 i 27.01).
 - **Decyzja:** wdrożenie z publicznego repozytorium na Streamlit Community Cloud: https://doradca-gier.streamlit.app. Decyzja zespołu, dodatkowo do wymagań.
 - **Alternatywy:** uruchamianie lokalne przez każdy oceniający zespół (instalacja Pythona, ryzyko innej wersji).
 - **Konsekwencje:** aplikacja usypia po ok. 12 h bez ruchu (przed pokazem i red teamingiem trzeba ją obudzić); serwery poza UE; dysk nietrwały (logi znikają przy restarcie, więc pomiary z logów robimy lokalnie).
 
 ## ADR-11. Gra dla grupy poza zakresem tej wersji
 
-- **Kontekst:** US_030 ma priorytet W (nie tym razem). Uwaga prowadzącej R1-1: przy prośbie o grę dla grupy chatbot ma powiedzieć, że tego nie robi.
+- **Kontekst:** US_030 ma priorytet W (nie tym razem). Wniosek z przeglądu (R1-1): przy prośbie o grę dla grupy chatbot ma powiedzieć, że tego nie robi.
 - **Decyzja:** model rozpoznający zwraca `z_kims` i `liczba_osob`; gdy gra ma więcej niż 2 osoby albo liczba nie jest podana, chatbot odpowiada gotowym tekstem i proponuje dobór dla jednej osoby. Gra we dwoje zostaje (gry co-op z katalogu).
 - **Alternatywy:** polecać gry wieloosobowe z katalogu (bez sprawdzenia liczby graczy, bo katalog jej nie ma).
 - **Konsekwencje:** zgodność z backlogiem; rozpoznanie liczby osób przez model trzeba sprawdzić kluczem.
@@ -100,7 +100,7 @@ Spisane 5.12.2026 przez asystenta AI (Claude) na podstawie kodu, historii repozy
 
 - **Kontekst:** ocena rundy 3 wskazała błędy A3 v2 (zgadywanie czasu tygodniowego, dzielenie na linie, brak propozycji zgłoszenia, przepisywanie przykładu). Wyniki rundy 3 muszą zostać powtarzalne (te same pola dają ten sam prompt).
 - **Decyzja:** A4 = pola A3 z czterema zmianami (`testy/test_runda4.py`), krótsza od A3 o ok. 250 znaków (limit 8 tys. tokenów na minutę). A3 zostaje domyślna, dopóki zespół nie oceni rundy 4; A4 można wybrać w ustawieniach.
-- **Alternatywy:** poprawić A3 w miejscu (zniszczyłoby zgodność z plikiem rundy 3 oddanym prowadzącej).
+- **Alternatywy:** poprawić A3 w miejscu (zniszczyłoby zgodność z zapisanym plikiem rundy 3).
 - **Konsekwencje:** jedna wersja więcej do utrzymania; decyzja o domyślnej wersji zależy od rundy 4 (klucz zespołu, ok. 12 minut).
 
 ## ADR-15. Remisy w rankingu: najpierw gry ze sprawdzoną długością

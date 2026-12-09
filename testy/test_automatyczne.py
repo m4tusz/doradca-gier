@@ -86,7 +86,7 @@ class ZSerwerem(unittest.TestCase):
 
 
 class FR(ZSerwerem):
-    """FR_001–FR_009 z Pracowni intencji (CLAUDE.md, załącznik D)."""
+    """FR_001–FR_009 z Pracowni intencji."""
 
     def test_fr001_niska_pewnosc_prosi_o_doprecyzowanie(self):
         w = self.napisz("niejasne mam godzinę, gram na PC")
@@ -185,7 +185,7 @@ class FR(ZSerwerem):
 
 
 class Szablony(unittest.TestCase):
-    """Konwencje z CLAUDE.md (punkt 7): forma „my”, bez form zależnych od płci, bez emotikonów."""
+    """Konwencje tekstów: forma „my”, bez form zależnych od płci, bez emotikonów."""
 
     ZAKAZANE = re.compile(r"\b\w+(łeś|łaś|łbyś|łabyś)\b|\b(zmęczony|zmęczona|gotowy|gotowa)\b|"
                           r"\b(mogę|pomogę|polecę|pomagam|nie wiem|jestem)\b", re.IGNORECASE)
@@ -1018,7 +1018,7 @@ class Wieczor(unittest.TestCase):
 
 
 class ZalacznikE(ZSerwerem):
-    """Pytania testowe z załącznika E (CLAUDE.md) tam, gdzie zachowanie zależy od kodu, a nie od modelu.
+    """Pytania testowe z pracowni danych (37) tam, gdzie zachowanie zależy od kodu, a nie od modelu.
 
     Wynik rozpoznania (NLU) jest podany tak, jak powinien go zwrócić model według prompty/nlu.md; sprawdzamy, co kod
     robi dalej (szablony, dobór kandydatów, walidator). Jakość tekstu modelu sprawdza pracownia promptu (test_runda3.py).

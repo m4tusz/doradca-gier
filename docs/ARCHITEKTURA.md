@@ -141,10 +141,10 @@ Sprawdzenie klucza w oknie ustawień (`llm.sprawdz_klucz`), bez zużywania token
 
 | Usługa | Do czego | Dane wysyłane | Uwagi |
 |---|---|---|---|
-| Groq (darmowy plan) | rozpoznanie i odpowiedź modelu | treść rozmowy (ostatnie wiadomości), prompt, opisy gier; klucz użytkownika | bez płatnych usług (wymóg prowadzącej); serwery poza UE; klucz wpisuje użytkownik |
+| Groq (darmowy plan) | rozpoznanie i odpowiedź modelu | treść rozmowy (ostatnie wiadomości), prompt, opisy gier; klucz użytkownika | bez płatnych usług (wymaganie projektu); serwery poza UE; klucz wpisuje użytkownik |
 | Steam (store.steampowered.com) | link „Strona gry” na karcie (56 gier); 4 pozostałe gry mają link do oficjalnej strony (Nintendo, minecraft.net) | link otwiera się w nowej karcie (`rel="noopener noreferrer"`) | adresy sprawdzone 5.12.2026 |
 | Steam (shared.akamai.steamstatic.com) | okładki gier na kartach i półce | przeglądarka pobiera obrazek (adres IP użytkownika trafia do Steama) | tylko obrazki `header.jpg`; brak okładki → okładka zastępcza |
-| Streamlit Community Cloud | publiczny adres https://doradca-gier.streamlit.app | cały ruch aplikacji | darmowy plan; aktualizacja po każdym pushu na `main`; usypia po ok. 12 h bez ruchu; dysk nietrwały; serwery poza UE. Publiczny link to decyzja zespołu, nie wymóg prowadzącej |
+| Streamlit Community Cloud | publiczny adres https://doradca-gier.streamlit.app | cały ruch aplikacji | darmowy plan; aktualizacja po każdym pushu na `main`; usypia po ok. 12 h bez ruchu; dysk nietrwały; serwery poza UE. Publiczny link to decyzja zespołu, nie wymaganie projektu |
 | GitHub | repozytorium https://github.com/m4tusz/doradca-gier (publiczne) | kod, bez kluczy i logów | źródło dla Streamlit Cloud |
 | Poczta użytkownika (`mailto:`) | przekazanie sprawy zespołowi | e-mail wysyła użytkownik ze swojej poczty: opis, rozmowa po maskowaniu (za zgodą), opcjonalnie adres do odpowiedzi | aplikacja sama nie wysyła e-maili; adres zespołu w `konfiguracja.json` (`kontakt_email`, do uzupełnienia) |
 | HowLongToBeat | źródło długości gier w katalogu | nic (dane przepisane ręcznie do katalogu) | tylko liczby godzin, bez tekstów |

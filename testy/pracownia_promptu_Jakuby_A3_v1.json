@@ -129,7 +129,7 @@
     "max": "500",
     "model": "openai/gpt-oss-120b"
    },
-   "hipoteza": "A2 to wersja A z poprawkami po pierwszym teście i uwagach prowadzącej: przykład z grą spoza bazy wskazuje podobną grę z bazy, przy problemie z graniem chatbot podaje sprawdzony kontakt do Centrum Wsparcia zamiast przycisku, gry posiadane idą na pierwsze miejsce, chatbot poleca grę zamiast samego dopytywania, a odmowy są w formie „my”. Wersje różnią się w kilku częściach naraz, bo nie szukamy tu jednej przyczyny, tylko sprawdzamy, czy A2 spełnia wymagania UX-01…UX-10 na tych samych pytaniach. Przykłady w A2 celowo nie powtarzają pytań testowych (w A przykłady były prawie takie same jak pytania 1 i 5, więc odpowiedzi je kopiowały); przykład z grą spoza bazy pokazuje ten sam wzór, który prowadząca chciała zobaczyć przy Wiedźminie 4: wskazanie podobnej gry z bazy. Ton zostaje jak w A.",
+   "hipoteza": "A2 to wersja A z poprawkami po pierwszym teście i przeglądzie: przykład z grą spoza bazy wskazuje podobną grę z bazy, przy problemie z graniem chatbot podaje sprawdzony kontakt do Centrum Wsparcia zamiast przycisku, gry posiadane idą na pierwsze miejsce, chatbot poleca grę zamiast samego dopytywania, a odmowy są w formie „my”. Wersje różnią się w kilku częściach naraz, bo nie szukamy tu jednej przyczyny, tylko sprawdzamy, czy A2 spełnia wymagania UX-01…UX-10 na tych samych pytaniach. Przykłady w A2 celowo nie powtarzają pytań testowych (w A przykłady były prawie takie same jak pytania 1 i 5, więc odpowiedzi je kopiowały); przykład z grą spoza bazy pokazuje ten sam wzór, oczekiwany przy Wiedźminie 4: wskazanie podobnej gry z bazy. Ton zostaje jak w A.",
    "ton": [
     4,
     2,

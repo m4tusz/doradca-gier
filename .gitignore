@@ -10,3 +10,8 @@ __pycache__/
 .DS_Store
 # wyniki testów z prawdziwym modelem
 testy/wyniki_testu.csv
+# pliki robocze zespołu i narzędzi (zostają lokalnie, nie trafiają do repozytorium)
+CLAUDE.md
+PRZEGLAD_ZGODNOSCI.md
+.claude/
+.Rhistory
