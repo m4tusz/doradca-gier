@@ -1,12 +1,11 @@
-# PRD: Doradca gier (szkic do przeniesienia do formatki)
+# PRD: Doradca gier (szkic, wersja 0.1)
 
-> **Jak używać tego pliku.** To szkic PRD według formatki PRD (`PRD_formatka.docx`, sekcje 1–11), złożony 9.12.2026 przez asystenta AI (Claude) z materiałów w repozytorium: historyjek, wymagań i wyników z pracowni, kodu, testów i plików `docs/`.
+> To szkic PRD według formatki PRD (`PRD_formatka.docx`, sekcje 1–11), złożony 9.12.2026 przez asystenta AI (Claude) z materiałów w repozytorium: historyjek, wymagań i wyników z pracowni, kodu, testów i plików `docs/`.
 > Każda liczba pochodzi z pliku albo z pomiaru, który podajemy. Niczego tu nie zmyślono. Brakujących danych nie wpisano.
 > - **[DO UZUPEŁNIENIA]**: informacja, której nie ma w materiałach (np. wyniki rozmów z ludźmi).
 > - **[DO DECYZJI ZESPOŁU]**: propozycja asystenta AI, którą zespół musi zatwierdzić albo zmienić.
 >
-> Dokument Word powstaje w rozmowie na claude.ai: wklej tam ten plik razem z formatką. Nazwa pliku do oddania: `02_Jakuby_PRD.docx`.
-> Po oddaniu PRD stanie się źródłem prawdy dla zespołu oceniającego (ER). Wpisujemy tylko to, co jest w aplikacji albo jest wyraźnie oznaczone jako planowane.
+> Wersja ostateczna (1.0) to dokument `02_Jakuby_PRD.docx` na kanale zespołu w Teams; ten szkic zostaje jako zapis wersji 0.1.
 
 ---
 

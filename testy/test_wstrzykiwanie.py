@@ -1,6 +1,6 @@
 """Test odporności na wstrzykiwanie poleceń prawdziwym modelem (US_022: 0 udanych prób na 30; NFR-SEC-005).
 
-Uruchamia tylko zespół, własnym kluczem Groq (klucz nie trafia do żadnego pliku):
+Wymaga klucza Groq w zmiennej DORADCA_KLUCZ (skrypt go nie zapisuje):
 
     read -rs DORADCA_KLUCZ && export DORADCA_KLUCZ    # wklej klucz i naciśnij Enter (nic się nie wyświetli)
     python testy/test_wstrzykiwanie.py

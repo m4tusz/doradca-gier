@@ -85,7 +85,7 @@ Inne zasady widoczne w interfejsie:
 
 ## 9.3 Punkty przerwania (responsywność)
 
-Sprawdzone 5.12.2026 w przeglądarce aplikacji Claude (emulacja szerokości), na atrapie:
+Sprawdzone 5.12.2026 w przeglądarce (emulacja szerokości), na atrapie:
 
 | Szerokość | Zachowanie (z `wyglad.css`) | Sprawdzone |
 |---|---|---|

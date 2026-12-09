@@ -3,14 +3,14 @@ logi/
 # pliki Pythona
 __pycache__/
 *.pyc
-# sekrety: klucz API nigdy nie trafia do repozytorium
+# lokalne pliki z kluczem API
 .env
 .streamlit/secrets.toml
 # pliki systemowe
 .DS_Store
 # wyniki testów z prawdziwym modelem
 testy/wyniki_testu.csv
-# pliki robocze zespołu i narzędzi (zostają lokalnie, nie trafiają do repozytorium)
+# pliki robocze (tylko lokalnie)
 CLAUDE.md
 PRZEGLAD_ZGODNOSCI.md
 .claude/

@@ -193,8 +193,7 @@ def zapytaj(url, klucz, model, msgs):
                     "Groq dwa razy odrzucił zapytanie jako za duże na limit darmowego klucza (8 tys. tokenów na minutę"
                     + (f", zapytanie: {wymagane.group(1)}" if wymagane else "") + ").\n"
                     "Odpowiedzi zapisane do tej pory zostają w pliku; ponowne uruchomienie zacznie od brakujących pytań.\n"
-                    "Jeśli błąd się powtarza, pełny prompt A3 jest za blisko limitu: napisz o tym w rozmowie z Claude "
-                    "(trzeba skrócić A3 albo zmienić ustawienia testu, a to decyzja zespołu).")
+                    "Jeśli błąd się powtarza, pełny prompt A3 jest za blisko limitu: trzeba skrócić A3 albo zmienić ustawienia testu.")
             return f"[BŁĄD: {e.rodzaj} {e.szczegoly[:150]}]"
 
 

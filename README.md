@@ -160,10 +160,10 @@ Jedna wiadomość to zwykle 2 wywołania modelu.
 
 Według zestawienia z października 2026: 30 zapytań na minutę, 1000 na dzień i 8 tys. tokenów na minutę dla `openai/gpt-oss-120b`. Limity są liczone osobno dla każdego modelu, dlatego rozpoznawanie wiadomości idzie do mniejszego `openai/gpt-oss-20b` (`model_nlu` w `konfiguracja.json`), a odpowiedzi pisze `openai/gpt-oss-120b`. Przy krótkim limicie (do 25 s, jeśli mieści się w 45 s na odpowiedź) program sam czeka i ponawia zapytanie. Przy dłuższym od razu pokazuje komunikat, ile trzeba odczekać. Aktualne limity są w konsoli Groq (zakładka Limits).
 
-## Przed publikacją (np. GitHub, LinkedIn)
+## Klucz API i logi
 
-- Usuń folder `logi/`. Jest też w `.gitignore`.
-- Nie wklejaj klucza API do żadnego pliku poza `.env` (który jest w `.gitignore`). Sprawdzenie: `git log -p | grep -i gsk_` nie zwraca nic.
+- Klucz API jest tylko w pamięci sesji aplikacji albo w lokalnym pliku `.env`. Pliki `.env` i `logi/` są w `.gitignore`, więc nie trafiają do repozytorium.
+- Test automatyczny sprawdza, że w plikach i historii repozytorium nie ma klucza.
 
 ## Użycie AI w projekcie
 

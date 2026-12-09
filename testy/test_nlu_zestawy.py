@@ -1,6 +1,6 @@
 """Test rozpoznawania intencji prawdziwym modelem (US_015 i US_021: co najmniej 18 na 20).
 
-Uruchamia tylko zespół, własnym kluczem Groq (klucz nie trafia do żadnego pliku):
+Wymaga klucza Groq w zmiennej DORADCA_KLUCZ (skrypt go nie zapisuje):
 
     read -rs DORADCA_KLUCZ && export DORADCA_KLUCZ    # wklej klucz i naciśnij Enter (nic się nie wyświetli)
     python testy/test_nlu_zestawy.py                  # oba zestawy

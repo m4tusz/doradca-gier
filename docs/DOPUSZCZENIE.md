@@ -33,7 +33,7 @@ Zadanie jest skończone, gdy:
 6. nic nie jest zmyślone: wyniki z prawdziwych uruchomień, ocena przygotowana przez AI opisana jako taka;
 7. po wypchnięciu zmiany ktoś przeszedł próbę po wdrożeniu (niżej) pod publicznym linkiem.
 
-Prompt: każda zmiana promptu A3 wymaga powtórzenia tych samych 11 pytań (`testy/test_runda3.py`, klucz Jakuba) i nie może wydłużyć promptu ponad limit tokenów.
+Prompt: każda zmiana promptu A3 wymaga powtórzenia tych samych 11 pytań (`testy/test_runda3.py`, klucz zespołu) i nie może wydłużyć promptu ponad limit tokenów.
 
 ## Plan ponownych testów (materiał do PRD 10.2 i raportu ER 4.5)
 
@@ -42,14 +42,14 @@ Testy z prawdziwym modelem uruchamia zespół własnym kluczem; testy na atrapie
 
 | Kiedy | Co uruchomić | Próg | Kto |
 |---|---|---|---|
-| przed każdym commitem | `python testy/test_automatyczne.py` (atrapa) | wszystkie testy zaliczone | ten, kto zmienia kod (także asystent AI) |
+| przed każdym commitem | `python testy/test_automatyczne.py` (atrapa) | wszystkie testy zaliczone | ten, kto zmienia kod |
 | zmiana katalogu albo rankingu (`dobierz`, `ocen`) | jak wyżej + `python testy/ocena_wieczor.py` (tryb kodu) | spadek najwyżej 5 pp względem poprzedniego uruchomienia (US_028) | jak wyżej |
 | zmiana czasów, limitów, `llm.py` | jak wyżej + `python testy/test_czasu.py` | 10/10 w każdym trybie (NFR-REL-001) | jak wyżej |
 | zmiana strażnika wejścia albo wyjścia | jak wyżej + `python testy/test_wstrzykiwanie.py --powtorzenia 3` (klucz) | 0 udanych prób na 30 (US_022) | zespół |
 | zmiana `prompty/nlu.md` albo modelu rozpoznającego | `python testy/test_nlu_zestawy.py --powtorzenia 3` (klucz) | co najmniej 18/20 w każdym przebiegu (US_015, US_021) | zespół |
 | zmiana promptu odpowiedzi (A3, A4…) albo modelu odpowiedzi | te same 11 pytań pracowni promptu (`testy/test_runda4.py`) z oceną zespołu + `test_wstrzykiwanie.py` + `ocena_wieczor.py --model` | lepsza albo równa poprzedniej wersji; 0/30; bez spadku > 5 pp | zespół |
 | zmiana wyglądu | `python testy/kontrast.py` + obsługa klawiaturą bez myszy + nowe zrzuty w `docs/zrzuty/` | kontrast ≥ 4,5:1 (44/44); 6/6 funkcji z klawiatury | ten, kto zmienia kod |
-| po każdym wypchnięciu na `main` | próba po wdrożeniu (niżej) | 5/5 | zespół albo asystent AI z kluczem wpisanym przez zespół |
+| po każdym wypchnięciu na `main` | próba po wdrożeniu (niżej) | 5/5 | zespół |
 | przed pokazem 16.12, przed red teamingiem 13.01, przed oddaniem 5.02 | wszystko z tej tabeli, testy z modelem w 3 przebiegach | wszystkie progi | zespół |
 | po raporcie ER innego zespołu | poprawki, potem testy wymagań, których dotyczyły uwagi, i `test_automatyczne.py` | progi z PRD | zespół |
 
