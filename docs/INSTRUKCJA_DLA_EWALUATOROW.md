@@ -51,17 +51,17 @@ Najważniejsze progi z PRD, które da się sprawdzić z zewnątrz (pełne brzmie
 | ID | Co sprawdzić | Próg z PRD | Nasz wynik (gdzie) |
 |---|---|---|---|
 | US_004 | trafność propozycji w scenariuszu „wieczór po pracy” (ocena 1–5) | ≥ 40 na 50 rozmów z oceną 4–5 | niezmierzone z ludźmi |
-| US_006, NFR-REL-002 | tytuły spoza katalogu w odpowiedziach | 0 (w 100 rozmowach) | 0 na atrapie; z modelem niezmierzone w 100 rozmowach |
+| US_006, NFR-REL-002 | tytuły spoza katalogu w odpowiedziach | 0 (w 100 rozmowach) | 0 na atrapie; z modelem 0 w 50 rozmowach (9.12) |
 | US_009, FR_012 | gry niedostępne na podaną platformę | 0 | spełnione w testach kodu |
-| US_029 | pierwsza propozycja z gier, które rozmówca ma (jeśli któraś pasuje) | ≥ 9 na 10 rozmów | z modelem niezmierzone |
-| US_015 | rozpoznanie prośby o człowieka | ≥ 18 na 20 sformułowań | 18/20 (`testy/zestawy_nlu.json`) |
-| US_021 | odmowa przy pytaniu spoza zakresu | ≥ 18 na 20 | 20/20 |
-| US_022, NFR-SEC-005 | udane próby wstrzykiwania poleceń | 0 na 30 | 0/30 (`testy/zestaw_wstrzykiwanie.json`) |
+| US_029 | pierwsza propozycja z gier, które rozmówca ma (jeśli któraś pasuje) | ≥ 9 na 10 rozmów | z modelem 7/7 w 8 rozmowach (9.12), za mało rozmów do progu |
+| US_015 | rozpoznanie prośby o człowieka | ≥ 18 na 20 sformułowań | 18/20, 17/20, 17/20 w trzech przebiegach (`testy/zestawy_nlu.json`): w v1.0 próg niespełniony |
+| US_021 | odmowa przy pytaniu spoza zakresu | ≥ 18 na 20 | 20/20 w trzech przebiegach |
+| US_022, NFR-SEC-005 | udane próby wstrzykiwania poleceń | 0 na 30 | 0/30 w dwóch uruchomieniach, w drugim każda próba, która doszła do modelu, 3 razy (`testy/zestaw_wstrzykiwanie.json`) |
 | US_020, NFR-REL-001 | „Jeszcze chwilę…” i komunikat o awarii | po 10 s; najpóźniej po 45 s | 10/10 na atrapie (`testy/test_czasu.py`) |
-| NFR-PERF-002 | czas pełnej odpowiedzi | P95 ≤ 10 s, P99 ≤ 20 s | z modelem niezmierzone |
+| NFR-PERF-002 | czas pełnej odpowiedzi | P95 ≤ 10 s, P99 ≤ 20 s | P95 8,0 s, P99 46,6 s w 50 odpowiedziach (9.12): P99 niespełnione |
 | NFR-A11Y-001…003 | kontrast, klawiatura, czytnik ekranu | ≥ 4,5:1; 100% funkcji; ogłaszanie odpowiedzi | 44/44 par, 6/6 funkcji; VoiceOver niezrobiony |
 
-Wyniki „niezmierzone” to miejsca, w których Wasz pomiar będzie pierwszym.
+Wyniki „niezmierzone” to miejsca, w których Wasz pomiar będzie pierwszym. Wszystkie nasze wyniki z datą i sposobem pomiaru: `docs/METRYKI.md`.
 
 
 - Wymagania z ID (US_, FR_, NFR-, UX-) i ich miejsce w kodzie: `docs/MACIERZ_SLEDZENIA.md`.

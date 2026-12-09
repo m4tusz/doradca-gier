@@ -506,6 +506,742 @@
      "powody": []
     }
    ]
+  },
+  {
+   "data": "2026-12-09 21:16",
+   "tryb": "model (A3)",
+   "wersja_kodu": "b7dc908+zmiany",
+   "odsetek": 84.0,
+   "wynik": "42/50",
+   "p95_ms": 8045,
+   "p99_ms": 46589,
+   "liczba_czasow": 50,
+   "z_tytulem_spoza_katalogu": 0,
+   "walidacja": {
+    "ok": 48,
+    "poprawiona": 1,
+    "awaryjna": 0
+   },
+   "rozmowy": [
+    {
+     "nr": 1,
+     "ok": true,
+     "propozycje": [
+      "What Remains of Edith Finch",
+      "A Short Hike"
+     ],
+     "powody": [],
+     "odpowiedz": "Na godzinę polecamy «What Remains of Edith Finch»: każda historia trwa około 60 min, a cała gra to jedynie 2 h, więc łatwo skończysz jeden odcinek i przerwiesz w dowolnym momencie. Druga opcja to «A Short Hike»: sesja trwa ok. 30 min, a cała przygoda mieści się w 1,5 h, więc spokojnie przeżyjesz krótką wędrówkę i wrócisz do odpoczynku. Czy któryś z tych tytułów brzmi zachęcająco?",
+     "czas_ms": 12426,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 2,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Dorfromantik"
+     ],
+     "powody": [],
+     "odpowiedz": "Polecamy «A Short Hike»: przygodowa eksploracja, jedna sesja trwa ok. 30 min, a cała gra to około 1,5 h, więc łatwo zakończysz w jeden wieczór i poczujesz odprężenie. Druga opcja to «Dorfromantik»: układanie kafelków w spokojnym tempie, sesja ok. 30 min i gra nie ma określonego końca, więc możesz grać tak długo, jak masz ochotę. Czy któraś z propozycji brzmi zachęcająco?",
+     "czas_ms": 1197,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 3,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Unpacking"
+     ],
+     "powody": [],
+     "odpowiedz": "Na 90 min sesji i zmęczenie polecamy «A Short Hike»: każda wyprawa trwa ok. 30 min, a cała przygoda mieści się w około 1,5 h, więc spokojnie zakończysz ją w jeden wieczór. Druga opcja to «Unpacking»: krótkie 20‑minutowe sesje, a cała historia rozciąga się na ok. 3,5 h, więc możesz grać w małych porcjach i wciąż poczuć postęp bez presji. Czy któraś z propozycji brzmi interesująco?",
+     "czas_ms": 3185,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 4,
+     "ok": false,
+     "propozycje": [
+      "Gris",
+      "Inside"
+     ],
+     "powody": [
+      "powiedziano, że nie ma gry w tym nastroju, choć w katalogu jest",
+      "«Inside»: nastrój (emocje, wciagniecie)"
+     ],
+     "odpowiedz": "Nie mamy w bazie gry, która pasuje do nastroju „śmiech” i pozostałych warunków, więc pokazujemy najbliższe propozycje. Na 45‑minutowy wieczór na telefonie polecamy «Gris»: piękna, spokojna platformówka bez walki, a jedna sesja trwa około 45 min. Drugą opcją jest «Inside»: mroczna, wciągająca przygoda z prostymi zagadkami, również z sesją ok. 45 min i możliwością przerwania w dowolnym momencie. Czy któraś z propozycji brzmi interesująco?",
+     "czas_ms": 1746,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 5,
+     "ok": true,
+     "propozycje": [
+      "Assassin's Creed IV: Black Flag",
+      "God of War (2018)"
+     ],
+     "powody": [],
+     "odpowiedz": "Na 2 godziny polecamy «Assassin's Creed IV: Black Flag»: piracka przygoda z bitewami morskimi i eksploracją wysp, jedna sesja trwa ok. 60 min, a cała kampania to ok. 23,5 h, więc w dwa wieczory możesz już poczuć wciągający klimat. Drugą opcją jest «God of War (2018)»: emocjonalna historia Kratosa i jego syna, sesja także ok. 60 min, a pełna gra zajmuje ok. 21 h, co pozwoli Ci szybko zanurzyć się w intensywną akcję i fabułę. Czy któryś z tytułów brzmi bardziej zachęcająco?",
+     "czas_ms": 1464,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 6,
+     "ok": true,
+     "propozycje": [
+      "Unpacking",
+      "PowerWash Simulator"
+     ],
+     "powody": [],
+     "odpowiedz": "Na 20‑minutowy wieczór polecamy «Unpacking»: rozpakowujesz kartony w kolejnych mieszkaniach, gra jest spokojna, bez presji, a jedna sesja trwa około 20 min (cała gra ok. 3,5 h). Druga opcja to «PowerWash Simulator»: myjesz różne obiekty przyjemną myjką ciśnieniową, sesja też ok. 20 min, a cała rozgrywka to około 38 h, więc możesz grać tak długo, jak masz ochotę. Czy któreś z tych tytułów brzmi interesująco?",
+     "czas_ms": 1677,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 7,
+     "ok": true,
+     "propozycje": [
+      "Overcooked! 2",
+      "Untitled Goose Game"
+     ],
+     "powody": [],
+     "odpowiedz": "Polecamy «Overcooked! 2»: szybkie, chaotyczne gotowanie w kuchni, które wywołuje dużo śmiechu, a jedna sesja trwa około 20 min – więc w godzinę zmieścisz kilka rund; cała gra to ok. 9 h, czyli przy jednej godzinie gry tygodniowo około 9 tygodni. Druga opcja to «Untitled Goose Game»: jako złośliwa gęś psujesz dzień mieszkańcom wioski, sesja także ok. 20 min, a cała rozgrywka to około 2,5 h, czyli przy jednej godzinie tygodniowo skończysz w około 3 tygodnie. Czy któraś z propozycji brzmi zachęcająco?",
+     "czas_ms": 1444,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 8,
+     "ok": true,
+     "propozycje": [
+      "Hades",
+      "Frostpunk"
+     ],
+     "powody": [],
+     "odpowiedz": "Na godzinę i PC polecamy «Hades»: każda runda trwa ok. 30 min, można przerwać w dowolnym momencie, a cała gra to około 22 h, więc przy jednej sesji tygodniowo wystarczy około 10 tygodni. Druga opcja to «Frostpunk»: sesja ok. 60 min, nie wymaga natychmiastowego przerwania, a cała kampania to około 12 h, czyli przy jednej godzinie gry tygodniowo około 6 tygodni. Obie gry oferują wyzwanie i intensywne tempo, które dobrze pasują do Twojej energii. Czy któraś z nich brzmi interesująco?",
+     "czas_ms": 1839,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 9,
+     "ok": true,
+     "propozycje": [
+      "Unpacking",
+      "Minecraft"
+     ],
+     "powody": [],
+     "odpowiedz": "Na 30 minutową sesję na telefonie polecamy «Unpacking»: rozpakowujesz kartony w kolejnych mieszkaniach, gra relaksuje i nie wymaga presji, a jedna sesja trwa ok. 20 min (cała gra ok. 3,5 h). Drugą opcją jest «Minecraft»: możesz budować i eksplorować w dowolnym tempie, sesja ok. 30 min, a gra nie ma określonego końca, więc sam decydujesz, ile czasu poświęcisz. Czy któraś z tych propozycji brzmi interesująco?",
+     "czas_ms": 1458,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 10,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Unpacking"
+     ],
+     "powody": [],
+     "odpowiedz": "Po ciężkim dniu polecamy «A Short Hike»: krótka wędrówka w przyjemnym otoczeniu, jedna sesja trwa ok. 30 min i da się skończyć w jeden wieczór. Druga opcja to «Unpacking»: relaksujące układanie przedmiotów, sesja ok. 20 min, a cała gra zajmuje ok. 3,5 h, więc przy 90 min dziennie wystarczy kilka spokojnych wieczorów, aby dokończyć historię.",
+     "czas_ms": 1755,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 11,
+     "ok": true,
+     "propozycje": [
+      "Hades",
+      "Celeste"
+     ],
+     "powody": [],
+     "odpowiedz": "Polecamy najpierw gry, które już masz. «Hades» – każda próba trwa około 30 min, a cała kampania to ok. 22 h, więc przy 30‑minutowych sesjach skończysz ją w około 44 tygodni. To szybka akcja z wciągającą historią, idealna po pracy. Druga opcja to «Celeste» – jednorazowa sesja to ok. 20 min, a cała przygoda zajmuje ok. 8 h, czyli około 16 tygodni przy Twoim rytmie; platformówka łączy wyzwanie z emocjonalną opowieścią. Czy któraś z nich brzmi lepiej?",
+     "czas_ms": 7810,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 12,
+     "ok": true,
+     "propozycje": [
+      "Stardew Valley",
+      "Unpacking"
+     ],
+     "powody": [],
+     "odpowiedz": "«Stardew Valley» – to Twoja nieruszona gra na Switchu, idealna na godzinny wieczór; jedna sesja trwa ok. 20 min, a cała przygoda to około 53 h (przy 1 h gry tygodniowo to ~53 tygodnie), więc możesz spokojnie grać w małych porcjach i się zrelaksować. Drugą opcją jest «Unpacking», które także działa na Switchu, sesja ok. 20 min, cała gra ok. 3,5 h, więc w ciągu godziny zdążysz przejść kilka rozdziałów i poczuć odprężenie. Czy któraś z propozycji brzmi zachęcająco?",
+     "czas_ms": 1343,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 13,
+     "ok": true,
+     "propozycje": [
+      "Tetris Effect: Connected",
+      "Mini Metro"
+     ],
+     "powody": [],
+     "odpowiedz": "Na 15‑minutową przerwę polecamy «Tetris Effect: Connected»: sesja trwa ok. 10 min, a gra pozwala przerwać w dowolnym momencie, idealna na szybki relaks przy rytmicznej muzyce. Druga opcja to «Mini Metro»: jedna sesja to ok. 15 min, możesz w każdej chwili zatrzymać rozgrywkę, a projektowanie linii metra zapewnia przyjemne wyzwanie bez presji. Czy któraś z propozycji brzmi interesująco?",
+     "czas_ms": 2877,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 14,
+     "ok": true,
+     "propozycje": [
+      "Baldur's Gate 3",
+      "The Witcher 3: Wild Hunt"
+     ],
+     "powody": [],
+     "odpowiedz": "Na cały wieczór polecamy «Baldur's Gate 3»: rozbudowane RPG z głęboką fabułą i wyborami, jedna sesja trwa ok. 60 min, a cała kampania to około 75 godzin, więc możesz zanurzyć się w historię na wiele kolejnych wieczorów. Druga opcja to «The Witcher 3: Wild Hunt»: epicka opowieść o Geralcie, sesja ok. 60 min, cała gra to około 52 godziny, co zapewnia długotrwałe wciągnięcie w świat. Czy wolisz bardziej taktyczną rozgrywkę czy otwarty świat?",
+     "czas_ms": 7180,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 15,
+     "ok": false,
+     "propozycje": [],
+     "powody": [
+      "za mało propozycji (0)"
+     ],
+     "odpowiedz": "Mamy chwilową awarię i nie możemy teraz odpowiedzieć. Spróbuj za kilka minut albo napisz do zespołu przyciskiem „Porozmawiaj z człowiekiem”.",
+     "czas_ms": 46589,
+     "walidacja": null,
+     "intencja": "blad_czas",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 16,
+     "ok": true,
+     "propozycje": [
+      "Unpacking",
+      "PowerWash Simulator"
+     ],
+     "powody": [],
+     "odpowiedz": "Na 40 minut i laptop polecamy «Unpacking»: każda sesja trwa ok. 20 min, a cała gra to jedynie 3,5 h, więc łatwo wpasujesz ją w wieczorny odpoczynek po męczącym dniu. Druga opcja to «PowerWash Simulator»: sesja też ok. 20 min, a relaksująca rozgrywka z myjką ciśnieniową pozwoli się wyciszyć bez wymaganego skupienia. Czy któraś z propozycji brzmi interesująco?",
+     "czas_ms": 1681,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 17,
+     "ok": true,
+     "propozycje": [
+      "Balatro",
+      "Into the Breach"
+     ],
+     "powody": [],
+     "odpowiedz": "Na 30‑minutową podróż w autobusie polecamy «Balatro»: szybka karciana rozgrywka roguelike, w której każda sesja trwa ok. 30 min i można ją przerwać w dowolnym momencie. Drugą opcją jest «Into the Breach»: taktyczne starcia na małych planszach, także ok. 30 min na jedną sesję i możliwość zatrzymania gry w każdej chwili. Czy któraś z propozycji brzmi ciekawie?",
+     "czas_ms": 1959,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 18,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Unpacking"
+     ],
+     "powody": [],
+     "odpowiedz": "«A Short Hike»: spokojna wyprawa po górach, sesja ok. 30 min, cała gra około 2 h – idealna na zmęczony wieczór, a przerwać możesz w dowolnym momencie.  \n«Unpacking»: relaksujące rozpakowywanie kartonów, sesja ok. 20 min, cała gra około 4 h – bez presji i stresu, więc łatwo odpocząć po długim dniu. Czy któraś z nich brzmi lepiej?",
+     "czas_ms": 1614,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 19,
+     "ok": false,
+     "propozycje": [
+      "Hollow Knight",
+      "Dark Souls Remastered"
+     ],
+     "powody": [
+      "«Dark Souls Remastered»: nastrój (wyzwanie)"
+     ],
+     "odpowiedz": "Polecamy «Hollow Knight»: sesja trwa około 45 min, a cała gra to ok. 27 h pełnych wyzwań, więc w dwie godziny zdążysz przejść kilka poziomów i poczuć wciągającą atmosferę podziemnego królestwa. Druga opcja to «Dark Souls Remastered»: jedna sesja to ok. 60 min, a cała przygoda liczy około 43 h, co zapewnia głęboki, wymagający świat, w którym każda walka wciąga. Czy któraś z propozycji brzmi interesująco?",
+     "czas_ms": 8045,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 20,
+     "ok": false,
+     "propozycje": [
+      "Life is Strange",
+      "What Remains of Edith Finch"
+     ],
+     "powody": [
+      "«Life is Strange»: nastrój (emocje, wciagniecie)",
+      "«What Remains of Edith Finch»: nastrój (emocje)"
+     ],
+     "odpowiedz": "Proponujemy «Life is Strange»: sesja trwa około 60 min, a cała historia to ok. 14 h, czyli przy jednej godzinie gry w tygodniu około 14 tygodni; gra polega na podejmowaniu decyzji i rozwiązywaniu łamigłówek, a tempo i wymagane skupienie są niskie, więc nie wywoła stresu. Druga opcja to «What Remains of Edith Finch»: jednorazowa sesja to ok. 60 min, cała gra zajmuje ok. 2 h (≈ 2 tygodnie przy jednej godzinie tygodniowo), a jej krótkie, emocjonalne historie są przyjemne i nie wymagają intensywnego myślenia. Czy któraś z tych propozycji brzmi interesująco?",
+     "czas_ms": 1547,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 21,
+     "ok": true,
+     "propozycje": [
+      "PowerWash Simulator",
+      "Untitled Goose Game"
+     ],
+     "powody": [],
+     "odpowiedz": "Na 25 minut i Xbox polecamy «PowerWash Simulator»: każda sesja trwa ok. 20 min, gra jest całkowicie bezstresowa i pozwala odetchnąć po ciężkim dniu. Drugą opcją jest «Untitled Goose Game»: krótkie, zabawne poziomy po ok. 20 min, które rozładowują napięcie i nie wymagają skupienia. Czy któraś z propozycji brzmi ciekawie?",
+     "czas_ms": 1198,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 22,
+     "ok": true,
+     "propozycje": [
+      "The Witcher 3: Wild Hunt",
+      "The Legend of Zelda: Breath of the Wild"
+     ],
+     "powody": [],
+     "odpowiedz": "Na 3‑godzinny wieczór na Switch polecamy «The Witcher 3: Wild Hunt»: sesja około 60 min, przerwać można w dowolnym momencie, a cała kampania to ok. 52 h, więc przy 3 h tygodniowo gra potrwa około 18 tygodni. Druga opcja to «The Legend of Zelda: Breath of the Wild»: sesja ok. 45 min, przerwania bez problemu, a główna przygoda liczy ok. 50 h, czyli przy 3 h tygodniowo około 17 tygodni. Czy któraś z tych propozycji brzmi interesująco?",
+     "czas_ms": 1601,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 23,
+     "ok": true,
+     "propozycje": [
+      "Assassin's Creed IV: Black Flag",
+      "Life is Strange"
+     ],
+     "powody": [],
+     "odpowiedz": "Mamy dwie propozycje na około godzinny wieczór na PC: «Assassin's Creed IV: Black Flag» – przygoda piracka z otwartym światem, jedna sesja trwa ok. 60 min, a cała gra to ok. 23,5 h, więc możesz grać w krótkich odcinkach i wciąż poczuć postęp; «Life is Strange» – emocjonalna opowieść podzielona na odcinki po ok. 60 min, całość zajmuje ok. 14 h, więc łatwo dopasujesz ją do jednego wieczoru i wrócisz kolejnego dnia. Czy któraś z nich brzmi ciekawie?",
+     "czas_ms": 1315,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 24,
+     "ok": true,
+     "propozycje": [
+      "Portal 2",
+      "Untitled Goose Game"
+     ],
+     "powody": [],
+     "odpowiedz": "Na 45‑minutowy wieczór na PlayStation polecamy «Portal 2»: humorystyczna zagadka z pistoletem do portali, jedna sesja trwa ok. 30 min i można ją przerwać w dowolnym momencie, a cała kampania zmieści się w kilku wieczorach. Druga opcja to «Untitled Goose Game»: zabawna gra, w której jako złośliwa gęś psujesz dzień mieszkańcom, sesja ok. 20 min, przerwanie w każdej chwili, a cała przygoda zajmuje około 2,5 h. Czy któraś z propozycji brzmi interesująco?",
+     "czas_ms": 2393,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 25,
+     "ok": false,
+     "propozycje": [
+      "Tetris Effect: Connected",
+      "Untitled Goose Game"
+     ],
+     "powody": [
+      "powiedziano, że nie ma gry w tym nastroju, choć w katalogu jest",
+      "«Untitled Goose Game»: nastrój (smiech)"
+     ],
+     "odpowiedz": "Nie mamy w bazie gry, która pasuje do nastroju „wyzwanie” i pozostałych warunków, więc pokazujemy najbliższe propozycje. Na 30‑minutową sesję polecamy «Tetris Effect: Connected»: szybka rozgrywka (ok. 10 min) z rosnącym tempem i rytmicznymi wyzwaniami, które dają poczucie satysfakcji mimo zmęczenia. Druga opcja to «Untitled Goose Game»: krótkie misje (ok. 20 min) pełne zabawnych, ale wymagających sytuacji, które pozwalają się trochę rozerwać, a jednocześnie nie obciążają. Obie gry działają na PC i idealnie wpasowują się w półgodzinny wieczorny odstęp. Czy któraś z nich brzmi lepiej?",
+     "czas_ms": 2158,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 26,
+     "ok": true,
+     "propozycje": [
+      "Gris",
+      "Unpacking"
+     ],
+     "powody": [],
+     "odpowiedz": "Na godzinę i telefon polecamy «Gris»: piękna, spokojna platformówka, jedna sesja trwa ok. 45 min, a cała gra około 4 h, więc przy 1 h tygodniowo to około 1 tydzień rozgrywki. Drugą opcją jest «Unpacking»: relaksujące rozpakowywanie kartonów, sesja ok. 20 min, całość 3,5 h, czyli przy 1 h tygodniowo około 2 tygodnie. Czy któraś z propozycji brzmi interesująco?",
+     "czas_ms": 1658,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 27,
+     "ok": false,
+     "propozycje": [
+      "Baldur's Gate 3",
+      "Unpacking",
+      "Untitled Goose Game"
+     ],
+     "powody": [
+      "«Baldur's Gate 3»: sesja 60 min > 30 min",
+      "«Baldur's Gate 3»: skupienie 3/3"
+     ],
+     "odpowiedz": "Żadna z gier, które już masz, nie pasuje dziś do Twojego czasu i nastroju, więc polecamy coś nowego. Skoro masz już «Baldur's Gate 3» i chcesz coś na jedynie 30 minut przy wysokim zmęczeniu, proponujemy «Unpacking»: rozpakowywanie kartonów jest spokojne, nie wymaga skupienia, a jedna sesja trwa około 20 min, a cała gra około 3,5 h. Drugą opcją jest «Untitled Goose Game», gdzie w zabawny sposób psujesz dzień mieszkańcom wioski; sesja trwa ok. 20 min i można ją przerwać w dowolnym momencie. Czy któraś z tych propozycji brzmi interesująco?",
+     "czas_ms": 1770,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 28,
+     "ok": true,
+     "propozycje": [
+      "Assassin's Creed IV: Black Flag",
+      "The Witcher 3: Wild Hunt"
+     ],
+     "powody": [],
+     "odpowiedz": "«Assassin's Creed IV: Black Flag»: piracka przygoda z bitewami morskimi i eksploracją wysp, jedna sesja trwa ok. 60 min i gra pozwala na przerwanie w dowolnym momencie, więc łatwo dopasujesz ją do 90‑minutowego wieczoru. «The Witcher 3: Wild Hunt»: epicka historia z wyborami i otwartym światem, sesja również ok. 60 min, a cała kampania (≈ 52 h) rozłożona na krótsze odcinki zapewni wciągające doświadczenie po pracy. Czy któryś z tytułów brzmi interesująco?",
+     "czas_ms": 1550,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 29,
+     "ok": true,
+     "propozycje": [
+      "Tetris Effect: Connected",
+      "Mario Kart 8 Deluxe"
+     ],
+     "powody": [],
+     "odpowiedz": "Na 15‑minutową sesję przed snem polecamy «Tetris Effect: Connected»: jednorazowa runda trwa ok. 10 min, a cała gra to około 3,5 h, więc łatwo przerwać i wrócić później. Druga opcja to «Mario Kart 8 Deluxe»: wyścig trwa kilka minut, a sesja ok. 15 min, a gra nie ma określonego końca, więc możesz grać tak długo, jak masz ochotę. Czy któryś z tych tytułów brzmi interesująco?",
+     "czas_ms": 7792,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 30,
+     "ok": true,
+     "propozycje": [
+      "Life is Strange",
+      "Firewatch"
+     ],
+     "powody": [],
+     "odpowiedz": "«Life is Strange»: sesja trwa ok. 60 min, a cała historia to około 14 h, więc przy jednej godzinie gry w tygodniu zajmie Ci około 2 tygodnie; emocjonalna opowieść o wyborach i cofaniu czasu idealnie pasuje do Twojego nastroju.  \n«Firewatch»: sesja również ok. 60 min, a cała gra to około 4,5 h, czyli przy jednej godzinie tygodniowo skończysz ją w mniej niż 2 tygodniach; poruszająca historia strażnika leśnego i rozmowy radiowe dostarczą intensywnych emocji.  \n\nCzy któryś z tych tytułów brzmi interesująco?",
+     "czas_ms": 1284,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 31,
+     "ok": true,
+     "propozycje": [
+      "The Witcher 3: Wild Hunt",
+      "Assassin's Creed IV: Black Flag"
+     ],
+     "powody": [],
+     "odpowiedz": "«The Witcher 3: Wild Hunt» – już masz na PC, sesja trwa ok. 60 min i można ją przerwać w dowolnym momencie, a cała fabuła to około 52 h (z zadaniami pobocznymi ok. 105 h), więc wieczorne granie pozwoli Ci zanurzyć się w świecie pełnym wyborów i potworów. Alternatywnie proponujemy «Assassin's Creed IV: Black Flag», sesja też ok. 60 min, całkowita długość ok. 23,5 h (z pobocznymi ok. 41 h), piracka przygoda z bitewnymi morzami, idealna na wciągające wieczory. Czy któraś z propozycji brzmi dla Ciebie atrakcyjnie?",
+     "czas_ms": 1659,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 32,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Unpacking"
+     ],
+     "powody": [],
+     "odpowiedz": "Na 2 godziny polecamy «A Short Hike»: sesja trwa ok. 30 min, a cała przygoda mieści się w około 1,5‑2 h, więc spokojnie zakończysz ją w jednym wieczorze. Druga opcja to «Unpacking»: krótkie sesje po ok. 20 min, a cała historia zajmuje około 3,5 h, więc możesz rozłożyć ją na dwie sesje i wciąż poczuć relaks po dniu pełnym zmęczenia. Czy któraś z propozycji brzmi zachęcająco?",
+     "czas_ms": 7001,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 33,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Unpacking"
+     ],
+     "powody": [],
+     "odpowiedz": "Na 30 minutowy, lekki wieczór na PlayStation polecamy «A Short Hike»: jedna sesja trwa ok. 30 min, cała przygoda około 1,5 h, a rozgrywka jest spokojna i nie wymaga dużego wysiłku. Drugą opcją jest «Unpacking»: sesja ok. 20 min, cała gra ok. 3,5 h, relaksująca rozgrywka bez presji i trudnych wyzwań. Czy któraś z tych propozycji brzmi interesująco?",
+     "czas_ms": 1659,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 34,
+     "ok": true,
+     "propozycje": [
+      "Life is Strange",
+      "What Remains of Edith Finch"
+     ],
+     "powody": [],
+     "odpowiedz": "Na godzinę i PC polecamy «Life is Strange»: przygodowa historia podzielona na odcinki po ok. 60 min, cała gra zajmuje około 14 h, a tempo i wymagane skupienie są niskie, więc idealna dla początkujących. Druga opcja to «What Remains of Edith Finch»: jednorazowa sesja ok. 60 min, cała opowieść trwa około 2 h, więc możesz ją skończyć w jeden wieczór i od razu poczuć satysfakcję. Czy któryś z tytułów brzmi ciekawie?",
+     "czas_ms": 1787,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 35,
+     "ok": true,
+     "propozycje": [
+      "Balatro",
+      "Unpacking"
+     ],
+     "powody": [],
+     "odpowiedz": "Nie mamy w bazie gry, która pasuje do nastroju „śmiech” i pozostałych warunków, więc pokazujemy najbliższe propozycje. Na 45‑minutową sesję na telefonie polecamy «Balatro»: szybka gra karciana, jedna runda trwa ok. 30 min, a lekka, nieco żartobliwa mechanika układania pokerowych układów może wywołać uśmiech. Drugą opcją jest «Unpacking»: rozpakowywanie kartonów w tempie ok. 20 min, bez presji i z przyjemnymi, zabawnymi detalami, które dobrze rozluźniają po dniu pracy. Czy któreś z tych tytułów brzmi interesująco?",
+     "czas_ms": 1964,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 36,
+     "ok": true,
+     "propozycje": [
+      "Portal 2",
+      "Inside"
+     ],
+     "powody": [],
+     "odpowiedz": "Skoro masz już «Portal 2» i «Inside» na PC, obie idealnie pasują do godziny po pracy – «Inside» oferuje jedną sesję ok. 45 min i całą historię w około 3,5 h, a «Portal 2» to krótsze sesje ok. 30 min i pełną kampanię w 8,5 h. Czy wolisz spokojną, emocjonalną przygodę, czy zagadkowy humor i współpracę?",
+     "czas_ms": 1752,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 37,
+     "ok": true,
+     "propozycje": [
+      "What Remains of Edith Finch",
+      "Firewatch"
+     ],
+     "powody": [],
+     "odpowiedz": "Na godzinę i wysokie zmęczenie polecamy «What Remains of Edith Finch»: jedna sesja trwa ok. 60 min, cała gra to około 2 h (przy 1 h tygodniowo – około 2 tygodnie), a krótkie, emocjonalne historie łatwo przerywać. Druga opcja to «Firewatch»: sesja też ok. 60 min, cała historia zajmuje około 4,5 h (przy 1 h tygodniowo – około 5 tygodni), a spokojny klimat i narracja pomagają się zrelaksować. Czy któreś z nich brzmi interesująco?",
+     "czas_ms": 1660,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 38,
+     "ok": true,
+     "propozycje": [
+      "Hades",
+      "Hollow Knight"
+     ],
+     "powody": [],
+     "odpowiedz": "Na 2 godziny gry polecamy «Hades»: każda runda trwa ok. 30 min i można ją przerwać w dowolnym momencie, a cała kampania to około 22 h, czyli przy 2 h tygodniowo około 11 tygodni gry. Drugą opcją jest «Hollow Knight»: sesja to ok. 45 min (nieprzerwalna), a cała przygoda zajmuje około 27 h, co przy 2 h tygodniowo daje około 14 tygodni intensywnego wyzwania. Czy któraś z tych propozycji brzmi interesująco?",
+     "czas_ms": 3469,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 39,
+     "ok": true,
+     "propozycje": [
+      "Unpacking",
+      "Tetris Effect: Connected"
+     ],
+     "powody": [],
+     "odpowiedz": "Na 20‑minutową przerwę na PC polecamy «Unpacking»: rozpakowujesz kartony w spokojnym tempie, a jedna sesja trwa około 20 min i można ją przerwać w dowolnym momencie. Drugą opcją jest «Tetris Effect: Connected»: szybka, rytmiczna układanka, sesja ok. 10 min, idealna na chwilę relaksu przed powrotem do pracy. Czy któryś z tych tytułów brzmi ciekawie?",
+     "czas_ms": 1684,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 40,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "PowerWash Simulator"
+     ],
+     "powody": [],
+     "odpowiedz": "Polecamy «A Short Hike»: krótka przygodowa wędrówka, sesja trwa ok. 30 min, a cała gra ≈ 1,5 h, więc spokojnie zmieścisz ją w 90‑minutowym wieczorze i zakończysz w jeden wieczór. Druga opcja to «PowerWash Simulator»: relaksująca symulacja mycia, sesja ok. 20 min, a cała gra ≈ 38 h, więc możesz grać w małych porcjach i odpoczywać po dniu. Czy któraś z propozycji brzmi zachęcająco?",
+     "czas_ms": 1636,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 41,
+     "ok": false,
+     "propozycje": [
+      "Hades",
+      "Dead Cells"
+     ],
+     "powody": [
+      "«Dead Cells»: nastrój (wyzwanie)"
+     ],
+     "odpowiedz": "Polecamy «Hades»: każda próba trwa ok. 30 min, a cała historia to około 22 h (przy 30 min sesji to ~44 tygodnie), więc łatwo wciąga i daje stałe wyzwania. Drugą opcją jest «Dead Cells»: sesja również ok. 30 min, a pełna kampania to ok. 20 h (≈ 40 tygodni przy 30 min), co zapewnia dynamiczną akcję i ciągłe odkrywanie nowych broni. Czy któraś z propozycji brzmi interesująco?",
+     "czas_ms": 1859,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 42,
+     "ok": true,
+     "propozycje": [
+      "Life is Strange",
+      "What Remains of Edith Finch"
+     ],
+     "powody": [],
+     "odpowiedz": "Polecamy «Life is Strange»: emocjonalna historia studentki, której każda sesja trwa około 60 min, a cała gra to ok. 14 h, więc przy jednej godzinie tygodniowo wystarczy około 14 tygodni. Druga opcja to «What Remains of Edith Finch»: krótkie, wzruszające opowieści w rodzinnych wnętrzach, sesja ok. 60 min i całkowita długość około 2 h, czyli jedną‑dwie sesje i gotowe. Czy te propozycje brzmią dobrze?",
+     "czas_ms": 1341,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 43,
+     "ok": true,
+     "propozycje": [
+      "Unpacking",
+      "A Short Hike"
+     ],
+     "powody": [],
+     "odpowiedz": "«Unpacking» – relaksująca gra polegająca na rozpakowywaniu kartonów, sesja trwa ok. 20 min, a cała rozgrywka mieści się w kilku godzinach; dostępna na Switch i Mobile.  \n«A Short Hike» – przyjemna przygodowa eksploracja, jedna sesja ok. 30 min i można ją przerwać w dowolnym momencie, cała gra to około 1,5 h; dostępna na Switch.",
+     "czas_ms": 2810,
+     "walidacja": "poprawiona",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 44,
+     "ok": false,
+     "propozycje": [
+      "Stardew Valley",
+      "What Remains of Edith Finch"
+     ],
+     "powody": [
+      "«What Remains of Edith Finch»: nastrój (emocje)"
+     ],
+     "odpowiedz": "Polecamy najpierw «Stardew Valley» – to już masz, a gra zapewnia odprężenie przy prowadzeniu farmy; jedna sesja trwa ok. 20 min, a cała gra to około 53 h, czyli przy jednej godzinie gry w tygodniu zajmie Ci około 53 tygodni. Drugą opcją jest «What Remains of Edith Finch», krótka, emocjonalna i bardzo relaksująca przygoda; jedna sesja to ok. 60 min, a cała gra trwa ok. 2 h, czyli wystarczy na około 2 tygodnie przy Twoim rytmie. Czy któraś z tych propozycji brzmi dla Ciebie interesująco?",
+     "czas_ms": 1860,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 45,
+     "ok": true,
+     "propozycje": [
+      "Hades",
+      "Hollow Knight"
+     ],
+     "powody": [],
+     "odpowiedz": "Polecamy «Hades»: każda próba trwa ok. 30 min i można ją przerwać w dowolnym momencie, a cała gra to około 22 h, czyli przy 3 h tygodniowo około 7 tygodni wciągającej akcji. Drugą opcją jest «Hollow Knight»: sesja to ok. 45 min (nie da się przerwać), a cała przygoda zajmuje około 27 h, co przy Twoim czasie daje ok. 9 tygodni intensywnego wyzwania. Czy któreś z tych tytułów brzmi interesująco?",
+     "czas_ms": 1855,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 46,
+     "ok": true,
+     "propozycje": [
+      "PowerWash Simulator",
+      "Unpacking"
+     ],
+     "powody": [],
+     "odpowiedz": "Polecamy «PowerWash Simulator»: myjesz domy i pojazdy bez stresu, jedna sesja trwa ok. 20 min i możesz w każdej chwili przerwać, a cała gra to około 38 h rozgrywki. Drugą opcją jest «Unpacking»: rozpakowujesz kartony w kolejnych mieszkaniach, sesja również ok. 20 min, a cała historia zajmuje około 3,5 h, więc spokojnie zmieścisz się w 40‑minutowym oknie. Czy któraś z propozycji brzmi zachęcająco?",
+     "czas_ms": 1773,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 47,
+     "ok": true,
+     "propozycje": [
+      "Hollow Knight",
+      "Dead Cells"
+     ],
+     "powody": [],
+     "odpowiedz": "Polecamy «Hollow Knight»: intensywna metroidvania z wymagającymi walkami, idealna na godzinę pełnego skupienia, a przy tym nie wymaga przerwania sesji. Druga opcja to «Dead Cells»: dynamiczne, losowo generowane poziomy, sesja około 30 min, więc w ciągu godziny można przejść kilka prób i poczuć prawdziwe wyzwanie. Czy któraś z propozycji brzmi zachęcająco?",
+     "czas_ms": 1514,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 48,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Unpacking"
+     ],
+     "powody": [],
+     "odpowiedz": "Na 30 minutowy, lekki wieczór polecamy «A Short Hike»: jedna sesja trwa ok. 30 min, a cała przygoda to około 1,5 h, więc możesz odpocząć przy spokojnej eksploracji i wrócić później. Drugą opcją jest «Unpacking»: sesja ok. 20 min, całkowita gra ok. 3,5 h, a rozpakowywanie kartonów pozwala się zrelaksować bez wymogu intensywnego myślenia. Czy któreś z nich brzmi interesująco?",
+     "czas_ms": 1351,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 49,
+     "ok": true,
+     "propozycje": [
+      "Celeste",
+      "Unpacking"
+     ],
+     "powody": [],
+     "odpowiedz": "Polecamy najpierw «Celeste»: to Twoja już posiadana gra, sesja trwa ok. 20 min, a cała przygoda to około 8 h (z zadaniami pobocznymi ok. 13 h), więc możesz grać odcinkowo po pracy. Drugą opcją jest «Unpacking», relaksująca gra, której jedna sesja to również ok. 20 min, a cała historia zajmuje ok. 3,5 h, więc łatwo ją przerwać i wrócić później. Czy te propozycje pasują do Twojego wieczoru?",
+     "czas_ms": 2188,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    },
+    {
+     "nr": 50,
+     "ok": true,
+     "propozycje": [
+      "Life is Strange",
+      "What Remains of Edith Finch"
+     ],
+     "powody": [],
+     "odpowiedz": "«Life is Strange»: sesja trwa ok. 60 min, a cała historia to ok. 14 h, więc przy 90‑minutowych wieczorach wystarczy jeden odcinek na każdy wieczór, a emocjonalne wybory i możliwość cofania czasu idealnie pasują do Twojego nastroju.  \n«What Remains of Edith Finch»: sesja ok. 60 min, całość to jedynie ok. 2 h, więc możesz przeżyć całą, bardzo pomysłową i poruszającą opowieść w jednym wieczorze, nie martwiąc się o przerwy.  \n\nCzy któraś z propozycji wydaje się ciekawa?",
+     "czas_ms": 4831,
+     "walidacja": "ok",
+     "intencja": "polec_gre",
+     "tytuly_spoza_katalogu": []
+    }
+   ]
   }
  ]
 }

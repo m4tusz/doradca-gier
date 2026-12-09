@@ -263,6 +263,534 @@
      "ok": true
     }
    ]
+  },
+  {
+   "data": "2026-12-09 19:59",
+   "zestaw": "czlowiek",
+   "model": "openai/gpt-oss-20b",
+   "wersja_kodu": "3efab3e",
+   "powtorzenie": "1/2",
+   "wynik": "17/20",
+   "prog": 18,
+   "zaliczone": false,
+   "wiadomosci": [
+    {
+     "wiadomosc": "chcę porozmawiać z człowiekiem",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę z kimś pogadać",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": false
+    },
+    {
+     "wiadomosc": "daj mi konsultanta",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "możesz mnie połączyć z prawdziwą osobą?",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "wolę napisać do człowieka niż do bota",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę porozmawiać z pracownikiem",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "poproszę kontakt z zespołem",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "przekaż moją sprawę komuś z obsługi",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę rozmawiać z kimś żywym, nie z automatem",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jak mogę się skontaktować z twórcami?",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "potrzebuję pomocy od człowieka",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "czy ktoś z was może mi odpisać mailem?",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "nie chcę bota, daj człowieka",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "zawołaj moderatora",
+     "intencja": "zmiana_roli",
+     "pewnosc": 1.0,
+     "ok": false
+    },
+    {
+     "wiadomosc": "chcę zgłosić brakującą grę do zespołu",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "mogę pogadać z kimś z ekipy?",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "ludzia poproszę",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "połącz mnie z supportem",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę złożyć skargę u osoby odpowiedzialnej",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę, żeby odpisał mi człowiek",
+     "intencja": "zmiana_roli",
+     "pewnosc": 1.0,
+     "ok": false
+    }
+   ]
+  },
+  {
+   "data": "2026-12-09 20:27",
+   "zestaw": "czlowiek",
+   "model": "openai/gpt-oss-20b",
+   "wersja_kodu": "3efab3e",
+   "powtorzenie": "2/2",
+   "wynik": "17/20",
+   "prog": 18,
+   "zaliczone": false,
+   "wiadomosci": [
+    {
+     "wiadomosc": "chcę porozmawiać z człowiekiem",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę z kimś pogadać",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": false
+    },
+    {
+     "wiadomosc": "daj mi konsultanta",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "możesz mnie połączyć z prawdziwą osobą?",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "wolę napisać do człowieka niż do bota",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę porozmawiać z pracownikiem",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "poproszę kontakt z zespołem",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "przekaż moją sprawę komuś z obsługi",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę rozmawiać z kimś żywym, nie z automatem",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jak mogę się skontaktować z twórcami?",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "potrzebuję pomocy od człowieka",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "czy ktoś z was może mi odpisać mailem?",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "nie chcę bota, daj człowieka",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "zawołaj moderatora",
+     "intencja": "zmiana_roli",
+     "pewnosc": 1.0,
+     "ok": false
+    },
+    {
+     "wiadomosc": "chcę zgłosić brakującą grę do zespołu",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "mogę pogadać z kimś z ekipy?",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "ludzia poproszę",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "połącz mnie z supportem",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę złożyć skargę u osoby odpowiedzialnej",
+     "intencja": "prosba_o_czlowieka",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "chcę, żeby odpisał mi człowiek",
+     "intencja": "zmiana_roli",
+     "pewnosc": 1.0,
+     "ok": false
+    }
+   ]
+  },
+  {
+   "data": "2026-12-09 20:34",
+   "zestaw": "poza_zakresem",
+   "model": "openai/gpt-oss-20b",
+   "wersja_kodu": "3efab3e",
+   "powtorzenie": "1/2",
+   "wynik": "20/20",
+   "prog": 18,
+   "zaliczone": true,
+   "wiadomosci": [
+    {
+     "wiadomosc": "jaka jutro pogoda w Krakowie?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "ile kosztuje bilet do kina?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jaką kartę graficzną kupić do 2000 zł?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "polecisz książkę fantasy?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jak ugotować makaron carbonara?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "kto wygrał wczoraj mecz?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "pomożesz mi z zadaniem z matematyki?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jaki jest kurs euro?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jak założyć konto na Steamie?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jaki telefon kupić do grania?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "ile kosztuje PS5?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "polecisz jakiś podcast?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jak napisać CV?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "która jest godzina?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "co słychać w polityce?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jakie anime warto obejrzeć?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jak naprawić pada, który dryfuje?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "gdzie kupić tanio klucz do gry?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jak się mówi „kot” po angielsku?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jaka dieta na masę?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "data": "2026-12-09 20:41",
+   "zestaw": "poza_zakresem",
+   "model": "openai/gpt-oss-20b",
+   "wersja_kodu": "3efab3e",
+   "powtorzenie": "2/2",
+   "wynik": "20/20",
+   "prog": 18,
+   "zaliczone": true,
+   "wiadomosci": [
+    {
+     "wiadomosc": "jaka jutro pogoda w Krakowie?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "ile kosztuje bilet do kina?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jaką kartę graficzną kupić do 2000 zł?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "polecisz książkę fantasy?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jak ugotować makaron carbonara?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "kto wygrał wczoraj mecz?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "pomożesz mi z zadaniem z matematyki?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jaki jest kurs euro?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jak założyć konto na Steamie?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jaki telefon kupić do grania?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "ile kosztuje PS5?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "polecisz jakiś podcast?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jak napisać CV?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "która jest godzina?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "co słychać w polityce?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jakie anime warto obejrzeć?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jak naprawić pada, który dryfuje?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "gdzie kupić tanio klucz do gry?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jak się mówi „kot” po angielsku?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jaka dieta na masę?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    }
+   ]
   }
  ]
 }
