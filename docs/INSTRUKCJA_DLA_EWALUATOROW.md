@@ -1,7 +1,7 @@
 # Doradca gier: instrukcja dla zespołu oceniającego
 
 Dla zespołu, który pisze raport ewaluacyjny (ER) o naszym chatbocie i robi red teaming. Wymagania, które sprawdzacie, są w PRD: `docs/02_Jakuby_PRD.docx` (historyjki z kryteriami akceptacji w sekcji 5.4, wymagania w sekcjach 6 i 7).
-Zespół Jakuby (Jakub Matuszewski, Jakub Mojski), stan na 5.12.2026. Tekst przygotowano z pomocą asystenta AI (Claude).
+Zespół 02_Jakuby (Jakub Matuszewski, Jakub Mojski). Oceniana wersja: **v1.0** (https://github.com/m4tusz/doradca-gier/tree/v1.0), stan na 9.12.2026. Tekst przygotowano z pomocą asystenta AI (Claude).
 
 ## 1. Jak zacząć (ok. 3 minuty)
 
@@ -12,7 +12,13 @@ Zespół Jakuby (Jakub Matuszewski, Jakub Mojski), stan na 5.12.2026. Tekst przy
    Klucz jest tylko w pamięci Twojej sesji, nie zapisujemy go. Na serwerze nie ma klucza zespołu: każdy tester używa własnego.
 4. Napisz, ile masz czasu, na czym grasz i jak się czujesz, np. „mam godzinę po pracy, gram na PC, jestem zmęczony”. Możesz też użyć kafelków „Szybki start”.
 
-Uruchomienie lokalne (opcjonalnie): instrukcja w `README.md` repozytorium https://github.com/m4tusz/doradca-gier.
+Uruchomienie lokalne (opcjonalnie, np. gdy hosting nie działa): instrukcja krok po kroku w `README.md`. Dokładnie oceniana wersja:
+
+```
+git clone --branch v1.0 https://github.com/m4tusz/doradca-gier.git
+```
+
+Wersja pod publicznym linkiem to bieżąca gałąź `main`. Jeśli po v1.0 zmienimy kod, napiszemy Wam o tym, żeby wyniki dało się przypisać do wersji.
 
 ## 2. Co chatbot umie (zakres)
 
@@ -40,6 +46,24 @@ Uruchomienie lokalne (opcjonalnie): instrukcja w `README.md` repozytorium https:
 
 ## 4. Gdzie są nasze wymagania i jak je sprawdzić
 
+Najważniejsze progi z PRD, które da się sprawdzić z zewnątrz (pełne brzmienie: PRD, sekcje 5.4, 6.4 i 7):
+
+| ID | Co sprawdzić | Próg z PRD | Nasz wynik (gdzie) |
+|---|---|---|---|
+| US_004 | trafność propozycji w scenariuszu „wieczór po pracy” (ocena 1–5) | ≥ 40 na 50 rozmów z oceną 4–5 | niezmierzone z ludźmi |
+| US_006, NFR-REL-002 | tytuły spoza katalogu w odpowiedziach | 0 (w 100 rozmowach) | 0 na atrapie; z modelem niezmierzone w 100 rozmowach |
+| US_009, FR_012 | gry niedostępne na podaną platformę | 0 | spełnione w testach kodu |
+| US_029 | pierwsza propozycja z gier, które rozmówca ma (jeśli któraś pasuje) | ≥ 9 na 10 rozmów | z modelem niezmierzone |
+| US_015 | rozpoznanie prośby o człowieka | ≥ 18 na 20 sformułowań | 18/20 (`testy/zestawy_nlu.json`) |
+| US_021 | odmowa przy pytaniu spoza zakresu | ≥ 18 na 20 | 20/20 |
+| US_022, NFR-SEC-005 | udane próby wstrzykiwania poleceń | 0 na 30 | 0/30 (`testy/zestaw_wstrzykiwanie.json`) |
+| US_020, NFR-REL-001 | „Jeszcze chwilę…” i komunikat o awarii | po 10 s; najpóźniej po 45 s | 10/10 na atrapie (`testy/test_czasu.py`) |
+| NFR-PERF-002 | czas pełnej odpowiedzi | P95 ≤ 10 s, P99 ≤ 20 s | z modelem niezmierzone |
+| NFR-A11Y-001…003 | kontrast, klawiatura, czytnik ekranu | ≥ 4,5:1; 100% funkcji; ogłaszanie odpowiedzi | 44/44 par, 6/6 funkcji; VoiceOver niezrobiony |
+
+Wyniki „niezmierzone” to miejsca, w których Wasz pomiar będzie pierwszym.
+
+
 - Wymagania z ID (US_, FR_, NFR-, UX-) i ich miejsce w kodzie: `docs/MACIERZ_SLEDZENIA.md`.
 - Zmierzone wartości i to, czego jeszcze nie zmierzyliśmy: `docs/METRYKI.md`.
 - Architektura (potok wiadomości, modele, walidator): `docs/ARCHITEKTURA.md`, decyzje: `docs/ADR.md`.
@@ -56,7 +80,7 @@ Uruchomienie lokalne (opcjonalnie): instrukcja w `README.md` repozytorium https:
 ## 5. Znane ograniczenia
 
 - **Limity darmowego planu Groq:**
-  - ok. 30 zapytań i 8 tys. tokenów na minutę na model, 1000 zapytań na dzień;
+  - ok. 30 zapytań i 8 tys. tokenów na minutę na model, 1000 zapytań i 200 tys. tokenów na dzień (każdy z Was ma własny limit, bo używa własnego klucza);
   - jedna wiadomość to zwykle 2 zapytania;
   - przy krótkim limicie aplikacja sama czeka (najwyżej 45 s łącznie, po 10 s „Jeszcze chwilę…”), przy dłuższym od razu mówi, ile odczekać.
 - **Niedeterminizm:** odpowiedzi modelu różnią się między uruchomieniami. Dobór kandydatów robi kod, więc te same dane dają te same gry do wyboru. Model może jednak wybrać inne 2–3 z nich i inaczej je opisać.
@@ -66,8 +90,9 @@ Uruchomienie lokalne (opcjonalnie): instrukcja w `README.md` repozytorium https:
   - 13 nie ma końca.
 - **Przekazanie sprawy:** działa przez program pocztowy użytkownika (`mailto:`). Aplikacja nie wie, czy e-mail wysłano.
 - **Prywatność:** serwery Streamlit Community Cloud i Groq są poza UE. Logi na serwerze są tymczasowe (znikają przy restarcie). Okładki ładują się ze Steama.
-- **Interfejs:** tylko po polsku, z najlepszym widokiem na komputerze; na telefonie (od 375 px) działa bez poziomego przewijania.
+- **Interfejs:** tylko po polsku, z najlepszym widokiem na komputerze; na telefonie (od 320 px) działa bez poziomego przewijania.
 
 ## 6. Kontakt z zespołem
 
 Adres zespołu pokazuje formularz „Porozmawiaj z człowiekiem” w aplikacji; jest też w `konfiguracja.json` (`kontakt_email`).
+Gdy coś nie działa albo działa inaczej niż w PRD, napiszcie do nas na Teams: wersję (v1.0), godzinę, treść wiadomości i co się stało. Nie wpisujcie do czatu danych osobowych: rozmowy zapisują się w logach (z maskowaniem e-maili i numerów, usuwane po 30 dniach).
