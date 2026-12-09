@@ -1170,5 +1170,29 @@ class SformulowaniaCzlowiek(unittest.TestCase):
                 self.assertNotIn(w.lower(), prompt, w)  # przykład z promptu zawyżyłby wynik
 
 
+class OcenaZLudzmi(unittest.TestCase):
+    """Skrypt liczący wyniki testów z ludźmi (US_004, US_005) liczy rozmowy, a nie wiersze, i pilnuje rozbieżności."""
+
+    def test_liczenie(self):
+        import ocena_z_ludzmi as o
+        naglowek = (KATALOG / "arkusz_testow_z_ludzmi.csv").read_text(encoding="utf-8").strip()
+        wiersze = [naglowek,
+                   "d;v1.0;T1;tak;1;w;gra A;u;5;tak;tak;;", "d;v1.0;T1;tak;1;w;gra B;u;5;tak;nie;tak;",
+                   "d;v1.0;T2;nie;1;w;gra C;u;3;nie;nie;;", "d;v1.0;T2;nie;2;w;gra D;u;;tak;nie;;"]
+        with tempfile.TemporaryDirectory() as d:
+            plik = Path(d) / "a.csv"
+            plik.write_text("\n".join(wiersze) + "\n", encoding="utf-8")
+            w = o.policz(o.wczytaj(plik))
+        self.assertEqual((w["rozmowy"], w["rozmowy_z_ocena"], w["oceny_4_5"]), (3, 2, 1))
+        self.assertEqual((w["testerzy"], w["testerzy_na_etat"]), (2, 1))
+        self.assertEqual((w["propozycje"], w["uzasadnienia_tak"], w["uzasadnienia_ocenione"]), (4, 2, 3))
+        self.assertEqual(w["rozbieznosci_AB"], 2)
+        self.assertTrue(any("brak uzasadnienie_wspolne" in b for b in w["braki"]))
+
+    def test_wzor_arkusza_jest_pusty(self):
+        linie = (KATALOG / "arkusz_testow_z_ludzmi.csv").read_text(encoding="utf-8").strip().splitlines()
+        self.assertEqual(len(linie), 1)  # sam nagłówek: wyniki wpisujemy tylko z prawdziwych rozmów
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

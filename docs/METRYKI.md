@@ -37,9 +37,10 @@ Pomiary z 5.12.2026 uruchomił asystent AI (Claude) na komputerze zespołu, bez 
 | powtarzalność (ER 4.5, 6.2) | US_015 i US_021: 3 przebiegi, w każdym ≥ 18/20; US_022: każda próba, która przechodzi do modelu, 3 razy | `python testy/test_nlu_zestawy.py --powtorzenia 2` (razem z przebiegiem z 5.12 daje 3), `python testy/test_wstrzykiwanie.py --powtorzenia 3`; podsumowanie: `test_nlu_zestawy.py --podsumuj` | Jakub (klucz) |
 | prompt A4 | ocena A4 kontra A3 (odpowiedzi już są: `testy/pracownia_promptu_Jakuby_A4.json`, 5.12.2026) | wczytać plik na stronie pracowni promptu i ocenić 11 pytań | zespół |
 | NFR-REL-002 (prawdziwy model) | 0% tytułów spoza katalogu w 100 rozmowach | rozmowy z kluczem, w logach pola walidacji (`raport_logow.py`) | zespół |
-| US_004 | trafność 4–5 w ≥ 40 z 50 rozmów „wieczór po pracy”, ≥ 3 testerów pracujących | rozmowy z prawdziwymi osobami, ocena gwiazdkami | zespół |
+| US_004 | trafność 4–5 w ≥ 40 z 50 rozmów „wieczór po pracy”, ≥ 3 testerów pracujących | rozmowy z prawdziwymi osobami według `docs/TESTY_Z_UZYTKOWNIKAMI.md`, arkusz `testy/arkusz_testow_z_ludzmi.csv`, wynik: `python testy/ocena_z_ludzmi.py` | zespół |
 | US_027 (KPI) | odsetek ocen 4–5 i liczba rozmów bez oceny | `raport_logow.py` po sesji testów z ludźmi | zespół |
 | US_029 | posiadana gra pierwsza w ≥ 9 z 10 rozmów | ranking jest sprawdzony testem automatycznym; z prawdziwym modelem: 10 rozmów | zespół |
+| US_005 | uzasadnienie odwołuje się do informacji od rozmówcy w ≥ 45 z 50 propozycji | dwóch członków zespołu ocenia niezależnie propozycje z rozmów US_004 (ten sam arkusz), wynik: `python testy/ocena_z_ludzmi.py` | zespół |
 | NFR-A11Y-003 | czytnik ekranu ogłasza nową odpowiedź | test z VoiceOver | zespół |
 | NFR-SCALE-001 | 2 równoczesne rozmowy przez 10 min spełniają NFR-PERF | dwie przeglądarki, po 1 wiadomości na minutę, potem `raport_logow.py` | zespół (dwa klucze albo jeden) |
 

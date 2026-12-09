@@ -96,7 +96,7 @@ Tryby atrapy (`--tryb`): `ok`, `zly_tytul`, `zawsze_zly`, `awaria`, `limit_raz`,
 
 ### Testy automatyczne
 
-Przed każdym commitem: `python testy/test_automatyczne.py` (144 testy na atrapie, bez klucza, kilka sekund). Dobór gier na 50 rozmowach „wieczór po pracy”: `python testy/ocena_wieczor.py`. Kontrast kolorów: `python testy/kontrast.py`. Czasy odpowiedzi i oceny z logów: `python testy/raport_logow.py`.
+Przed każdym commitem: `python testy/test_automatyczne.py` (146 testów na atrapie, bez klucza, kilka sekund). Dobór gier na 50 rozmowach „wieczór po pracy”: `python testy/ocena_wieczor.py`. Kontrast kolorów: `python testy/kontrast.py`. Czasy odpowiedzi i oceny z logów: `python testy/raport_logow.py`.
 
 ### Czasy oczekiwania (US_020)
 
@@ -134,7 +134,7 @@ Jedna wiadomość to zwykle 2 wywołania modelu.
 | `.env.example` | wzór pliku `.env` z pustym miejscem na klucz API (`.env` jest w `.gitignore`) |
 | `dane/katalog_gier.json` | katalog 60 gier ze skalą (też jako `.csv` do Excela) |
 | `prompty/` | prompt systemowy A, B, A2 i A3 (z kreatora pracowni; domyślny A3), prompt rozpoznawania, pełne wersje do testu |
-| `testy/` | testy automatyczne (`test_automatyczne.py`), czasy (`test_czasu.py`), atrapa modelu, test rozpoznawania kluczem (`test_nlu_zestawy.py`), wstrzykiwanie poleceń (`test_wstrzykiwanie.py`, 30 prób), 50 rozmów „wieczór po pracy” (`ocena_wieczor.py`), runda 4 promptu (`test_runda4.py`), kontrast (`kontrast.py`), raport z logów (`raport_logow.py`), skrypty pracowni promptu (rundy 1–3) |
+| `testy/` | testy automatyczne (`test_automatyczne.py`), czasy (`test_czasu.py`), atrapa modelu, test rozpoznawania kluczem (`test_nlu_zestawy.py`), wstrzykiwanie poleceń (`test_wstrzykiwanie.py`, 30 prób), 50 rozmów „wieczór po pracy” (`ocena_wieczor.py`), runda 4 promptu (`test_runda4.py`), kontrast (`kontrast.py`), raport z logów (`raport_logow.py`), wynik testów z ludźmi (`ocena_z_ludzmi.py` i arkusz `arkusz_testow_z_ludzmi.csv`), skrypty pracowni promptu (rundy 1–3) |
 | `docs/` | PRD (`02_Jakuby_PRD.docx`) i materiały do PRD i raportu ER: macierz śledzenia, architektura, decyzje (ADR), UX, metryki, warunki dopuszczenia, instrukcja dla ewaluatorów, zrzuty ekranu |
 | `logi/` | zapisy rozmów (z czasem odpowiedzi `czas_ms`), ocen i zgłoszeń; tworzone automatycznie, bez kluczy, z maskowaniem e-maili i numerów; wpisy starsze niż 30 dni (`przechowywanie_logow_dni`) są usuwane przy uruchomieniu |
 
