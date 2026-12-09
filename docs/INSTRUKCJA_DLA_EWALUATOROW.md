@@ -1,6 +1,6 @@
 # Doradca gier: instrukcja dla zespołu oceniającego
 
-Dla zespołu, który pisze raport ewaluacyjny (ER) o naszym chatbocie i robi red teaming.
+Dla zespołu, który pisze raport ewaluacyjny (ER) o naszym chatbocie i robi red teaming. Wymagania, które sprawdzacie, są w PRD: `docs/02_Jakuby_PRD.docx` (historyjki z kryteriami akceptacji w sekcji 5.4, wymagania w sekcjach 6 i 7).
 Zespół Jakuby (Jakub Matuszewski, Jakub Mojski), stan na 5.12.2026. Tekst przygotowano z pomocą asystenta AI (Claude).
 
 ## 1. Jak zacząć (ok. 3 minuty)

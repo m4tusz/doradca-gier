@@ -14,7 +14,7 @@ Projekt zespołu **02_Jakuby** (Jakub Matuszewski, Jakub Mojski) na zajęcia „
 | **Prompt systemowy** | `prompty/prompt_A3.md` (domyślny; w miejsce `{{informacje}}` program wstawia gry wybrane z katalogu); rozpoznawanie intencji: `prompty/nlu.md`. Pełny prompt z katalogiem do testów bez aplikacji: `prompty/prompt_A3_pelny_do_testu.md`. |
 | **Narzędzia** | Chatbot nie wykonuje działań poza odpowiadaniem: nie wysyła e-maili, nie zapisuje rezerwacji, model nie wywołuje funkcji (szczegóły niżej). |
 | **Wersja w internecie** | https://doradca-gier.streamlit.app (ta sama wersja kodu co w `main`; każdy wpisuje własny klucz). |
-| **PRD** | osobny plik na kanale zespołu w Teams. Materiały, z których powstaje: `docs/`. |
+| **PRD** | [`docs/02_Jakuby_PRD.docx`](docs/02_Jakuby_PRD.docx) (wersja 1.0 z 9.12.2026; ten sam plik jest na kanale zespołu w Teams). Historyjki „musimy mieć” z kryteriami akceptacji i stanem w prototypie: sekcja 5.4. |
 
 ## Jak uruchomić krok po kroku
 
@@ -135,7 +135,7 @@ Jedna wiadomość to zwykle 2 wywołania modelu.
 | `dane/katalog_gier.json` | katalog 60 gier ze skalą (też jako `.csv` do Excela) |
 | `prompty/` | prompt systemowy A, B, A2 i A3 (z kreatora pracowni; domyślny A3), prompt rozpoznawania, pełne wersje do testu |
 | `testy/` | testy automatyczne (`test_automatyczne.py`), czasy (`test_czasu.py`), atrapa modelu, test rozpoznawania kluczem (`test_nlu_zestawy.py`), wstrzykiwanie poleceń (`test_wstrzykiwanie.py`, 30 prób), 50 rozmów „wieczór po pracy” (`ocena_wieczor.py`), runda 4 promptu (`test_runda4.py`), kontrast (`kontrast.py`), raport z logów (`raport_logow.py`), skrypty pracowni promptu (rundy 1–3) |
-| `docs/` | szkic PRD według formatki (`PRD_SZKIC.md`) i materiały do PRD i raportu ER: macierz śledzenia, architektura, decyzje (ADR), UX, metryki, warunki dopuszczenia, instrukcja dla ewaluatorów, zrzuty ekranu |
+| `docs/` | PRD (`02_Jakuby_PRD.docx`) i materiały do PRD i raportu ER: macierz śledzenia, architektura, decyzje (ADR), UX, metryki, warunki dopuszczenia, instrukcja dla ewaluatorów, zrzuty ekranu |
 | `logi/` | zapisy rozmów (z czasem odpowiedzi `czas_ms`), ocen i zgłoszeń; tworzone automatycznie, bez kluczy, z maskowaniem e-maili i numerów; wpisy starsze niż 30 dni (`przechowywanie_logow_dni`) są usuwane przy uruchomieniu |
 
 ## Test wersji A i B
