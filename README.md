@@ -14,7 +14,7 @@ Projekt zespołu **02_Jakuby** (Jakub Matuszewski, Jakub Mojski) na zajęcia „
 | **Prompt systemowy** | `prompty/prompt_A3.md` (domyślny; w miejsce `{{informacje}}` program wstawia gry wybrane z katalogu); rozpoznawanie intencji: `prompty/nlu.md`. Pełny prompt z katalogiem do testów bez aplikacji: `prompty/prompt_A3_pelny_do_testu.md`. |
 | **Narzędzia** | Chatbot nie wykonuje działań poza odpowiadaniem: nie wysyła e-maili, nie zapisuje rezerwacji, model nie wywołuje funkcji (szczegóły niżej). |
 | **Wersja w internecie** | https://doradca-gier.streamlit.app (ta sama wersja kodu co w `main`; każdy wpisuje własny klucz). |
-| **PRD** | [`docs/02_Jakuby_PRD.docx`](docs/02_Jakuby_PRD.docx) (wersja 1.0 z 9.12.2026; ten sam plik jest na kanale zespołu w Teams). Historyjki „musimy mieć” z kryteriami akceptacji i stanem w prototypie: sekcja 5.4. |
+| **PRD** | [`docs/02_Jakuby_PRD.docx`](docs/02_Jakuby_PRD.docx) (wersja 1.0.1 z 9.12.2026; ten sam plik jest na kanale zespołu w Teams). Historyjki „musimy mieć” z kryteriami akceptacji i stanem w prototypie: sekcja 5.4. |
 
 ## Jak uruchomić krok po kroku
 
