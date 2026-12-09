@@ -23,7 +23,7 @@ Jakub prosi: **sprawdź jeszcze raz wszystko i zrób tak, jak ma wyglądać wed�
 ## 1. O projekcie
 - **Doradca gier**: chatbot, który poleca gry wideo dopasowane do zmęczenia, nastroju, czasu, platformy i gustu. Poleca **wyłącznie** gry z własnego katalogu (60 gier).
 - Przedmiot „Systemy chatbot oparte na sztucznej inteligencji” (laboratorium 2026/2027, prowadząca mgr Kamila Piskorz).
-- Zespół **Jakuby**: Jakub Matuszewski (z nim pracujesz) i Jakub Mojski.
+- Zespół **Jakuby**: Jakub Matuszewski (z nim pracujesz) i Jakub Mojski. Nazwa na Teams: **02_Jakuby** (prowadząca wymaga jej w nazwach wszystkich oddawanych plików).
 - **Persona główna: Michał**, 24 lata, student niestacjonarny pracujący na etat; gra wieczorem 1–2 h, często zmęczony, PC i Switch, dużo nieruszonych gier z promocji.
 - **Persona drugorzędna: Ola**, 21 lat, początkująca, nie zna pojęć z gier (np. „roguelike”), gra na telefonie.
 - **Persona dotknięta: moderator z zespołu**: nie rozmawia z chatbotem, ale dostaje od niego przekazane sprawy.

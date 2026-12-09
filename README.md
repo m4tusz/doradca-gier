@@ -1,7 +1,7 @@
 # Doradca gier
 
 Chatbot AI, który dobiera grę wideo do czasu, zmęczenia, nastroju, platformy i gustu rozmówcy. Poleca wyłącznie gry z własnego katalogu (60 gier).
-Projekt zespołu Jakuby (Jakub Matuszewski, Jakub Mojski) na zajęcia „Systemy chatbot oparte na sztucznej inteligencji”, 2026/2027.
+Projekt zespołu **02_Jakuby** (Jakub Matuszewski, Jakub Mojski) na zajęcia „Systemy chatbot oparte na sztucznej inteligencji”, 2026/2027.
 
 ## Oddanie do testów: najważniejsze w skrócie
 
