@@ -2,7 +2,7 @@
  "uruchomienia": [
   {
    "data": "2026-12-05 16:13",
-   "wersja_kodu": "9357535",
+   "wersja_kodu": "8dfddd3",
    "wersja_kodu_zrodlo": "odtworzona później z historii repozytorium: ostatni commit przed godziną uruchomienia",
    "model": "openai/gpt-oss-120b",
    "model_nlu": "openai/gpt-oss-20b",

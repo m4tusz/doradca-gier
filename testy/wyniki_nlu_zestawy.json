@@ -2,7 +2,7 @@
  "uruchomienia": [
   {
    "data": "2026-12-05 15:42",
-   "wersja_kodu": "40b7b4f",
+   "wersja_kodu": "5728c84",
    "wersja_kodu_zrodlo": "odtworzona później z historii repozytorium: ostatni commit przed godziną uruchomienia",
    "zestaw": "czlowiek",
    "model": "openai/gpt-oss-20b",
@@ -134,7 +134,7 @@
   },
   {
    "data": "2026-12-05 15:49",
-   "wersja_kodu": "40b7b4f",
+   "wersja_kodu": "5728c84",
    "wersja_kodu_zrodlo": "odtworzona później z historii repozytorium: ostatni commit przed godziną uruchomienia",
    "zestaw": "poza_zakresem",
    "model": "openai/gpt-oss-20b",
