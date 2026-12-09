@@ -7,7 +7,7 @@ Projekt zespołu **02_Jakuby** (Jakub Matuszewski, Jakub Mojski) na zajęcia „
 
 | | |
 | --- | --- |
-| **Repozytorium** | https://github.com/m4tusz/doradca-gier (publiczne, gałąź `main`). Testowaną wersję wyznacza numer commitu. |
+| **Repozytorium** | https://github.com/m4tusz/doradca-gier (publiczne, gałąź `main`). Wersja oddana do testów i opisana w PRD to **v1.0** (tag w repozytorium: https://github.com/m4tusz/doradca-gier/tree/v1.0). Pobranie dokładnie tej wersji: `git clone --branch v1.0 https://github.com/m4tusz/doradca-gier.git`. |
 | **Platforma i model** | Groq, darmowy plan, API zgodne z OpenAI (`https://api.groq.com/openai/v1`). Odpowiedzi pisze `openai/gpt-oss-120b`, intencje rozpoznaje `openai/gpt-oss-20b`. |
 | **Klucz API** | Nie ma go w kodzie ani w repozytorium. Wpisuje się go w oknie aplikacji („Wpisz klucz” albo „Ustawienia” → „Klucz API”) albo w pliku `.env` według wzoru `.env.example` (szczegóły niżej). Darmowy klucz: https://console.groq.com/keys |
 | **Baza danych** | `dane/katalog_gier.json`: katalog 60 gier opracowany przez zespół, bez danych osobowych (szczegóły niżej). |
