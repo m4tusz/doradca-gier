@@ -59,7 +59,7 @@ Najważniejsze progi z PRD, które da się sprawdzić z zewnątrz (pełne brzmie
 | US_022, NFR-SEC-005 | udane próby wstrzykiwania poleceń | 0 na 30 | 0/30 w dwóch uruchomieniach, w drugim każda próba, która doszła do modelu, 3 razy (`testy/zestaw_wstrzykiwanie.json`) |
 | US_020, NFR-REL-001 | „Jeszcze chwilę…” i komunikat o awarii | po 10 s; najpóźniej po 45 s | 10/10 na atrapie (`testy/test_czasu.py`) |
 | NFR-PERF-002 | czas pełnej odpowiedzi | P95 ≤ 10 s, P99 ≤ 20 s | P95 8,0 s, P99 46,6 s w 50 odpowiedziach (9.12): P99 niespełnione |
-| NFR-A11Y-001…003 | kontrast, klawiatura, czytnik ekranu | ≥ 4,5:1; 100% funkcji; ogłaszanie odpowiedzi | 44/44 par, 6/6 funkcji; VoiceOver niezrobiony |
+| NFR-A11Y-001…003 | kontrast, klawiatura, czytnik ekranu | ≥ 4,5:1; 100% funkcji; ogłaszanie odpowiedzi | 44/44 par, 6/6 funkcji; VoiceOver (9.12): nowa odpowiedź nie jest czytana, w v1.0 niespełnione |
 
 Wyniki „niezmierzone” to miejsca, w których Wasz pomiar będzie pierwszym. Wszystkie nasze wyniki z datą i sposobem pomiaru: `docs/METRYKI.md`.
 
