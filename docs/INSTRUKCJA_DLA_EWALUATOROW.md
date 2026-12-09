@@ -51,6 +51,7 @@ Najważniejsze progi z PRD, które da się sprawdzić z zewnątrz (pełne brzmie
 | ID | Co sprawdzić | Próg z PRD | Nasz wynik (gdzie) |
 |---|---|---|---|
 | US_004 | trafność propozycji w scenariuszu „wieczór po pracy” (ocena 1–5) | ≥ 40 na 50 rozmów z oceną 4–5 | niezmierzone z ludźmi |
+| US_005 | uzasadnienie odwołuje się do informacji od rozmówcy | ≥ 45 na 50 propozycji | 89 z 98 propozycji (90,8%) w ocenie przygotowanej przez AI (9.12, `testy/wyniki_US_005.csv`), na granicy progu; przy okazji: w 15 z 49 odpowiedzi model sam przelicza długość gry na tygodnie, choć rozmówca nie podał czasu w tygodniu |
 | US_006, NFR-REL-002 | tytuły spoza katalogu w odpowiedziach | 0 (w 100 rozmowach) | 0 na atrapie; z modelem 0 w 50 rozmowach (9.12) |
 | US_009, FR_012 | gry niedostępne na podaną platformę | 0 | spełnione w testach kodu |
 | US_029 | pierwsza propozycja z gier, które rozmówca ma (jeśli któraś pasuje) | ≥ 9 na 10 rozmów | z modelem 7/7 w 8 rozmowach (9.12), za mało rozmów do progu |

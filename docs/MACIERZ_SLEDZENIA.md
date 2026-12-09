@@ -21,7 +21,7 @@ Skróty testów:
 | US_004 | M, 1 | Zmęczenie i czas → 2–3 spokojne gry; „poleć coś” → dopytanie; 40/50 ocen 4–5 | `ocen`, `dobierz`, `T["dopytaj_czas"]` | TA `test_zmeczenie_daje_gry_bez_skupienia`, `test_e01…`, `test_polec_cos_bez_danych_dopytuje` | ⚠️ | reguła 40/50 bez pomiaru z ludźmi (zespół nie prowadzi testów z użytkownikami; ograniczenie, może zmierzyć zespół oceniający) |
 | US_006 | M, 1 | Tylko gry z katalogu (0/100) z linkiem do strony gry; gra spoza bazy → mówi i podaje adres zespołu | walidator, `wyglad.strona_gry` (Steam albo oficjalna strona), `T["nieznana_gra"]`, `ZGLOS_GRE` (adres po wpisaniu `kontakt_email`) | TA `Walidator`, `test_us006_kazda_gra_ma_link_do_strony`, `test_us006_adres_zespolu_tylko_prawdziwy`, `test_e11…` | ⚠️ | 0/100 z prawdziwym modelem niezmierzone; adres zespołu pojawi się po wpisaniu `kontakt_email` |
 | US_009 | M, 1 | Tylko gry na platformy rozmówcy; brak platformy → pytanie z przyciskami | `ocen` (filtr), `T["dopytaj_platforme"]`, `PRZYCISKI_PLATFORM` | TA `test_platforma_to_twardy_filtr`, `test_bez_platformy_pyta…` | ✅ | — |
-| US_005 | M, 2 | Uzasadnienie nawiązuje do rozmówcy; nie zmyśla cech; 45/50 | prompt A3, `powody()` („Czemu to polecamy?”) | TP | ⚠️ | reguła 45/50 bez pomiaru z ludźmi (zespół nie prowadzi testów z użytkownikami; ograniczenie, może zmierzyć zespół oceniający) |
+| US_005 | M, 2 | Uzasadnienie nawiązuje do rozmówcy; nie zmyśla cech; 45/50 | prompt A3, `powody()` („Czemu to polecamy?”) | TP | ⚠️ | ocena przygotowana przez AI 9.12: 89 z 98 propozycji (90,8%), na granicy progu 45/50; czeka na przegląd zespołu (`testy/wyniki_US_005.csv`) |
 | US_008 | M, 2 | Lubiane gry → co je łączy i podobne; tytuł spoza katalogu → mówi i adres | `wzorce`, `ocen`, `nieznane_gry`, `T["nieznane_w_prosbie"]`, `T["nieznane_tylko"]` | TA `test_lubiane_daja_podobne…`, `test_e02…`, `Poprawki.test_us008_*` | ✅ | — |
 | US_011 | M, 2 | „Już w to grałem” → inna gra, bez powrotu; „nie to” → pytanie, którą | `odrzucone`, `scal_sloty`, `T["ktora_odrzucic"]`, `_z_przycisku` | TA `test_odrzucona_gra_nie_wraca`, `Poprawki.test_us011_*` | ✅ | — |
 | US_019 | M, 2 | Niezrozumiana wiadomość → komunikat + 2 przykłady; druga → kontakt z człowiekiem | `nie_zrozumiano`, `PRZYCISKI_PRZYKLADY` | TA `test_fr004_fr005…` | ✅ | według FR_005 przekazanie po 3. próbie (decyzja z Pracowni intencji) |
@@ -79,7 +79,7 @@ Skróty testów:
 | UX-07 posiadane gry pierwsze | `ocen`, [MASZ JUŻ] | TA `test_posiadane_pierwsze` | ✅ | — |
 | UX-08 znana platforma, brak czasu → krótkie gry + pytanie | `odpowiedz` (`krotko`) | TA `KrotkoBezCzasu` | ✅ | — |
 | UX-09 problem z graniem: empatia, bez gier, 800 70 2222 | `T["problem_z_graniem"]`, `T["problem_w_prosbie"]` | TA `test_e20…`, `test_problem_z_graniem_bez_gier` | ✅ | — |
-| UX-10 zgodność z danymi, tygodnie | `opis_gry` | TA `Tygodnie` | ⚠️ | A3 zmyśla czas tygodniowy (także w aplikacji: próba 30, 5.12); A4 w rundzie 4 tego nie robi, ale wypada gorzej w innych pytaniach (A3 4 : A4 3), więc zostaje A3 |
+| UX-10 zgodność z danymi, tygodnie | `opis_gry` | TA `Tygodnie` | ⚠️ | A3 zmyśla czas tygodniowy (także w aplikacji: próba 30, 5.12; w teście „wieczór po pracy” 9.12 w 15 z 49 rozmów); A4 w rundzie 4 tego nie robi, ale wypada gorzej w innych pytaniach (A3 4 : A4 3), więc zostaje A3 |
 
 ## Wymagania funkcjonalne z Pracowni intencji (załącznik D)
 
