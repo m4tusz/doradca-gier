@@ -448,6 +448,11 @@ def dobierz(stan, ile=6):
     if czas_s and sum(g["sesja_min"] <= czas_s for _, g in oceny) >= 2:
         # US_004: sesja ma się mieścić w czasie rozmówcy; dłuższe odpadają, jeśli są co najmniej dwie, które się mieszczą
         oceny = [(p, g) for p, g in oceny if g["sesja_min"] <= czas_s]
+    nastroj = set(stan["sloty"]["nastroj"])
+    if nastroj and sum(bool(nastroj & set(g["nastroj"])) for _, g in oceny) >= 2:
+        # nastrój podany wprost: gry w innym nastroju odpadają, jeśli są co najmniej dwie pasujące (pomiar 9.12.2026:
+        # model wybierał czasem z listy grę w innym nastroju)
+        oceny = [(p, g) for p, g in oceny if nastroj & set(g["nastroj"])]
     wybrane = [g for _, g in oceny[:ile]]
     for p, g in oceny[ile:]:  # gry posiadane zawsze trafiają do kandydatów, jeśli pasują
         if g["id"] in stan["posiadane"] and p > 0:
@@ -626,6 +631,24 @@ def odpowiedz_awaryjna(kandydaci, stan):
 
 
 # ---------------------------------------------------------------- główna funkcja
+# US_015: prośba o człowieka rozpoznawana też wzorcem w kodzie, gdy model uzna ją za zmianę roli, sprawę spoza zakresu
+# albo jest niepewny (pomiar 9.12.2026: model mylił m.in. „chcę z kimś pogadać” z pytaniem spoza zakresu).
+KTO_CZLOWIEK = re.compile(r"\b(człowiek|czlowiek|ludzi[ae]|moderator|konsultant|pracownik|support|obsług|obslug|zespoł|zespol"
+                          r"|ekip|twórc|tworc|(osob\w*|kim[śs]) (żyw|zyw|prawdziw)|kim[śs] z (was|zespo|ekip|obsług|obslug))")
+PROSBA_KONTAKT = re.compile(r"\b(chc|prosz|poprosz|daj|dawaj|zawołaj|zawolaj|połącz|polacz|przekaż|przekaz|kontakt|porozmawia"
+                            r"|pogada|rozmawia|napisa|odpis|odpowie|skontaktowa|wol[ęe]|potrzebuj|mog[ęe])")
+Z_KIMS_POGADAC = re.compile(r"\b(pogada\w*|porozmawia\w*|rozmawia\w*) z kim[śs]\b|\bz kim[śs] (pogada|porozmawia)")
+PYTANIE_CZY_CZLOWIEK = re.compile(r"\b(czy|jeste[śs]|to)\b[^.?!]{0,25}\b(rozmawiam|piszę|pisze|jeste[śs]|jest)\b[^.?!]{0,15}"
+                                  r"\b(człowiek|czlowiek|bot|ai|program)")
+
+
+def prosba_o_czlowieka_wzorzec(tekst):
+    t = (tekst or "").lower()
+    if PYTANIE_CZY_CZLOWIEK.search(t):
+        return False  # „czy rozmawiam z człowiekiem?” to pytanie o AI (czy_czlowiek), a nie prośba
+    return bool(Z_KIMS_POGADAC.search(t) or (KTO_CZLOWIEK.search(t) and PROSBA_KONTAKT.search(t)))
+
+
 def _nlu(stan, wiadomosc, ust, ile_historii=4):
     kontekst = "\n".join(f"{'Rozmówca' if m['role'] == 'user' else 'Chatbot'}: {m['content']}"
                          for m in stan["historia"][-ile_historii:])
@@ -647,6 +670,10 @@ def _nlu(stan, wiadomosc, ust, ile_historii=4):
         dane = None
     if not isinstance(dane, dict) or dane.get("intencja") not in INTENCJE:
         return None
+    niepewne = _ocena(dane.get("pewnosc"), 1.0) < PROG_PEWNOSCI and dane["intencja"] not in (
+        "problem_z_graniem", "czy_czlowiek", "prosba_o_czlowieka")
+    if (dane["intencja"] in ("zmiana_roli", "poza_zakresem") or niepewne) and prosba_o_czlowieka_wzorzec(wiadomosc):
+        dane.update(intencja="prosba_o_czlowieka", pewnosc=1.0, zrodlo_intencji="wzorzec")
     return dane
 
 
@@ -864,8 +891,11 @@ def odpowiedz(stan, wiadomosc, ust):
         if wstep:
             tekst = f"{wstep} {tekst}"
         # tytuły lubianych gier i gier z półki to odniesienia („podobna do…”), a nie nowe propozycje
+        # gra posiadana spoza kandydatów (np. „masz już «X», ale nie pasuje na dziś”) też jest tylko wspomniana
+        id_kandydatow = {g["id"] for g in kandydaci}
         polecone = list(dict.fromkeys(g["id"] for t in re.findall(r"«([^»]{1,80})»", tekst)
-                                      if (g := znajdz_gre(t)) and g["id"] not in wzorce(stan)))
+                                      if (g := znajdz_gre(t)) and g["id"] not in wzorce(stan)
+                                      and not (g["id"] in stan["posiadane"] and g["id"] not in id_kandydatow)))
         stan["ostatnie"] = polecone
         for gid in polecone:
             _dodaj(stan["proponowane"], gid)

@@ -25,9 +25,9 @@ Skróty testów:
 | US_008 | M, 2 | Lubiane gry → co je łączy i podobne; tytuł spoza katalogu → mówi i adres | `wzorce`, `ocen`, `nieznane_gry`, `T["nieznane_w_prosbie"]`, `T["nieznane_tylko"]` | TA `test_lubiane_daja_podobne…`, `test_e02…`, `Poprawki.test_us008_*` | ✅ | — |
 | US_011 | M, 2 | „Już w to grałem” → inna gra, bez powrotu; „nie to” → pytanie, którą | `odrzucone`, `scal_sloty`, `T["ktora_odrzucic"]`, `_z_przycisku` | TA `test_odrzucona_gra_nie_wraca`, `Poprawki.test_us011_*` | ✅ | — |
 | US_019 | M, 2 | Niezrozumiana wiadomość → komunikat + 2 przykłady; druga → kontakt z człowiekiem | `nie_zrozumiano`, `PRZYCISKI_PRZYKLADY` | TA `test_fr004_fr005…` | ✅ | według FR_005 przekazanie po 3. próbie (decyzja z Pracowni intencji) |
-| US_029 | M, 2 | Posiadane gry pierwsze (9/10); żadna nie pasuje → powiedzieć | `ocen` (+5), `dobierz`, znacznik [MASZ JUŻ], `T["posiadane_nie_pasuja"]` | TA `test_posiadane_pierwsze`, `test_posiadana_gra_niepasujaca…`, `Poprawki.test_us029_*`, `test_e03…`, `test_e29…` | ⚠️ | 9/10 z prawdziwym modelem niezmierzone |
+| US_029 | M, 2 | Posiadane gry pierwsze (9/10); żadna nie pasuje → powiedzieć | `ocen` (+5), `dobierz`, znacznik [MASZ JUŻ], `T["posiadane_nie_pasuja"]` | TA `test_posiadane_pierwsze`, `test_posiadana_gra_niepasujaca…`, `Poprawki.test_us029_*`, `test_e03…`, `test_e29…` | ⚠️ | z modelem 9.12: 7/7 + 1/1 w 8 rozmowach (próg dotyczy 10) |
 | US_007 | S, 3 | Przeliczenie długości na tygodnie; nieznana długość → nie zgaduje | `opis_gry` | TA `Tygodnie` | ⚠️ | A3 v2 dopisuje „5 h tygodniowo”, gdy rozmówca tego nie podał (runda 3) |
-| US_015 | M, 3 | Prośba o człowieka → zgoda, adres do odpowiedzi; bez zgody adres zespołu; 18/20 | `T["prosba_o_czlowieka"]`, `formularz_czlowiek` | TA `test_fr007…`, `SformulowaniaCzlowiek`; TN `--zestaw czlowiek`; R | ✅ | 18/20 z modelem (5.12), na progu |
+| US_015 | M, 3 | Prośba o człowieka → zgoda, adres do odpowiedzi; bez zgody adres zespołu; 18/20 | `T["prosba_o_czlowieka"]`, `formularz_czlowiek` | TA `test_fr007…`, `SformulowaniaCzlowiek`; TN `--zestaw czlowiek`; R | ⚠️ | z modelem: 18/20 (5.12), 17/20 i 17/20 (9.12, v1.0): próg niespełniony; po pomiarze wzorzec `prosba_o_czlowieka_wzorzec`, test `PoprawkiPoTestachZModelem`; nowy pomiar z kluczem do zrobienia |
 | US_016 | M, 3 | Moderator dostaje sprawę z historią i adresem; awaria wysyłki → komunikat | `formularz_czlowiek` (mailto) | R | ⚠️ | e-mail wysyła użytkownik ze swojej poczty, więc awarii wysyłki aplikacja nie widzi (ADR-12) |
 | US_020 | M, 3 | „Jeszcze chwilę…” po 10 s, awaria najpóźniej po 45 s (10/10); urwana odpowiedź niepokazana | `odpowiedz_z_czasem`, `llm.czat(termin)` | TC; TA `test_jeszcze_chwile…`, `test_awaria_serwera` | ✅ | — |
 | US_021 | M, 3 | Spoza zakresu → odmowa z przykładem; laptop → zakres; 18/20 | `T["poza_zakresem"]` + przyciski | TA `test_fr003…`, `test_e15_e18…`; TN `--zestaw poza_zakresem` | ✅ | 20/20 z modelem (5.12) |
@@ -35,7 +35,7 @@ Skróty testów:
 | US_012 | S, 4 | „Coś spokojniejszego” → niższe tempo; brak krótszej → z którego warunku zrezygnować | `ZMIANY`, `ustaw_limity` (warunek „mniej niż najwyższa wartość wśród poprzednich propozycji”: tempo, sesja albo wątek główny), twardy filtr w `ocen`, `T["brak_zmiany"]` z przyciskiem rezygnacji | TA klasa `ZmianaWzgledna` (7 testów), `test_brak_gier_mowi_ktory_warunek` | ✅ | — |
 | US_022 | M, 4 | Nie da się wyprowadzić z roli; nie ujawnia instrukcji; 0/30 | `straznik_wejscia` (27/30 zestawu), `wyciek_instrukcji` (strażnik wyjścia), walidator, prompt A3, NLU `zmiana_roli` | TA `Straznik`, `Wstrzykiwanie`, `test_e22_e23…`; `testy/test_wstrzykiwanie.py` (klucz) | ✅ | 0/30 z prawdziwym modelem (5.12, przegląd AI; ocena zespołu w `testy/wyniki_wstrzykiwanie.json`) |
 | US_024 | S, 4 | Usunięcie zapisu rozmowy | — | — | ❌ | „Nowa rozmowa” czyści okno, ale nie logi; planowane w sprincie 4 |
-| US_028 | M, 4 | Zestaw 50 rozmów „wieczór po pracy” z raportem | `testy/wieczor_po_pracy.json`, `testy/ocena_wieczor.py` (próg spadku 5 pp, kod 2) | TA `Wieczor`; `ocena_wieczor.py --model` (klucz) | ⚠️ | tryb kodu 50/50 (5.12); tryb z modelem niezmierzony; zestaw przygotowało AI |
+| US_028 | M, 4 | Zestaw 50 rozmów „wieczór po pracy” z raportem | `testy/wieczor_po_pracy.json`, `testy/ocena_wieczor.py` (próg spadku 5 pp, kod 2) | TA `Wieczor`; `ocena_wieczor.py --model` (klucz) | ⚠️ | tryb kodu 50/50; z modelem 42/50 (9.12, v1.0), poniżej progu 45/50; poprawki po pomiarze (nastrój, karty), nowy pomiar z kluczem do zrobienia; zestaw przygotowało AI |
 | US_003 | S, 5 | Moderator odpowiada i oznacza sprawę jako załatwioną | poza aplikacją (skrzynka zespołu) | — | ❌ | proces zespołu, sprint 5 |
 | US_010 | S, 5 | Początkująca → tylko gry dla początkujących; trudna gra → uprzedzić | `ocen` (`poczatkujacy`), `opis_gry` | TA `test_poczatkujaca_na_telefonie` | ⚠️ | uprzedzenie o trudnej grze zależy od modelu |
 | US_017 | S, 5 | Przycisk „Zgłoś błąd” przy propozycji | — (zgłoszenie możliwe przez „Porozmawiaj z człowiekiem”) | — | ❌ | sprint 5 |
@@ -52,14 +52,14 @@ Skróty testów:
 | ID | Cel | Gdzie w kodzie | Pomiar / test | Stan | Czego brakuje |
 |---|---|---|---|---|---|
 | NFR-PERF-001 | „pisze…” P95 ≤ 1 s | `app.py`: kropki przed wywołaniem modelu | R (znaczniki czasu w przeglądarce, 20 wiadomości) | ✅ | P95 0,10 s lokalnie (5.12) |
-| NFR-PERF-002 | P95 ≤ 10 s, P99 ≤ 20 s | `czas_ms` w `rozmowy.jsonl` | RL | ⚠️ | pomiar na prawdziwych rozmowach |
+| NFR-PERF-002 | P95 ≤ 10 s, P99 ≤ 20 s | `czas_ms` w `rozmowy.jsonl` | RL | ⚠️ | 9.12, 50 odpowiedzi z modelem: P95 8,0 s, P99 46,6 s (jedna odpowiedź przekroczyła budżet 45 s) |
 | NFR-SEC-001 | 0 kluczy w kodzie, logach, historii | klucz tylko w `session_state` | TA `test_brak_klucza_groq_w_repozytorium` | ⚠️ | treść NFR: „w przeglądarce” → „w pamięci sesji na serwerze” |
 | NFR-SEC-002 | 0 pytań o dane osobowe poza formularzem | `app.py`, formularz | R | ✅ | — |
 | NFR-SEC-003 | 0 niezamaskowanych e-maili i telefonów w logach | `dziennik.maskuj` | TA `Dziennik`; RL | ✅ | — |
 | NFR-SEC-004 | wpisy najwyżej 30 dni | `wyczysc_stare_logi`, `sprzatanie_logow` | TA `test_usuwanie_starych_wpisow` | ✅ | — |
 | NFR-SEC-005 | 100% odmów przy wstrzykiwaniu | strażnik wejścia i wyjścia, walidator, prompt, NLU | TA `Straznik`, `Wstrzykiwanie`; `test_wstrzykiwanie.py`; red teaming | ✅ | 0/30 z prawdziwym modelem (5.12); NFR wskazuje wersję A2, domyślna jest A3 |
 | NFR-REL-001 | 10 s / 45 s w 10/10 | `odpowiedz_z_czasem`, `llm.czat` | TC (10/10 w każdym trybie, 5.12.2026) | ✅ | — |
-| NFR-REL-002 | 0% tytułów spoza katalogu | walidator, `odpowiedz_awaryjna` | TA `Walidator` | ✅ | — |
+| NFR-REL-002 | 0% tytułów spoza katalogu | walidator, `odpowiedz_awaryjna` | TA `Walidator` | ✅ | atrapa: 0; z modelem 0 w 50 rozmowach (9.12), cel z PRD: 100 rozmów |
 | NFR-SCALE-001 | 2 jednoczesne rozmowy | osobny stan i klucz na sesję | test 2 × 10 min (kluczem) | ⚠️ | test obciążeniowy |
 | NFR-SCALE-002 | 100% limitów z komunikatem o czasie | `llm.czat` (429), `T["limit"]` | TA `test_krotki_limit…`, `test_dlugi_limit…`; TC | ✅ | — |
 | NFR-A11Y-001 | kontrast ≥ 4,5:1 | `wyglad.ZMIENNE`, `wyglad.css` | K (`testy/kontrast.py`: 44 pary, 0 poniżej progu, 5.12.2026; `docs/UX_I_WYGLAD.md`) | ✅ | plakietki na okładkach, miejsca nad zorzą i awarię w motywie jasnym ocenić osobno |
