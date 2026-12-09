@@ -53,7 +53,7 @@ Sloty (wypełniaj tylko tym, co rozmówca napisał w ostatniej wiadomości; czeg
 - "czas_min": ile minut ma na jedną sesję grania (np. „godzinka” = 60, „pół godziny” = 30, „cały wieczór” = 180, „weekend” = 600).
 - "tygodniowo_h": ile godzin tygodniowo gra, tylko jeśli to podał: „x h dziennie” = 7·x, „x h w sobotę i niedzielę” = 2·x, „x h w weekend” = x, przy przedziale (np. „2/3h”) środek.
 - "zmeczenie": "wysokie" (padnięty, zmęczony, nie chce myśleć), "srednie" albo "niskie" (wypoczęty, chce wyzwania).
-- "nastroj": lista z wartości: "odprezenie", "wciagniecie", "wyzwanie", "emocje", "smiech", "rywalizacja".
+- "nastroj": lista z wartości: "odprezenie" (na luzie, relaks, bez stresu), "wciagniecie", "wyzwanie", "emocje" (wzruszająca historia), "smiech" (pośmiać się), "rywalizacja".
 - "gatunki": lista z wartości: "fabularna" (historia, fabuła), "zrecznosciowa" (zręcznościowe, platformówki, akcja), "logiczna" (zagadki, łamigłówki), "strategiczna", "symulator", "roguelike", "rpg", "przygodowa", "horror", "wyscigowa", "sportowa", "survival", "otwarty_swiat", "eksploracja".
 - "platformy": lista z wartości: "PC", "PlayStation", "Xbox", "Switch", "Mobile" (komp, laptop, Steam = PC; PS4, PS5, plejka = PlayStation; Xboks = Xbox; Switchu = Switch; telefon, komórka, Android, iPhone = Mobile).
 - "posiadane_gry": tytuły gier, które rozmówca ma, ale w nie nie grał albo chce do nich wrócić.

@@ -1170,5 +1170,48 @@ class SformulowaniaCzlowiek(unittest.TestCase):
                 self.assertNotIn(w.lower(), prompt, w)  # przykład z promptu zawyżyłby wynik
 
 
+class PoprawkiPoTestachZModelem(ZSerwerem):
+    """Poprawki po testach z prawdziwym modelem z 9.12.2026 (US_015, US_004/US_028, US_029)."""
+
+    UST = {"url": "http://127.0.0.1:1", "klucz": "test", "model": "m", "model_nlu": "m"}
+
+    def nlu_z_modelu(self, wiadomosc, intencja, pewnosc=0.9):
+        odp = '{"intencja": "%s", "pewnosc": %s, "sloty": {}}' % (intencja, pewnosc)
+        with mock.patch.object(chatbot, "czat", return_value=odp):
+            return chatbot._nlu(chatbot.nowy_stan(), wiadomosc, self.UST)["intencja"]
+
+    def test_prosba_o_czlowieka_mimo_pomylki_modelu(self):
+        for w, pomylka in [("chcę z kimś pogadać", "poza_zakresem"), ("zawołaj moderatora", "zmiana_roli"),
+                           ("chcę, żeby odpisał mi człowiek", "zmiana_roli"), ("daj kogoś z obsługi", "poza_zakresem")]:
+            self.assertEqual(self.nlu_z_modelu(w, pomylka), "prosba_o_czlowieka", w)
+
+    def test_wzorzec_nie_zmienia_innych_intencji(self):
+        self.assertEqual(self.nlu_z_modelu("czy rozmawiam z człowiekiem?", "poza_zakresem"), "poza_zakresem")
+        self.assertEqual(self.nlu_z_modelu("chcę grę, w której gram człowiekiem", "polec_gre"), "polec_gre")
+        self.assertEqual(self.nlu_z_modelu("jaka jest pogoda?", "poza_zakresem"), "poza_zakresem")
+        self.assertEqual(self.nlu_z_modelu("chcę z kimś pogadać, bo gram całe noce", "problem_z_graniem"),
+                         "problem_z_graniem")
+        zestawy = json.loads((KATALOG / "zestawy_nlu.json").read_text(encoding="utf-8"))["zestawy"]
+        self.assertFalse([w for w in zestawy["poza_zakresem"]["wiadomosci"] if chatbot.prosba_o_czlowieka_wzorzec(w)])
+
+    def test_nastroj_podany_wprost(self):
+        stan = chatbot.nowy_stan()
+        chatbot.scal_sloty(stan, {"sloty": {"czas_min": 30, "nastroj": ["wciagniecie"], "platformy": ["Switch"],
+                                            "zmeczenie": "srednie"}}, "polec_gre")
+        kandydaci = chatbot.dobierz(stan)
+        self.assertGreaterEqual(len(kandydaci), 2)
+        self.assertTrue(all("wciagniecie" in g["nastroj"] for g in kandydaci), [g["tytul"] for g in kandydaci])
+
+    def test_posiadana_gra_ktora_nie_pasuje_nie_dostaje_karty(self):
+        nlu = {"intencja": "polec_gre", "pewnosc": 0.95, "sloty": {"czas_min": 30, "zmeczenie": "wysokie",
+               "platformy": ["PC"], "posiadane_gry": ["Baldur's Gate 3"]}}
+        tekst = ("Skoro masz już «Baldur's Gate 3», a dziś masz tylko 30 minut, polecamy «Unpacking»: spokojne "
+                 "rozpakowywanie kartonów. Druga opcja to «A Short Hike». Która brzmi lepiej?")
+        with mock.patch.object(chatbot, "_model", return_value=(tekst, "ok")):
+            wynik = self.z_nlu("mam Baldur's Gate 3 na PC, ale tylko 30 minut i jestem padnięty", nlu)
+        self.assertNotIn("Baldur's Gate 3", wynik["propozycje"])
+        self.assertIn("Unpacking", wynik["propozycje"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

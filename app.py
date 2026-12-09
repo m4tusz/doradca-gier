@@ -18,6 +18,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 import streamlit as st
+import streamlit.components.v1 as components
 
 import chatbot
 import llm
@@ -484,10 +485,36 @@ if start_widoczny:
         elif brakuje:
             st.caption("Wybierz jeszcze " + " i ".join(brakuje) + ".")
 
-# czytnik ekranu ogłasza nową odpowiedź (region aria-live z ostatnią wiadomością chatbota)
+
+OGLOSZENIE_JS = """<script>
+(function () {
+  const d = window.parent.document, tekst = __TEKST__;
+  let r = d.getElementById("dg-ogloszenia");
+  if (!r) {  // pierwszy raz: region z obecną treścią, bez ogłaszania powitania
+    r = d.createElement("div");
+    r.id = "dg-ogloszenia";
+    r.setAttribute("role", "status");
+    r.setAttribute("aria-live", "polite");
+    r.setAttribute("aria-atomic", "true");
+    r.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap";
+    r.dataset.ostatni = tekst;
+    r.textContent = tekst;
+    d.body.appendChild(r);
+    return;
+  }
+  if (r.dataset.ostatni === tekst) return;
+  r.dataset.ostatni = tekst;
+  r.textContent = "";
+  setTimeout(function () { r.textContent = tekst; }, 150);  // zmiana treści po krótkiej przerwie: czytnik ją ogłasza
+})();
+</script>"""
+
+# NFR-A11Y-003: czytnik ekranu ogłasza nową odpowiedź. Region aria-live musi istnieć na stałe, a zmieniać się ma tylko
+# jego tekst: Streamlit przy każdej odpowiedzi tworzy swoje elementy od nowa, a VoiceOver nie czyta regionu, który pojawia się
+# razem z treścią (test 9.12.2026). Dlatego region zakładamy raz w dokumencie strony i podmieniamy w nim tekst.
 ostatni_bot = next((w["tekst"] for w in reversed(ss.wiadomosci) if w["rola"] == "assistant"), "")
-st.html(f'<div role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;'
-        f'clip:rect(0 0 0 0)">Doradca gier: {html.escape(ostatni_bot)}</div>')
+components.html(OGLOSZENIE_JS.replace("__TEKST__", json.dumps("Doradca gier: " + ostatni_bot).replace("</", "<\\/")),
+                height=0)
 
 st.caption("Rozmawiasz z programem opartym na sztucznej inteligencji. Nie podawaj danych osobowych.")
 
