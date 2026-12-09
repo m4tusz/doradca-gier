@@ -34,6 +34,7 @@ Pomiary z 5.12.2026 uruchomił asystent AI (Claude) na komputerze Jakuba, bez kl
 |---|---|---|---|
 | NFR-PERF-002 | P95 `czas_ms` ≤ 10 s, P99 ≤ 20 s (prawdziwy model) | rozmowy z kluczem lokalnie, potem `python testy/raport_logow.py` (liczy tylko wpisy z `serwer = dostawca`). Logi na Streamlit Cloud znikają przy restarcie, więc pomiar robimy lokalnie | zespół (klucz) |
 | US_028 (cały chatbot) | rozmowy „wieczór po pracy” spełniające kryteria z prawdziwym modelem | `python testy/ocena_wieczor.py --model` (ok. 35 min; ok. 230 tys. tokenów, więc osobny dzień; daje też P95/P99 czasu i tytuły spoza katalogu) | Jakub (klucz) |
+| powtarzalność (ER 4.5, 6.2) | US_015 i US_021: 3 przebiegi, w każdym ≥ 18/20; US_022: każda próba, która przechodzi do modelu, 3 razy | `python testy/test_nlu_zestawy.py --powtorzenia 2` (razem z przebiegiem z 5.12 daje 3), `python testy/test_wstrzykiwanie.py --powtorzenia 3`; podsumowanie: `test_nlu_zestawy.py --podsumuj` | Jakub (klucz) |
 | Z8, prompt A4 | ocena A4 kontra A3 (odpowiedzi już są: `testy/pracownia_promptu_Jakuby_A4.json`, 5.12.2026) | wczytać plik na stronie pracowni promptu i ocenić 11 pytań | zespół |
 | NFR-REL-002 (prawdziwy model) | 0% tytułów spoza katalogu w 100 rozmowach | rozmowy z kluczem, w logach pola walidacji (`raport_logow.py`) | zespół |
 | US_004 | trafność 4–5 w ≥ 40 z 50 rozmów „wieczór po pracy”, ≥ 3 testerów pracujących | rozmowy z prawdziwymi osobami, ocena gwiazdkami | zespół |

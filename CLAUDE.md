@@ -96,6 +96,7 @@ Jakub prosi: **sprawdź jeszcze raz wszystko i zrób tak, jak ma wyglądać wed�
 - `python testy/test_czasu.py`: czasy 10 s / 45 s bez klucza (10 prób na tryb).
 - Testy promptu z prawdziwym modelem uruchamia **tylko Jakub** swoim kluczem: `DORADCA_KLUCZ="…" python testy/test_runda3.py`.
 - Test rozpoznawania intencji kluczem (US_015 i US_021, próg 18/20): `python testy/test_nlu_zestawy.py` (ok. 15 min, wynik w `testy/wyniki_nlu_zestawy.json`).
+- Testy z modelem w 3 przebiegach (`--powtorzenia`, ER 6.2); każdy wynik ma numer commitu (`testy/wersja.py`). Plan ponownych testów i próba po wdrożeniu (5 wiadomości): `docs/DOPUSZCZENIE.md`.
 
 ## 7. Limity Groqa i konwencje
 - Darmowy plan, osobno dla każdego modelu: 30 zapytań i 8 tys. tokenów na minutę; 1 tys. zapytań i 200 tys. tokenów na dzień. Prompt A3 z katalogiem ma ok. 7,5 tys. tokenów: **na granicy limitu, nie wydłużaj go**.
@@ -204,6 +205,7 @@ Pochwały: runda 2 pracowni promptu (A2 z wniosków, te same 11 pytań, 8:1 dla 
 - Zrobione 5.12 (Z9): `docs/` z plikami z 13.3 (macierz, ADR, architektura, UX i wygląd, metryki, dopuszczenie, instrukcja dla ewaluatorów, 9 zrzutów); `testy/kontrast.py` (44/44 ≥ 4,5:1), `testy/raport_logow.py` (P95/P99 `czas_ms`, oceny, walidator; pole `serwer` w logach odróżnia atrapę od modelu).
 - Zrobione 5.12 (druga tura, „robimy ile możemy”): US_008 (gra spoza bazy przy poleceniu), US_029 (żadna posiadana nie pasuje), US_011 („nie to” → pytanie, którą; przyciski „Nie chcę «X»” bez NLU), US_006 (link do strony gry na karcie), slot `gatunki` (14 wartości, ranking +3), remisy w rankingu (sprawdzona długość, sesja), dłuższe sesje odpadają, brak gry w nastroju mówiony wprost; US_022 (`testy/zestaw_wstrzykiwanie.json`, strażnik 27/30, strażnik wyjścia `wyciek_instrukcji`, `testy/test_wstrzykiwanie.py`); US_028 (`testy/wieczor_po_pracy.json`, `testy/ocena_wieczor.py`, tryb kodu 50/50); Z8: prompt A4 (`testy/test_runda4.py`, krótsza od A3, A3 zostaje domyślna). Testy: 131.
 - Zmierzone kluczem 5.12: `test_nlu_zestawy.py` (prośba o człowieka 18/20, spoza zakresu 20/20), `test_wstrzykiwanie.py` (0/30 po przeglądzie; 1 fałszywy alarm z « » przy nazwie spoza bazy, poprawione), `test_runda4.py` (odpowiedzi A4 w `testy/pracownia_promptu_Jakuby_A4.json`, ocena zespołu czeka; potem decyzja A3 czy A4 domyślna).
+- Zrobione 9.12: `--powtorzenia` i numer wersji kodu w skryptach z kluczem, `--podsumuj` w teście NLU, plan ponownych testów i próba po wdrożeniu w `docs/DOPUSZCZENIE.md`.
 - Czeka na klucz Jakuba: `ocena_wieczor.py --model` (osobny dzień, ok. 230 tys. tokenów; `--wznow` po dziennym limicie).
 - Zrobione 5.12 (trzecia tura): US_012 („coś spokojniejszego / krótszego” → twardy warunek względem poprzednich propozycji, przycisk rezygnacji), INNE-6 (HTTP 413 → ponowienie z krótszym zapytaniem, ADR-16). Testy: 140.
 - Do zrobienia: US_025 (dopytanie przy żarcie o uzależnieniu), US_017 (zgłoś błędną propozycję), US_024 (usuń moją rozmowę), US_010 (początkujący), US_018 (raport pytań bez odpowiedzi).

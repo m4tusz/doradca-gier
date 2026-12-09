@@ -29,6 +29,7 @@ KATALOG = Path(__file__).resolve().parent
 sys.path.insert(0, str(KATALOG.parent))
 
 import chatbot  # noqa: E402
+from wersja import wersja_kodu  # noqa: E402
 
 PROG_SPADKU_PP = 5
 G = chatbot.znajdz_gre
@@ -125,13 +126,18 @@ def main():
     plik = KATALOG / "wyniki_wieczor.json"
     historia = json.loads(plik.read_text(encoding="utf-8")) if plik.exists() else {"uruchomienia": []}
 
-    wiersze = []
+    wersja = wersja_kodu()
+    wiersze, wersja_poczatku = [], None
     if a.wznow:
         niepelne = [u for u in historia["uruchomienia"] if u["tryb"] == tryb and u.get("niepelne")]
         if not niepelne:
             sys.exit("Brak niepełnego uruchomienia do dokończenia w tym trybie.")
         historia["uruchomienia"].remove(niepelne[-1])
         wiersze = niepelne[-1]["rozmowy"]
+        wersja_poczatku = niepelne[-1].get("wersja_kodu")
+        if wersja_poczatku and wersja_poczatku != wersja:
+            print(f"UWAGA: początek uruchomienia był na wersji {wersja_poczatku}, teraz jest {wersja}. "
+                  "Oba numery zapiszą się w wyniku.")
         print(f"Wznawiam: {len(wiersze)} z {len(zestaw)} rozmów już ocenionych ({niepelne[-1]['data']}).")
     gotowe = {w["nr"] for w in wiersze}
     przerwane = None
@@ -185,7 +191,10 @@ def main():
                   "pokazywanej na przeglądzie bez decyzji zespołu (US_028).")
             kod = 2
     if not a.bez_zapisu:
-        historia["uruchomienia"].append({"data": time.strftime("%Y-%m-%d %H:%M"), "tryb": tryb, "odsetek": odsetek,
+        wersje = {"wersja_kodu": wersja_poczatku or wersja}
+        if wersja_poczatku and wersja_poczatku != wersja:
+            wersje["wersja_kodu_wznowienia"] = wersja
+        historia["uruchomienia"].append({"data": time.strftime("%Y-%m-%d %H:%M"), "tryb": tryb, **wersje, "odsetek": odsetek,
                                          "wynik": f"{przeszly}/{len(zestaw)}", **pomiary,
                                          **({"niepelne": True} if przerwane else {}), "rozmowy": wiersze})
         plik.write_text(json.dumps(historia, ensure_ascii=False, indent=1), encoding="utf-8")
