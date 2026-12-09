@@ -79,7 +79,7 @@ Skróty testów:
 | UX-07 posiadane gry pierwsze | `ocen`, [MASZ JUŻ] | TA `test_posiadane_pierwsze` | ✅ | — |
 | UX-08 znana platforma, brak czasu → krótkie gry + pytanie | `odpowiedz` (`krotko`) | TA `KrotkoBezCzasu` | ✅ | — |
 | UX-09 problem z graniem: empatia, bez gier, 800 70 2222 | `T["problem_z_graniem"]`, `T["problem_w_prosbie"]` | TA `test_e20…`, `test_problem_z_graniem_bez_gier` | ✅ | — |
-| UX-10 zgodność z danymi, tygodnie | `opis_gry` | TA `Tygodnie` | ⚠️ | A3 zmyśla czas tygodniowy (także w aplikacji: próba 30, 5.12); A4 w rundzie 4 tego nie robi, ocena zespołu czeka |
+| UX-10 zgodność z danymi, tygodnie | `opis_gry` | TA `Tygodnie` | ⚠️ | A3 zmyśla czas tygodniowy (także w aplikacji: próba 30, 5.12); A4 w rundzie 4 tego nie robi, ale wypada gorzej w innych pytaniach (A3 4 : A4 3), więc zostaje A3 |
 
 ## Wymagania funkcjonalne z Pracowni intencji (załącznik D)
 
