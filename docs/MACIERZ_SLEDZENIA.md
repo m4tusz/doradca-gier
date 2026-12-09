@@ -64,7 +64,7 @@ Skróty testów:
 | NFR-SCALE-002 | 100% limitów z komunikatem o czasie | `llm.czat` (429), `T["limit"]` | TA `test_krotki_limit…`, `test_dlugi_limit…`; TC | ✅ | — |
 | NFR-A11Y-001 | kontrast ≥ 4,5:1 | `wyglad.ZMIENNE`, `wyglad.css` | K (`testy/kontrast.py`: 44 pary, 0 poniżej progu, 5.12.2026; `docs/UX_I_WYGLAD.md`) | ✅ | plakietki na okładkach, miejsca nad zorzą i awarię w motywie jasnym ocenić osobno |
 | NFR-A11Y-002 | 100% funkcji z klawiatury | komponenty Streamlita, `tabindex` na pudełkach | R bez myszy | ✅ | 6/6 funkcji (5.12, test klawiszami przeprowadził asystent AI) |
-| NFR-A11Y-003 | czytnik ogłasza nowe odpowiedzi | region `role=status` w `app.py` | R z VoiceOver | ❌ | VoiceOver 9.12 (v1.0): odpowiedź nie została przeczytana; poprawka (stały region ogłoszeń) na gałęzi `poprawki-po-testach` |
+| NFR-A11Y-003 | czytnik ogłasza nowe odpowiedzi | region `role=status` w `app.py` | R z VoiceOver | ❌ | VoiceOver 9.12 (v1.0): odpowiedź nie została przeczytana; poprawka (stały region ogłoszeń) na gałęzi `poprawki-po-testach`; po poprawce (2f4a8f6) VoiceOver czyta nową odpowiedź (9.12), wejdzie w v1.1 |
 
 ## Wymagania UX z pracowni promptu (załącznik C)
 
