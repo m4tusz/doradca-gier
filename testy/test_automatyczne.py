@@ -986,8 +986,8 @@ class KluczLokalny(unittest.TestCase):
         with mock.patch.dict("os.environ", {"DORADCA_KLUCZ": ""}):
             self.assertEqual(llm.klucz_lokalny(repo / ".env.example"), "")
         self.assertNotIn("gsk_", (repo / ".env.example").read_text(encoding="utf-8"))
-        wynik = subprocess.run(["git", "check-ignore", ".env"], cwd=repo, capture_output=True, text=True)
-        self.assertEqual(wynik.stdout.strip(), ".env")
+        # .gitignore czytamy wprost, żeby test działał też po pobraniu projektu jako ZIP (bez folderu .git)
+        self.assertIn(".env", (repo / ".gitignore").read_text(encoding="utf-8").splitlines())
 
 
 class Wieczor(unittest.TestCase):
