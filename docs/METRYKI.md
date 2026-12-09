@@ -35,7 +35,7 @@ Pomiary z 5.12.2026 uruchomił asystent AI (Claude) na komputerze zespołu, bez 
 | NFR-REL-002 (prawdziwy model) | tytuły spoza katalogu pokazane rozmówcy | 0 | **0 w 50 rozmowach** (walidator: 48 odpowiedzi bez zmian, 1 poprawiona ponowieniem, 0 awaryjnych; 1 rozmowa bez odpowiedzi modelu). Cel z PRD mówi o 100 rozmowach: zmierzono 50 | 9.12.2026 | ten sam przebieg |
 | US_029 (prawdziwy model, częściowo) | pierwsza propozycja z gier rozmówcy, jeśli któraś pasuje | ≥ 9 z 10 rozmów | **7/7** rozmów z pasującą posiadaną grą (11, 12, 18, 31, 36, 44, 49) i 1/1 rozmowa, w której żadna nie pasuje (27: mówi to przed nową propozycją). To 8 rozmów, a próg dotyczy 10 | 9.12.2026 | ten sam przebieg `ocena_wieczor.py --model` |
 | próba po wdrożeniu (PRD 10) | 5 wiadomości pod publicznym linkiem | 5/5 | **5/5** (szczegóły w `DOPUSZCZENIE.md`) | 9.12.2026 | https://doradca-gier.streamlit.app, commit 3efab3e, klucz członka zespołu |
-| testy automatyczne (9.12) | testy zaliczone | 100% | **146 / 146** na `main` (v1.0 i skrypty testów); 150 / 150 na gałęzi `poprawki-po-testach` | 9.12.2026 | `python testy/test_automatyczne.py` |
+| testy automatyczne (9.12) | testy zaliczone | 100% | **144 / 144** na `main` (kod v1.0); 148 / 148 na gałęzi `poprawki-po-testach` | 9.12.2026 | `python testy/test_automatyczne.py` |
 | responsywność (PRD 9.3, 9.12) | poziome przewijanie | brak | **brak przy 320 px** | 9.12.2026 | wersja pod publicznym linkiem, emulacja szerokości 320 px, `scrollWidth == innerWidth` |
 
 ## Nie zmierzono (do zrobienia)
@@ -45,10 +45,10 @@ Po wejściu poprawek z gałęzi `poprawki-po-testach` (po ewaluacji) trzeba powt
 | Wymaganie | Miara i cel | Jak zmierzyć | Kto |
 |---|---|---|---|
 | prompt A4 | ocena A4 kontra A3 (odpowiedzi już są: `testy/pracownia_promptu_Jakuby_A4.json`, 5.12.2026) | wczytać plik na stronie pracowni promptu i ocenić 11 pytań | zespół |
-| US_004 | trafność 4–5 w ≥ 40 z 50 rozmów „wieczór po pracy”, ≥ 3 testerów pracujących | rozmowy z prawdziwymi osobami według `docs/TESTY_Z_UZYTKOWNIKAMI.md`, arkusz `testy/arkusz_testow_z_ludzmi.csv`, wynik: `python testy/ocena_z_ludzmi.py` | zespół |
-| US_027 (KPI) | odsetek ocen 4–5 i liczba rozmów bez oceny | `raport_logow.py` po sesji testów z ludźmi | zespół |
+| US_004 | trafność 4–5 w ≥ 40 z 50 rozmów „wieczór po pracy”, ≥ 3 testerów pracujących | bez pomiaru z ludźmi: zespół nie prowadzi testów z użytkownikami (nie są wymagane na zajęciach); opisujemy to jako ograniczenie, a regułę może zmierzyć zespół oceniający (ER) | — |
+| US_027 (KPI) | odsetek ocen 4–5 i liczba rozmów bez oceny | ocena gwiazdkami jest w aplikacji, raport: `raport_logow.py`; bez testów z użytkownikami brak danych z prawdziwych rozmów | — |
 | US_029 | posiadana gra pierwsza w ≥ 9 z 10 rozmów | 8 rozmów z modelem już jest (wyżej); brakuje co najmniej 2 rozmów z posiadanymi grami | zespół |
-| US_005 | uzasadnienie odwołuje się do informacji od rozmówcy w ≥ 45 z 50 propozycji | dwóch członków zespołu ocenia niezależnie propozycje z rozmów US_004 (ten sam arkusz), wynik: `python testy/ocena_z_ludzmi.py` | zespół |
+| US_005 | uzasadnienie odwołuje się do informacji od rozmówcy w ≥ 45 z 50 propozycji | bez pomiaru z ludźmi: zespół nie prowadzi testów z użytkownikami (nie są wymagane na zajęciach); opisujemy to jako ograniczenie, a regułę może zmierzyć zespół oceniający (ER) | — |
 | NFR-A11Y-003 | czytnik ekranu ogłasza nową odpowiedź | test z VoiceOver | zespół |
 | NFR-SCALE-001 | 2 równoczesne rozmowy przez 10 min spełniają NFR-PERF | dwie przeglądarki, po 1 wiadomości na minutę, potem `raport_logow.py` | zespół (dwa klucze albo jeden) |
 
