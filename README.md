@@ -135,7 +135,7 @@ Jedna wiadomość to zwykle 2 wywołania modelu.
 | `dane/katalog_gier.json` | katalog 60 gier ze skalą (też jako `.csv` do Excela) |
 | `prompty/` | prompt systemowy A, B, A2 i A3 (z kreatora pracowni; domyślny A3), prompt rozpoznawania, pełne wersje do testu |
 | `testy/` | testy automatyczne (`test_automatyczne.py`), czasy (`test_czasu.py`), atrapa modelu, test rozpoznawania kluczem (`test_nlu_zestawy.py`), wstrzykiwanie poleceń (`test_wstrzykiwanie.py`, 30 prób), 50 rozmów „wieczór po pracy” (`ocena_wieczor.py`), runda 4 promptu (`test_runda4.py`), kontrast (`kontrast.py`), raport z logów (`raport_logow.py`), skrypty pracowni promptu (rundy 1–3) |
-| `docs/` | materiały do PRD i raportu ER: macierz śledzenia, architektura, decyzje (ADR), UX, metryki, warunki dopuszczenia, instrukcja dla ewaluatorów, zrzuty ekranu |
+| `docs/` | szkic PRD według formatki (`PRD_SZKIC.md`) i materiały do PRD i raportu ER: macierz śledzenia, architektura, decyzje (ADR), UX, metryki, warunki dopuszczenia, instrukcja dla ewaluatorów, zrzuty ekranu |
 | `logi/` | zapisy rozmów (z czasem odpowiedzi `czas_ms`), ocen i zgłoszeń; tworzone automatycznie, bez kluczy, z maskowaniem e-maili i numerów; wpisy starsze niż 30 dni (`przechowywanie_logow_dni`) są usuwane przy uruchomieniu |
 
 ## Test wersji A i B
