@@ -17,13 +17,30 @@ import uuid
 from pathlib import Path
 from urllib.parse import quote
 
+import importlib
+
 import streamlit as st
 import streamlit.components.v1 as components
 
 import chatbot
+import dziennik
 import llm
 import wyglad
-from dziennik import maskuj, teraz, wyczysc_stare_logi, zapisz_log
+
+
+def odswiez_moduly():
+    """Po wypchnięciu zmian Streamlit Cloud uruchamia nowy app.py, ale zostawia w pamięci stare chatbot.py, wyglad.py
+    i pozostałe moduły. Przeładowujemy moduł, gdy jego plik zmienił się od ostatniego wczytania
+    (kolejność: najpierw moduły, z których korzystają inne)."""
+    for modul in (dziennik, llm, chatbot, wyglad):
+        czas = Path(modul.__file__).stat().st_mtime
+        if getattr(modul, "_dg_czas_pliku", None) != czas:  # brak znacznika: moduł mógł zostać z poprzedniej wersji
+            importlib.reload(modul)
+            modul._dg_czas_pliku = czas
+
+
+odswiez_moduly()
+from dziennik import maskuj, teraz, wyczysc_stare_logi, zapisz_log  # noqa: E402 (po przeładowaniu)
 
 KATALOG = Path(__file__).parent
 KONFIG = json.loads((KATALOG / "konfiguracja.json").read_text(encoding="utf-8"))
