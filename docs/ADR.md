@@ -116,3 +116,10 @@ Spisane 5.12.2026 przez asystenta AI (Claude) na podstawie kodu, historii repozy
 - **Decyzja:** `llm.czat` zgłasza osobny rodzaj błędu `za_duze`; odpowiedź jest ponawiana raz z 2 ostatnimi wiadomościami zamiast 8 i z opisami 3 pierwszych gier zamiast 6, a rozpoznanie z 1 wiadomością kontekstu zamiast 4. Walidator nadal sprawdza tytuły. Drugi 413 kończy się komunikatem o awarii, w budżecie 45 s.
 - **Alternatywy:** komunikat o awarii od razu (rozmowa przestaje działać po kilku wymianach); skracanie promptu systemowego (zmienia wersję A3 sprawdzoną w rundzie 3).
 - **Konsekwencje:** zapytanie krótsze o ok. 15% (pomiar na atrapie); model w ponowieniu widzi mniej historii, więc może nie pamiętać wcześniejszych szczegółów, ale sloty pamięta kod. Jeśli 15% nie wystarczy, rozmówca dostaje komunikat o awarii.
+
+## ADR-17. Wysyłka zgłoszenia z serwera (SMTP), a `mailto:` jako zapas
+
+- **Kontekst:** po prezentacji prototypu (10.12.2026) zespół chce, żeby przycisk w formularzu nazywał się „Wyślij wiadomość do zespołu”. Przy samym `mailto:` (ADR-12) przycisk niczego nie wysyła, więc taki napis byłby nieprawdziwy; US_016 wymaga też, żeby moderator dostał e-mail, a przy awarii wysyłki użytkownik dostał komunikat zamiast potwierdzenia.
+- **Decyzja:** `wysylka.py` (biblioteka standardowa, `smtplib`) wysyła zgłoszenie na adres zespołu ze skrzynki zapisanej w sekretach Streamlit (`[smtp]`), nigdy w repozytorium. Adres do odpowiedzi trafia do nagłówka Reply-To, a nie do logów. Potwierdzenie pokazujemy tylko po udanej wysyłce; przy błędzie komunikat, adres zespołu i zapasowy `mailto:`. Bez sekretów zostaje droga z ADR-12, z opisem pod przyciskiem, że otworzy się program pocztowy.
+- **Alternatywy:** sam `mailto:` z napisem „Przygotuj wiadomość” (uczciwe, ale bez spełnienia US_016); zewnętrzny formularz.
+- **Konsekwencje:** zespół zakłada skrzynkę do wysyłki (np. Gmail z hasłem aplikacji) i wpisuje dane w „Settings → Secrets” na Streamlit Community Cloud. Skrzynka może wysłać ograniczoną liczbę e-maili dziennie (limit dostawcy poczty). Częściowo zastępuje ADR-12.

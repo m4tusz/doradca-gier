@@ -26,13 +26,14 @@ import chatbot
 import dziennik
 import llm
 import wyglad
+import wysylka
 
 
 def odswiez_moduly():
     """Po wypchnięciu zmian Streamlit Cloud uruchamia nowy app.py, ale zostawia w pamięci stare chatbot.py, wyglad.py
     i pozostałe moduły. Przeładowujemy moduł, gdy jego plik zmienił się od ostatniego wczytania
     (kolejność: najpierw moduły, z których korzystają inne)."""
-    for modul in (dziennik, llm, chatbot, wyglad):
+    for modul in (dziennik, llm, chatbot, wyglad, wysylka):
         czas = Path(modul.__file__).stat().st_mtime
         if getattr(modul, "_dg_czas_pliku", None) != czas:  # brak znacznika: moduł mógł zostać z poprzedniej wersji
             importlib.reload(modul)
@@ -294,8 +295,18 @@ def tekst_rozmowy():
             for m in ss.stan["historia"]]
 
 
+def ustawienia_smtp():
+    """Skrzynka do wysyłki zgłoszeń z sekretów Streamlit (nie z repozytorium). Brak sekretów → pusty słownik."""
+    try:
+        return dict(st.secrets.get("smtp", {}))
+    except Exception:  # brak pliku secrets.toml przy uruchomieniu lokalnym
+        return {}
+
+
 @st.dialog("Porozmawiaj z człowiekiem")
 def formularz_czlowiek():
+    smtp = ustawienia_smtp()
+    wysylamy = wysylka.skonfigurowana(smtp)  # US_016: zgłoszenie wysyła aplikacja; bez skrzynki: program pocztowy
     st.write("Opisz sprawę, a przekażemy ją zespołowi projektu. Zespół odpowie e-mailem w ciągu 2 dni roboczych.")
     st.caption("To kontakt z zespołem, który tworzy chatbota, a nie wsparcie psychologiczne. "
                "W kryzysie zadzwoń do Centrum Wsparcia: 800 70 2222 (bezpłatnie, całą dobę).")
@@ -308,9 +319,13 @@ def formularz_czlowiek():
         adres = st.text_input("Adres e-mail do odpowiedzi (opcjonalnie)", max_chars=120,
                               placeholder="np. adres@example.com")
         st.caption("Użyjemy go tylko po to, żeby odpowiedzieć na tę sprawę. Nie zapisujemy go w logach. "
-                   "Bez adresu zespół odpowie na adres, z którego wyślesz e-mail.")
+                   + ("Bez adresu zespół nie będzie mógł Ci odpowiedzieć." if wysylamy
+                      else "Bez adresu zespół odpowie na adres, z którego wyślesz e-mail."))
     with st.container(horizontal_alignment="center"):
-        wyslij = st.button("Przygotuj wiadomość do zespołu", type="primary", key="przygotuj_zgloszenie")
+        wyslij = st.button("Wyślij wiadomość do zespołu", type="primary", icon=":material/send:",
+                           key="wyslij_zgloszenie")
+        if not wysylamy:
+            st.caption("Otworzymy Twój program pocztowy z gotową wiadomością do zespołu.")
     if not wyslij:
         return
     brak_adresu_zespolu = "UZUPELNIJ" in EMAIL or "@" not in EMAIL
@@ -334,13 +349,35 @@ def formularz_czlowiek():
         st.error("Sprawdź adres e-mail do odpowiedzi albo zostaw to pole puste.")
         return
     rozmowa = tekst_rozmowy()
-    zapisz_log("zgloszenia.jsonl", {"czas": teraz(), "sesja": ss.sesja, "opis": maskuj(opis.strip()),
-                                    "zgoda_na_przekazanie": True, "rozmowa": rozmowa,
-                                    "podano_adres_do_odpowiedzi": bool(adres), "interfejs": "streamlit"})
     tresc = ((f"Adres do odpowiedzi: {adres}\n\n" if adres else "") + maskuj(opis.strip())
              + "\n\nRozmowa z chatbotem:\n" + "\n".join(rozmowa))
+    wyslano = False
+    if wysylamy:
+        with st.spinner("Wysyłamy wiadomość do zespołu…"):
+            try:
+                wysylka.wyslij(smtp, EMAIL, "Doradca gier: zgłoszenie", tresc, odpowiedz_do=adres)
+                wyslano = True
+            except wysylka.BladWysylki as e:
+                print(f"[wysyłka zgłoszenia] nie udało się: {e}", flush=True)
+    zapisz_log("zgloszenia.jsonl", {"czas": teraz(), "sesja": ss.sesja, "opis": maskuj(opis.strip()),
+                                    "zgoda_na_przekazanie": True, "rozmowa": rozmowa,
+                                    "podano_adres_do_odpowiedzi": bool(adres), "wyslano": wyslano,
+                                    "interfejs": "streamlit"})
+    if wyslano:  # US_016: potwierdzenie tylko po udanej wysyłce
+        st.success("Wysłaliśmy wiadomość do zespołu. "
+                   + ("Odpowiedź przyjdzie na podany adres w ciągu 2 dni roboczych." if adres
+                      else f"Nie podano adresu do odpowiedzi, więc zespół nie odpowie. Jeśli chcesz odpowiedzi, napisz na adres {EMAIL}."),
+                   icon=":material/check_circle:")
+        ss.wiadomosci.append(wiadomosc_bota(
+            "Wysłaliśmy Twoją sprawę do zespołu. " + ("Odpowiedź przyjdzie e-mailem w ciągu 2 dni roboczych." if adres
+                                                     else f"Jeśli chcesz odpowiedzi, napisz na adres {EMAIL}.")))
+        return
     krotka = tresc if len(tresc) <= MAX_MAILTO else tresc[:MAX_MAILTO] + "\n(rozmowa skrócona, pełna treść w oknie zgłoszenia)"
-    st.success("Gotowe. Wyślij wiadomość przyciskiem poniżej. Zespół odpowie w ciągu 2 dni roboczych.")
+    if wysylamy:  # US_016, negatywny: bez potwierdzenia, z informacją o problemie i adresem zespołu
+        st.error(f"Nie udało się wysłać wiadomości. Wyślij ją ze swojej poczty przyciskiem poniżej albo napisz na adres {EMAIL}.")
+    else:
+        st.success("Wiadomość jest gotowa. Otwórz ją w poczcie przyciskiem poniżej i wyślij. "
+                   "Zespół odpowie w ciągu 2 dni roboczych.")
     if not adres:
         st.info(f"Nie podano adresu do odpowiedzi, więc zespół odpowie na adres, z którego wyślesz e-mail. "
                 f"Adres zespołu: {EMAIL}")

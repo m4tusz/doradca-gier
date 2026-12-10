@@ -146,7 +146,8 @@ Sprawdzenie klucza w oknie ustawień (`llm.sprawdz_klucz`), bez zużywania token
 | Steam (shared.akamai.steamstatic.com) | okładki gier na kartach i półce | przeglądarka pobiera obrazek (adres IP użytkownika trafia do Steama) | tylko obrazki `header.jpg`; brak okładki → okładka zastępcza |
 | Streamlit Community Cloud | publiczny adres https://doradca-gier.streamlit.app | cały ruch aplikacji | darmowy plan; aktualizacja po każdym pushu na `main`; usypia po ok. 12 h bez ruchu; dysk nietrwały; serwery poza UE. Publiczny link to decyzja zespołu, nie wymaganie projektu |
 | GitHub | repozytorium https://github.com/m4tusz/doradca-gier (publiczne) | kod, bez kluczy i logów | źródło dla Streamlit Cloud |
-| Poczta użytkownika (`mailto:`) | przekazanie sprawy zespołowi | e-mail wysyła użytkownik ze swojej poczty: opis, rozmowa po maskowaniu (za zgodą), opcjonalnie adres do odpowiedzi | aplikacja sama nie wysyła e-maili; adres zespołu w `konfiguracja.json` (`kontakt_email`, do uzupełnienia) |
+| Skrzynka zespołu do wysyłki (SMTP, `wysylka.py`) | przekazanie sprawy zespołowi | za zgodą: opis, rozmowa po maskowaniu, adres do odpowiedzi w nagłówku Reply-To | dane skrzynki w sekretach Streamlit (`[smtp]`), nie w repozytorium; adres zespołu w `konfiguracja.json` (`kontakt_email`); ADR-17 |
+| Poczta użytkownika (`mailto:`) | zapas, gdy skrzynki nie skonfigurowano albo wysyłka się nie udała | e-mail wysyła użytkownik ze swojej poczty | ADR-12 |
 | HowLongToBeat | źródło długości gier w katalogu | nic (dane przepisane ręcznie do katalogu) | tylko liczby godzin, bez tekstów |
 
 Czcionki Manrope i Space Grotesk (licencja SIL OFL 1.1) są w repozytorium (`static/fonts/`), więc aplikacja nie łączy się z Google Fonts.

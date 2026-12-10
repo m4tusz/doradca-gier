@@ -75,7 +75,7 @@ Po ponownym uruchomieniu chatbot rozpoznaje tytuł („Latarnia we Mgle, ile trw
 Model językowy tylko rozpoznaje intencje i pisze tekst odpowiedzi. Nie wywołuje funkcji i nie ma dostępu do internetu. Gry wybiera zwykły kod z katalogu, a walidator sprawdza, czy model polecił tylko te gry.
 Poza tekstem aplikacja:
 - zapisuje lokalnie logi rozmów, ocen gwiazdkowych i zgłoszeń w `logi/*.jsonl` (bez klucza; adresy e-mail i numery telefonów zamaskowane; wpisy starsze niż 30 dni usuwane);
-- przy „Porozmawiaj z człowiekiem” przygotowuje treść wiadomości do zespołu i otwiera program pocztowy użytkownika (link `mailto:`). **Wiadomość wysyła sam użytkownik ze swojej poczty**; aplikacja nie wysyła e-maili;
+- przy „Porozmawiaj z człowiekiem” (za zgodą rozmówcy) wysyła zgłoszenie e-mailem do zespołu ze skrzynki zapisanej w sekretach Streamlit (`[smtp]`: serwer, port, użytkownik, hasło aplikacji; wzór w `wysylka.py`). Bez tych sekretów aplikacja nic nie wysyła, tylko otwiera program pocztowy użytkownika z gotową wiadomością (link `mailto:`);
 - pozwala pobrać listę gier z „półki” jako plik .txt;
 - pokazuje okładki gier, które przeglądarka ładuje ze sklepu Steam, i link do strony gry.
 

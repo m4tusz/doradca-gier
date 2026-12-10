@@ -117,6 +117,6 @@ Zmiany z uwag zespołu po pokazie prototypu. Nie są jeszcze opisane w PRD; traf
 | Wygaszanie sesji: po 30 min bez aktywności usuwamy rozmowę i klucz API z pamięci, z komunikatem (półka zostaje) | `app.py` (`sesja_wygasla`), `konfiguracja.json` (`wygaszanie_sesji_min`) | R (sprawdzone z czasem skróconym do 12 s) | ✅ |
 | Szybki start zwinięty, z podpisem dla osób, które są tu pierwszy raz | `app.py`, `wyglad.css` | R | ✅ |
 | Dymek rozmówcy bez awatara; po wysłaniu wiadomości strona przewija się tak, że wiadomość jest u góry, a pod nią odpowiedź | `wyglad.css`, `wyglad.SKRYPT_PRZEWIJANIA` | R | ✅ |
-| Przycisk w formularzu do zespołu wyśrodkowany | `formularz_czlowiek` | R | ✅ |
+| Przycisk „Wyślij wiadomość do zespołu” (wyśrodkowany): wysyłka e-maila z serwera, gdy skrzynka jest w sekretach; przy błędzie komunikat bez potwierdzenia i adres zespołu (US_016); bez skrzynki program pocztowy | `wysylka.py`, `formularz_czlowiek`, ADR-17 | TA `WysylkaZgloszenia` (3 testy); R (fałszywy serwer pocztowy: wysyłka i awaria) | ✅ (na Streamlit Cloud po wpisaniu sekretów) |
 
 R = sprawdzone ręcznie w aplikacji na fałszywym serwerze modelu (10.12.2026).

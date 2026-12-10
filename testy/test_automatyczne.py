@@ -1272,5 +1272,37 @@ class ONas(ZSerwerem):
         self.assertTrue(w["przyciski"])
 
 
+class WysylkaZgloszenia(unittest.TestCase):
+    """US_016: zgłoszenie wysyła aplikacja ze skrzynki z sekretów Streamlit; bez skrzynki nic nie wysyła."""
+
+    SMTP = {"serwer": "smtp.example.com", "port": 465, "uzytkownik": "wysylka@example.com", "haslo": "test"}
+
+    def test_bez_konfiguracji_nie_wysyla(self):
+        import wysylka
+        self.assertFalse(wysylka.skonfigurowana({}))
+        self.assertFalse(wysylka.skonfigurowana(dict(self.SMTP, haslo="")))
+        with self.assertRaises(wysylka.BladWysylki):
+            wysylka.wyslij({}, "zespol@example.com", "t", "tresc")
+
+    def test_wysyla_z_adresem_do_odpowiedzi(self):
+        import wysylka
+        with mock.patch("smtplib.SMTP_SSL") as klasa:
+            wysylka.wyslij(self.SMTP, "zespol@example.com", "Doradca gier: zgłoszenie", "opis", odpowiedz_do="ktos@example.com")
+        s = klasa.return_value.__enter__.return_value
+        s.login.assert_called_once_with("wysylka@example.com", "test")
+        wiad = s.send_message.call_args[0][0]
+        self.assertEqual(wiad["To"], "zespol@example.com")
+        self.assertEqual(wiad["Reply-To"], "ktos@example.com")
+        self.assertIn("opis", wiad.get_content())
+
+    def test_blad_serwera_bez_szczegolow(self):
+        import smtplib
+        import wysylka
+        with mock.patch("smtplib.SMTP_SSL", side_effect=smtplib.SMTPAuthenticationError(535, b"haslo zle test")):
+            with self.assertRaises(wysylka.BladWysylki) as kontekst:
+                wysylka.wyslij(self.SMTP, "zespol@example.com", "t", "tresc")
+        self.assertNotIn("test", str(kontekst.exception))  # bez danych logowania w komunikacie
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
