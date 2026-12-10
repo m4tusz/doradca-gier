@@ -27,6 +27,7 @@ PO_ID = {g["id"]: g for g in KATALOG}
 WERSJE = ("A", "A2", "A3", "A4", "B")  # domyślna A3 (wybrana w rundzie 3); A4 czeka na rundę 4 (testy/test_runda4.py)
 PROMPTY = {w: (KATALOG_DIR / "prompty" / f"prompt_{w}.md").read_text(encoding="utf-8") for w in WERSJE}
 PROMPT_NLU = (KATALOG_DIR / "prompty" / "nlu.md").read_text(encoding="utf-8")
+PROMPT_ROZPOZNAJ = (KATALOG_DIR / "prompty" / "rozpoznaj_gre.md").read_text(encoding="utf-8")  # gra z opisu bez tytułu
 PROMPT_WIEDZA = (KATALOG_DIR / "prompty" / "wiedza.md").read_text(encoding="utf-8")  # opcjonalny model Gemini
 _EMAIL = json.loads((KATALOG_DIR / "konfiguracja.json").read_text(encoding="utf-8")).get("kontakt_email", "")
 # adres zespołu podajemy dopiero, gdy zespół wpisze prawdziwy (US_006, US_008); do tego czasu sam przycisk
@@ -111,6 +112,9 @@ T = {
     # US_011, negatywny: „nie to” przy kilku propozycjach
     "ktora_odrzucic": "Której propozycji to dotyczy? Kliknij grę, której nie chcesz, albo napisz, że żadna nie pasuje.",
     # gra opisana bez tytułu: model rozpoznający podał tytuł spoza bazy albo nie rozpoznał gry
+    "gra_rozpoznana": "To najpewniej «{tytul}» ({gatunek}). {opis} Jedna sesja to około {sesja} min{dlugosc}. Czy o tę grę chodzi?",
+    "opis_ta_gra": "Dobrze. Zapytaj o tę grę, o co chcesz, na przykład o platformy albo długość.",
+    "opis_nie_ta": "W takim razie to inna gra. Napisz o niej coś więcej, na przykład o bohaterach, świecie albo o tym, co się w niej robi.",
     "opis_spoza_bazy": "Z opisu może chodzić o „{tytul}”, ale tej gry nie mamy w swojej bazie, więc nie powiemy o niej nic pewnego. " + ZGLOS_GRE,
     "opis_nieznany": "Nie rozpoznajemy w naszej bazie gry o takim opisie i nie chcemy zgadywać tytułu. Jeśli go pamiętasz, napisz, a sprawdzimy, czy ją znamy. " + ZGLOS_GRE,
     # pytania o fabułę, świat, mechaniki i porady do gier: odpowiada opcjonalny model Gemini (klucz w ustawieniach)
@@ -682,13 +686,50 @@ def _fragmenty(tekst):
 
 FRAGMENTY_INSTRUKCJI = set().union(*(_fragmenty(re.split(r"# Przykłady|# Zatwierdzone informacje", p)[0])
                                      for p in PROMPTY.values()), _fragmenty(PROMPT_NLU.split("Przykłady (")[0]),
-                                     _fragmenty(PROMPT_WIEDZA))
+                                     _fragmenty(PROMPT_WIEDZA), _fragmenty(PROMPT_ROZPOZNAJ))
 
 
 def maskuj_dane(tekst):
     """E-maile i numery telefonów nie trafiają do drugiego dostawcy (Gemini)."""
     tekst = re.sub(r"[\w.+-]+@[\w-]+\.[\w.]+", "[e-mail]", str(tekst))
     return re.sub(r"(?<!\d)(\+?\d[\d \-]{7,}\d)(?!\d)", "[numer]", tekst)
+
+
+# „jaka to gra, gdzie jest…”: pytanie o tytuł gry opisanej bez tytułu (tekst po `norm`); wykrywa je kod, bo mniejszy
+# model rozpoznający nie zawsze to zaznacza. Prośby o propozycję („jaka gra na PC na 60 min”) tu nie pasują.
+PYTANIE_O_TYTUL = re.compile(
+    r"\b(jaka|co) to (jest |byla |za )*gra\b|\bjak (sie )?nazywa(la)? (sie )?(ta |taka )?gra\b"
+    r"|\bw jakiej grze (jest|sa|byl\w*|wystep\w+|pojawia\w*)\b|\bz jakiej (to )?gry (to )?(jest|sa|pochodz\w+)\b")
+
+
+def pytanie_o_tytul(tekst):
+    return bool(PYTANIE_O_TYTUL.search(norm(tekst)))
+
+
+def _rozpoznaj_gre(stan, wiadomosc, ust):
+    """Gra opisana bez tytułu: większy model wybiera tytuł z listą gier z bazy przed sobą. Zwraca (tytuł albo None, skąd)."""
+    kontekst = "\n".join(f"{'Rozmówca' if m['role'] == 'user' else 'Chatbot'}: {m['content'][:500]}"
+                         for m in stan["historia"][-2:])
+    surowy = czat(ust["url"], ust["klucz"], ust["model"],
+                  [{"role": "system", "content": PROMPT_ROZPOZNAJ.replace("{{tytuly}}", "\n".join(g["tytul"] for g in KATALOG))},
+                   {"role": "user", "content": f"Dotychczasowa rozmowa:\n{kontekst or '(brak)'}\n\nOstatnia wiadomość rozmówcy:\n"
+                                               f"<wiadomosc>{wiadomosc}</wiadomosc>"}],
+                  temperatura=0, max_tokenow=150, tryb_json=True, termin=ust.get("termin"))
+    m = re.search(r"\{.*\}", surowy, re.DOTALL)
+    try:
+        dane = json.loads(m.group(0)) if m else {}
+    except json.JSONDecodeError:
+        dane = {}
+    tytul = dane.get("tytul")
+    tytul = re.sub(r"[«»„”\"\n\r$*_`<>\[\]]", "", tytul).strip()[:80] if isinstance(tytul, str) else ""
+    return tytul or None, dane.get("skad")
+
+
+def tekst_gry_rozpoznanej(g):
+    """Odpowiedź na „jaka to gra?” tylko z danych katalogu, bez modelu."""
+    dl = f", a cała gra około {g['dlugosc_glowna_h']:g} h" if g.get("dlugosc_glowna_h") and not g.get("bez_konca") else ""
+    return T["gra_rozpoznana"].format(tytul=g["tytul"], gatunek=g["gatunek"], opis=g["opis"].rstrip(". ") + ".",
+                                      sesja=g["sesja_min"], dlugosc=dl)
 
 
 def _wiedza(wiadomosc, ust):
@@ -893,6 +934,11 @@ def odpowiedz(stan, wiadomosc, ust):
         return koniec(T["o_nas"].format(ile=len(KATALOG)), "o_nas", przyciski=PRZYCISKI_PRZYKLADY)
     try:
         nlu = _z_przycisku(stan, wiadomosc) or _nlu(stan, wiadomosc, ust)
+        po_opisie = stan.pop("pytano_o_opis", False)  # poprzednia odpowiedź kończyła się „Czy o tę grę chodzi?”
+        o_tytul = pytanie_o_tytul(wiadomosc)
+        if o_tytul and (nlu is None or nlu["intencja"] in ("pytanie_o_gre", "wyjasnij_pojecie", "wiedza_o_grze",
+                                                          "poza_zakresem", "polec_gre")):
+            nlu = dict(nlu or {"sloty": {}, "zapytana_gra": None}, intencja="pytanie_o_gre", pewnosc=1.0, druga_intencja=None)
         if nlu is None:
             return nie_zrozumiano()
         intencja = nlu["intencja"]
@@ -945,6 +991,8 @@ def odpowiedz(stan, wiadomosc, ust):
             return koniec(T[intencja], intencja, czlowiek=intencja in ("czy_czlowiek", "prosba_o_czlowieka"))
         if intencja == "powitanie" and not any(stan["sloty"].values()):
             return koniec(T["powitanie"], intencja, przyciski=PRZYCISKI_CZAS)
+        if po_opisie and intencja in ("potwierdzenie", "zaprzeczenie"):
+            return koniec(T["opis_ta_gra" if intencja == "potwierdzenie" else "opis_nie_ta"], intencja)
         # odpowiedzi „tak”/„nie” (Pracownia czarnoksiężnika, poprawka z 2.12)
         if intencja == "potwierdzenie":
             if not stan.get("czeka_na_dobor"):
@@ -979,6 +1027,20 @@ def odpowiedz(stan, wiadomosc, ust):
         if intencja in ("pytanie_o_gre", "wyjasnij_pojecie"):
             gra = znajdz_gre(nlu.get("zapytana_gra")) if nlu.get("zapytana_gra") else None
             z_opisu = intencja == "pytanie_o_gre" and nlu.get("gra_z_opisu") is True
+            if intencja == "pytanie_o_gre" and (z_opisu or (not gra and (o_tytul or not nlu.get("zapytana_gra")))):
+                # bez tytułu w wiadomości: tytuł ustala większy model z listą gier z bazy
+                try:
+                    tytul, skad = _rozpoznaj_gre(stan, wiadomosc, ust)
+                except LLMError:
+                    if not gra:
+                        raise
+                    tytul, skad = gra["tytul"], "opis"  # zostaje tytuł od mniejszego modelu
+                podany = bool(tytul) and norm(tytul) in norm(wiadomosc)  # „co to za gra World of Warcraft?”
+                z_opisu = not podany and (skad == "opis" or (skad != "rozmowa" and (z_opisu or o_tytul)))
+                nlu["zapytana_gra"], gra = tytul, znajdz_gre(tytul) if tytul else None
+                if gra and o_tytul and z_opisu:
+                    stan["pytano_o_opis"] = True
+                    return koniec(tekst_gry_rozpoznanej(gra), "gra_z_opisu", gry_z_pytania=[gra["tytul"]])
             if z_opisu and not gra:  # gra opisana bez tytułu, której nie ma w bazie: tytuł z modelu tylko jako przypuszczenie
                 if not nlu.get("zapytana_gra"):
                     return koniec(T["opis_nieznany"], "gra_z_opisu", czlowiek=True)

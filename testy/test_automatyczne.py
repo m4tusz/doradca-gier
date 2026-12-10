@@ -1283,9 +1283,51 @@ class GraZOpisu(ZSerwerem):
 
     def test_gra_z_bazy_karta_i_odpowiedz_modelu(self):
         w = self.napisz("jak się nazywała ta gra z Ciri?")
-        self.assertEqual(w["intencja"], "pytanie_o_gre")
+        self.assertEqual(w["intencja"], "gra_z_opisu")
         self.assertEqual(w["gry_z_pytania"], ["The Witcher 3: Wild Hunt"])
         self.assertIn("«The Witcher 3: Wild Hunt»", w["tekst"])
+
+    def test_opis_niezaznaczony_przez_mniejszy_model(self):
+        """Zgłoszenie z 10.12.2026: chatbot twierdził, że nie ma w bazie gry z Jaskrem i Zoltanem."""
+        w = self.napisz("jaka to gra gdzie jest Jaskier i Zoltan")
+        self.assertIn("To najpewniej «The Witcher 3: Wild Hunt»", w["tekst"])
+        self.assertEqual(w["gry_z_pytania"], ["The Witcher 3: Wild Hunt"])
+
+    def test_odpowiedz_tak_i_nie_po_rozpoznaniu(self):
+        for slowo, intencja, szablon in (("tak", "potwierdzenie", "opis_ta_gra"), ("nie", "zaprzeczenie", "opis_nie_ta")):
+            self.stan = chatbot.nowy_stan()
+            self.napisz("jaka to gra gdzie jest Jaskier i Zoltan")
+            w = self.z_nlu(slowo, nlu_wynik(intencja))
+            self.assertEqual(w["tekst"], chatbot.T[szablon])
+            w = self.z_nlu(slowo, nlu_wynik(intencja))  # pytanie o tytuł działa tylko na jedną wiadomość
+            self.assertEqual(w["tekst"], chatbot.T["potwierdzenie"])
+
+    def test_pytanie_o_tytul_mimo_zlej_intencji(self):
+        for zla in ("poza_zakresem", "wyjasnij_pojecie", "wiedza_o_grze", "polec_gre"):
+            self.stan = chatbot.nowy_stan()
+            w = self.z_nlu("jaka to gra gdzie jest Jaskier i Zoltan", nlu_wynik(zla, pewnosc=0.4))
+            self.assertIn("«The Witcher 3: Wild Hunt»", w["tekst"], zla)
+
+    def test_tytul_podany_wprost_to_nie_opis(self):
+        w = self.napisz("co to za gra World of Warcraft?")
+        self.assertTrue(w["tekst"].startswith("Nie mamy gry „World of Warcraft”"), w["tekst"])
+        w = self.z_nlu("co to za gra Hades?", nlu_wynik("pytanie_o_gre", zapytana_gra="Hades"))
+        self.assertEqual(w["gry_z_pytania"], ["Hades"])
+        self.assertNotIn("najpewniej", w["tekst"])
+
+    def test_inne_pytanie_o_opisana_gre_pisze_model(self):
+        w = self.z_nlu("ile trwa ta z Ciri?", dict(nlu_wynik("pytanie_o_gre"), gra_z_opisu=True))
+        self.assertEqual(w["intencja"], "pytanie_o_gre")
+        self.assertEqual(w["gry_z_pytania"], ["The Witcher 3: Wild Hunt"])
+
+    def test_wzorzec_pytania_o_tytul(self):
+        for t in ("jaka to gra gdzie jest Jaskier i Zoltan", "co to za gra z Ciri?", "jaka to była gra z kurierem?",
+                  "jak się nazywa gra o myciu domów", "w jakiej grze jest Johnny Silverhand?", "z jakiej gry jest Ciri"):
+            self.assertTrue(chatbot.pytanie_o_tytul(t), t)
+        for t in ("jaka gra na pc na 60 min", "poleć grę, w której jest smok", "co to jest roguelike?", "ile trwa wiedzmin 3?",
+                  "masz coś jak Wiedźmin 4?", "A jest to straszna gra i czy można na czymś jeszcze w nią pograć?",
+                  "Chciałam się zapytać o taką grę jak Minecraft", "w co zagrać na PC?", "co to za bot?"):
+            self.assertFalse(chatbot.pytanie_o_tytul(t), t)
 
     def test_gra_spoza_bazy_tylko_jako_przypuszczenie(self):
         w = self.napisz("jaka to była gra z kurierem w pustej Ameryce?")

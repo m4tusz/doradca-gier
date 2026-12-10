@@ -31,6 +31,11 @@ TRYB = {"tryb": os.environ.get("FALSZYWY_TRYB", "ok"), "zapytania": 0, "opoznien
 _BLOKADA = threading.Lock()
 
 
+# co „rozpoznaje” atrapa większego modelu: słowo z opisu → tytuł
+OPISANE_GRY = {"ciri": "The Witcher 3: Wild Hunt", "jaskier": "The Witcher 3: Wild Hunt", "kurier": "Death Stranding",
+               "warcraft": "World of Warcraft"}
+
+
 def nlu(wiadomosc):
     w = wiadomosc.lower()
     sloty = {"czas_min": None, "tygodniowo_h": None, "zmeczenie": None, "nastroj": [], "gatunki": [], "platformy": [],
@@ -66,6 +71,8 @@ def nlu(wiadomosc):
     elif re.search(r"kim jest|o co chodzi w fabule|jak zdobyć|campi", w):  # fabuła, świat, mechaniki, porady
         m = re.search(r"\bwe? ([A-ZŻŹĆŁŚ]\w+)", wiadomosc)
         wynik.update(intencja="wiedza_o_grze", zapytana_gra=m.group(1) if m else None)
+    elif "jaskier" in w or "warcraft" in w:  # mniejszy model nie zaznaczył, że to opis gry (błąd z 10.12.2026)
+        wynik.update(intencja="pytanie_o_gre", zapytana_gra=None, gra_z_opisu=False)
     elif "gra z ciri" in w:  # gra opisana bez tytułu, która jest w bazie
         wynik.update(intencja="pytanie_o_gre", zapytana_gra="The Witcher 3: Wild Hunt", gra_z_opisu=True)
     elif "gra z kurierem" in w:  # opis gry spoza bazy
@@ -177,6 +184,11 @@ class Obsluga(BaseHTTPRequestHandler):
                 tekst = ("**Odpowiedź atrapy Gemini**: w «Minecraft» to pytanie dotyczy świata gry. "
                          "To tylko tekst testowy, bez prawdziwej wiedzy o grze.")
             return self._wyslij(200, {"choices": [{"message": {"role": "assistant", "content": tekst}}]})
+        if system.startswith("Rozpoznajesz grę"):  # gra opisana bez tytułu: lista gier z bazy w instrukcji
+            w = re.search(r"<wiadomosc>(.*?)</wiadomosc>", wiad[-1]["content"], re.DOTALL).group(1).lower()
+            tytul = next((t for slowo, t in OPISANE_GRY.items() if slowo in w), None)
+            return self._wyslij(200, {"choices": [{"message": {"role": "assistant", "content": json.dumps(
+                {"tytul": tytul, "skad": "opis"}, ensure_ascii=False)}}]})
         if d.get("response_format"):  # rozpoznawanie intencji
             m = re.search(r"<wiadomosc>(.*?)</wiadomosc>", wiad[-1]["content"], re.DOTALL)
             wynik = nlu(m.group(1) if m else "")
