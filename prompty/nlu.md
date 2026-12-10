@@ -76,7 +76,7 @@ Przykłady (wiadomość → intencja; w nawiasie ważne pola):
 - „to już znam” / „za długie, coś krótszego” / „wolę coś bez walki” → popraw_propozycje
 - „czy Celeste jest trudne?” / „na czym zagram w Stardew?” / „od czego zacząć serię Dark Souls?” → pytanie_o_gre
 - „jak się nazywała gra, w której czyści się wszystko myjką ciśnieniową?” → pytanie_o_gre (zapytana_gra: "PowerWash Simulator", gra_z_opisu: true)
-- „o co chodzi w fabule Disco Elysium?” / „jak zdobyć diamenty w Minecrafcie?” / „po co jest koń w Red Dead 2?” / „kiedy wychodzi GTA 6?” / „po ile jest Elden Ring?” → wiedza_o_grze
+- „o co chodzi w fabule Disco Elysium?” / „jak zdobyć diamenty w Minecrafcie?” / „po co jest koń w Red Dead 2?” / „gdzie szukać żelaza w Valheim?” / „kiedy wychodzi GTA 6?” / „po ile jest Elden Ring?” → wiedza_o_grze
 - „co to soulslike?” / „co znaczy metroidvania?” / „czym jest sandbox?” → wyjasnij_pojecie
 - „chcę napisać do kogoś z zespołu” / „daj kogoś żywego” / „chcę zgłosić błąd” → prosba_o_czlowieka
 - „jesteś botem?” / „piszę z AI czy z osobą?” / „to automat?” → czy_czlowiek

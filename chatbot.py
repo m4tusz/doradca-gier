@@ -732,6 +732,23 @@ def tekst_gry_rozpoznanej(g):
                                       sesja=g["sesja_min"], dlugosc=dl)
 
 
+# Pytanie o grę z bazy, na które baza nie odpowie („gdzie szukać diamentów w Minecrafcie?”): mniejszy model rozpoznający
+# bierze je czasem za zwykłe pytanie o grę, a wtedy większy model dopowiada odpowiedź z głowy (zgłoszenie z 10.12.2026).
+O_DANE_Z_BAZY = re.compile(
+    r"\b(dlug\w*|trwa\w*|godzin\w*|ile czasu|platform\w*|sesj\w*|przerw\w*|trudn\w*|latw\w*|poczatkuj\w*|gatun\w*|tryb\w*"
+    r"|multi\w*|straszn\w*|pc|switch\w*|ps[45]|playstation|xbox\w*|telefon\w*|zagrac|zagram|pograc|zaczac)\b")
+O_WIEDZE = re.compile(
+    r"(?<!cos )(?<!gre )(?<!gra )(?<!taka )(?<!taki )(?<!takie )\bjak\b"
+    r"|\b(gdzie|skad|kim|kto|dlaczego|czemu|po co|kiedy|fabul\w*|histori\w*|postac\w*|boss\w*|porad\w*|sposob\w*|build\w*"
+    r"|kosztuje|cen[ay]|wymagan\w*|ile miejsca|na jakim poziomie|najlepsz\w*)\b")
+BRAK_DANYCH = "BRAK DANYCH"
+
+
+def baza_nie_odpowie(tekst):
+    n = norm(tekst)
+    return bool(O_WIEDZE.search(n)) and not O_DANE_Z_BAZY.search(n)
+
+
 INTERNET_S = 25  # tyle najwyżej czekamy na wyszukiwanie; reszta z 45 s zostaje na odpowiedź bez internetu
 ZRODLA_WIEDZY = {
     "internet": "Najpierw poszukaj odpowiedzi w internecie, zacznij od krótkiego zapytania z tytułem gry i przejrzyj "
@@ -1136,12 +1153,18 @@ def odpowiedz(stan, wiadomosc, ust):
                     dalej = T["nieznana_gra_bez_podobnej"]
                 return koniec(T["nieznana_gra"].format(tytul=nlu["zapytana_gra"]) + " " + dalej, intencja, czlowiek=True,
                               gry_z_pytania=[pod["tytul"]] if pod else [])
+            if gra and intencja == "pytanie_o_gre" and baza_nie_odpowie(wiadomosc):
+                return odpowiedz_z_wiedzy(gra["tytul"])
             info = opis_gry(gra, stan) if gra else "(Brak danych o grze. Jeśli rozmówca pyta o pojęcie z gier, wyjaśnij je ogólnie w 1–2 zdaniach i nie polecaj gier spoza informacji.)"
             if z_opisu and gra:  # rozpoznanie z opisu to przypuszczenie: model ma to powiedzieć
                 info = (f"(Rozmówca nie podał tytułu, tylko opisał grę. Z opisu rozpoznaliśmy «{gra['tytul']}». Zacznij od "
                         f"tego, że chodzi najpewniej o tę grę, potem odpowiedz na pytanie tylko danymi poniżej.)\n" + info)
+            if gra and intencja == "pytanie_o_gre":  # druga siatka: model sam mówi, że dane nie wystarczą
+                info += f"\n(Odpowiadaj tylko tymi danymi. Jeśli nie ma w nich odpowiedzi na pytanie, napisz wyłącznie: {BRAK_DANYCH})"
             kand = [gra] if gra else []
             tekst, wal = _model(stan, wiadomosc, ust, info, kand, False)
+            if gra and BRAK_DANYCH in tekst.upper():
+                return odpowiedz_z_wiedzy(gra["tytul"])
             # karta zapytanej gry (z przyciskiem „Na półkę”); to informacja, a nie propozycja, więc bez oceny
             return koniec(tekst, intencja, walidacja=wal, gry_z_pytania=[gra["tytul"]] if gra else [])
 

@@ -1414,6 +1414,35 @@ class WiedzaOGrze(ZSerwerem):
         self.assertEqual(falszywy_serwer.TRYB["wiedza"], [])
         self.assertEqual(w["gry_z_pytania"], ["Hades"])
 
+    def test_porada_o_grze_z_bazy_mimo_zlej_intencji(self):
+        """Zgłoszenie z 10.12.2026: „wiadra z buckets”, odpowiedź o diamentach z głowy modelu, bez źródła."""
+        with mock.patch.object(chatbot, "_nlu", return_value=nlu_wynik("pytanie_o_gre", zapytana_gra="Minecraft")):
+            w = self.zapytaj("jak znaleźć diamenty w minecraft?")
+        self.assertEqual((w["zrodlo"], w["gry_z_pytania"]), ("internet", ["Minecraft"]))
+
+    def test_model_bez_danych_szuka_w_internecie(self):
+        falszywy_serwer.TRYB["tryb"] = "brak_danych"
+        with mock.patch.object(chatbot, "_nlu", return_value=nlu_wynik("pytanie_o_gre", zapytana_gra="Minecraft")):
+            w = self.zapytaj("ile bloków ma świat Minecrafta?")
+        self.assertEqual(w["zrodlo"], "internet")
+        self.assertNotIn("BRAK DANYCH", w["tekst"])
+
+    def test_co_jest_pytaniem_do_bazy(self):
+        for t in ("gdzie szukać diamentów w minecraft", "jak pokonac pierwszego bossa w hollow knight", "kim jest Zagreus?",
+                  "ile kosztuje teraz Baldur's Gate 3?", "ile miejsca na dysku zajmuje Cyberpunk 2077?"):
+            self.assertTrue(chatbot.baza_nie_odpowie(t), t)
+        for t in ("ile trwa wiedzmin 3?", "czy stardew valley jest na telefon", "Da się w Hadesa zagrać na Switchu?",
+                  "jak długa jest Celeste?", "gdzie mogę zagrać w Hadesa?", "a Hades?", "masz coś jak Wiedźmin 3?",
+                  "Chciałam się zapytać o taką grę jak Minecraft mam tylko telefon czy nadaje się dla początkujących?",
+                  "A jest to straszna gra i czy można na czymś jeszcze w nią pograć?"):
+            self.assertFalse(chatbot.baza_nie_odpowie(t), t)
+
+    def test_waskie_spacje_zamienione_na_zwykle(self):
+        odp = json.dumps({"choices": [{"message": {"content": "W\u202fMinecraft co\u00a02\u20113 bloki"}}]}).encode()
+        with mock.patch("urllib.request.urlopen") as m:
+            m.return_value.__enter__.return_value.read.return_value = odp
+            self.assertEqual(llm.czat("http://x", "test", "m", []), "W Minecraft co 2-3 bloki")
+
     def test_spoza_zakresu_bez_internetu(self):
         w = self.zapytaj("jaka jutro będzie pogoda?")
         self.assertEqual(w["tekst"], T["poza_zakresem"])

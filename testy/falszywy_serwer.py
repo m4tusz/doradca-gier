@@ -17,6 +17,7 @@ Tryby (--tryb albo zmienna FALSZYWY_TRYB):
 - za_duze_raz HTTP 413 tylko przy pierwszym zapytaniu o odpowiedź (sprawdza ponowienie z krótszym zapytaniem, INNE-6),
 - internet_za_duzo  HTTP 413 tylko przy wyszukiwaniu w internecie (chatbot ma odpowiedzieć bez niego),
 - wiedza_odmowa     model odmawia odpowiedzi na pytanie niezwiązane z grami,
+- brak_danych       model odpowiada, że dane z bazy nie wystarczą (chatbot ma poszukać w internecie),
 - za_duze     HTTP 413 „Request too large” (zapytanie przekracza limit tokenów na minutę).
 Klucz „zly” zawsze dostaje HTTP 401. --opoznienie 2 udaje wolny model (np. do sprawdzenia animacji „pisze”).
 Odpowiedzi są proste i oparte na słowach kluczowych. To nie jest model językowy, tylko atrapa do testów.
@@ -75,6 +76,8 @@ def nlu(wiadomosc):
         wynik.update(intencja="wiedza_o_grze", zapytana_gra=m.group(1) if m else None)
     elif "jaskier" in w or "warcraft" in w:  # mniejszy model nie zaznaczył, że to opis gry (błąd z 10.12.2026)
         wynik.update(intencja="pytanie_o_gre", zapytana_gra=None, gra_z_opisu=False)
+    elif "szukać diamentów" in w:  # porada uznana za zwykłe pytanie o grę z bazy (błąd z 10.12.2026)
+        wynik.update(intencja="pytanie_o_gre", zapytana_gra="Minecraft")
     elif "gra z ciri" in w:  # gra opisana bez tytułu, która jest w bazie
         wynik.update(intencja="pytanie_o_gre", zapytana_gra="The Witcher 3: Wild Hunt", gra_z_opisu=True)
     elif "gra z kurierem" in w:  # opis gry spoza bazy
@@ -213,7 +216,7 @@ class Obsluga(BaseHTTPRequestHandler):
         else:
             poprawka = "Popraw odpowiedź" in (wiad[-1].get("content") or "")
             zly = tryb == "zawsze_zly" or (tryb == "zly_tytul" and not poprawka)
-            tekst = odpowiedz_modelu(system, zly)
+            tekst = "BRAK DANYCH" if tryb == "brak_danych" else odpowiedz_modelu(system, zly)
         self._wyslij(200, {"choices": [{"message": {"role": "assistant", "content": tekst}}]})
 
 
@@ -221,7 +224,7 @@ def main():
     p = argparse.ArgumentParser(description="Fałszywy serwer modelu do testów")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--tryb", default=TRYB["tryb"],
-                   choices=["ok", "gemini_odmowa", "gemini_poradnik", "internet_za_duzo", "wiedza_odmowa", "zly_tytul", "zawsze_zly", "awaria", "limit_raz", "limit_dlugi", "wolno", "zawieszony", "za_duze", "za_duze_raz"])
+                   choices=["ok", "gemini_odmowa", "gemini_poradnik", "internet_za_duzo", "wiedza_odmowa", "brak_danych", "zly_tytul", "zawsze_zly", "awaria", "limit_raz", "limit_dlugi", "wolno", "zawieszony", "za_duze", "za_duze_raz"])
     p.add_argument("--opoznienie", type=float, default=0.0, help="sekundy czekania przed każdą odpowiedzią")
     a = p.parse_args()
     TRYB["tryb"], TRYB["opoznienie"] = a.tryb, a.opoznienie

@@ -117,7 +117,8 @@ def czat(url, klucz, model, wiadomosci, temperatura=0.4, max_tokenow=700, tryb_j
         raise LLMError("pusta", str(dane)[:200])
     if not tekst.strip():
         raise LLMError("pusta", "model zwrócił pustą odpowiedź")
-    return tekst.strip()
+    # modele wstawiają wąskie i twarde spacje oraz łącznik bez dzielenia: w oknie słowa wyglądają na sklejone („W Minecraft”)
+    return re.sub("[\u00a0\u2000-\u200a\u202f]", " ", tekst).replace("\u2011", "-").strip()
 
 
 def sprawdz_klucz(url, klucz, limit_czasu=15):
