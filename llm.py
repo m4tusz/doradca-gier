@@ -112,7 +112,7 @@ def czat(url, klucz, model, wiadomosci, temperatura=0.4, max_tokenow=700, tryb_j
     try:
         tekst = dane["choices"][0]["message"].get("content") or ""
         if szczegoly is not None:
-            szczegoly.update(dane["choices"][0]["message"])
+            szczegoly.update(dane["choices"][0]["message"], finish_reason=dane["choices"][0].get("finish_reason"))
     except (KeyError, IndexError, TypeError):
         raise LLMError("pusta", str(dane)[:200])
     if not tekst.strip():

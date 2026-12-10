@@ -773,23 +773,26 @@ def strony_z_wyszukiwania(wiadomosc_modelu, ile=3):
             for adres in re.findall(r"https://(?:[^\s\"'<>()\[\]{}|\\^`»„”【】†]|\([^\s()]*\))+", x):
                 adres = adres.rstrip(".,;:!?")
                 domena = re.sub(r"^www\.", "", (urllib.parse.urlsplit(adres).hostname or ""))
-                if "." in domena and len(adres) <= 300:
+                if "." in domena and len(adres) <= 300 and not re.search(r"(^|\.)exa\.ai$", domena):  # exa.ai to sama wyszukiwarka
                     strony.setdefault(domena, urllib.parse.quote(adres, safe=":/?#&=%+,;@~.-_!"))
 
     szukaj(wiadomosc_modelu.get("executed_tools"))
     return list(strony.items())[:ile]
 
 
-def _czysta_odpowiedz(tekst):
-    """Sam tekst bez formatowania, znaczników cytowań i linków (linki dodaje kod, nie model)."""
+def _czysta_odpowiedz(tekst, urwana=False):
+    """Sam tekst bez formatowania, znaczników cytowań i linków (linki dodaje kod, nie model).
+    urwana: model doszedł do limitu tokenów, więc niepełne ostatnie zdanie usuwamy (US_020)."""
     tekst = re.sub(r"【[^】]*】", "", tekst)
     tekst = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", tekst)
     tekst = re.sub(r"\(?https?://\S+", "", tekst)
     tekst = re.sub(r"[*#_`]", "", tekst).replace("«", "„").replace("»", "”")  # « » tylko dla gier z katalogu
     tekst = re.sub(r"[ \t]+([.,;:!?])", r"\1", re.sub(r"[ \t]{2,}", " ", tekst)).strip()
     if len(tekst) > 1200:  # najwyżej kilka zdań: ucinamy na końcu zdania
-        tekst = tekst[:1200].rsplit(".", 1)[0] + "."
-    return tekst
+        tekst, urwana = tekst[:1200], True
+    if urwana and (m := re.match(r".*[.!?](?=\s|$)", tekst, re.DOTALL)):
+        tekst = m.group(0)
+    return tekst + "." if re.search(r"[\w)”%]$", tekst) else tekst
 
 
 def _wiedza(stan, wiadomosc, ust, tytul=None):
@@ -830,7 +833,7 @@ def _wiedza(stan, wiadomosc, ust, tytul=None):
         strony = strony_z_wyszukiwania(szczegoly) if internet else []
         if internet and not strony and "【" not in tekst and not szczegoly.get("executed_tools"):
             zrodlo = "model"  # model odpowiedział bez wyszukiwania: nie piszemy, że to z internetu
-        tekst = _czysta_odpowiedz(tekst)
+        tekst = _czysta_odpowiedz(tekst, szczegoly.get("finish_reason") == "length")
         return tekst or None, zrodlo, strony
     return None, "model", []
 

@@ -1365,7 +1365,7 @@ class WiedzaOGrze(ZSerwerem):
         self.assertIn("[wiki.example.org](https://wiki.example.org/wiki/Strona_gry)", w["tekst"])
         self.assertIn("(https://www.przyklad.pl/poradnik_%28gra%29)", w["tekst"])
         self.assertEqual(w["tekst"].count("wiki.example.org]"), 1)  # jedna strona z każdej domeny
-        for zle in ("zla.example", "【", "**", "«"):  # linki dodaje kod, a nie model
+        for zle in ("exa.ai", "zla.example", "【", "**", "«"):  # linki dodaje kod, a nie model
             self.assertNotIn(zle, w["tekst"])
         self.assertEqual(w["gry_z_pytania"], ["Minecraft"])
         zapytanie = falszywy_serwer.TRYB["wiedza"][0]
@@ -1373,6 +1373,12 @@ class WiedzaOGrze(ZSerwerem):
         self.assertNotIn("response_format", zapytanie)  # wyszukiwanie nie działa z trybem JSON
         self.assertNotIn("jan@example.com", json.dumps(zapytanie))
         self.assertNotIn("https://", self.stan["historia"][-1]["content"])  # linki nie wydłużają następnych zapytań
+
+    def test_koncowka_odpowiedzi(self):
+        self.assertEqual(chatbot._czysta_odpowiedz("Najlepszy poziom to Y = -59【2†L1-L3】"), "Najlepszy poziom to Y = -59.")
+        self.assertEqual(chatbot._czysta_odpowiedz("Od wersji 1.18 tak jest. Potem"), "Od wersji 1.18 tak jest. Potem.")
+        self.assertEqual(chatbot._czysta_odpowiedz("Od wersji 1.18 tak jest. Potem trzeba", urwana=True), "Od wersji 1.18 tak jest.")
+        self.assertEqual(chatbot._czysta_odpowiedz("Wiesz już?"), "Wiesz już?")
 
     def test_za_duze_wyniki_odpowiada_sam_model(self):
         falszywy_serwer.TRYB["tryb"] = "internet_za_duzo"

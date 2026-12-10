@@ -200,6 +200,7 @@ class Obsluga(BaseHTTPRequestHandler):
                                "i https://zla.example/y . To tylko tekst testowy.",
                     "executed_tools": [{"type": "browser_search", "output": "L1: https://www.przyklad.pl/poradnik_(gra)",
                                         "search_results": {"results": [
+                                            {"title": "Wyszukiwarka", "url": "https://exa.ai/search?q=gra"},
                                             {"title": "A", "url": "https://wiki.example.org/wiki/Strona_gry"},
                                             {"title": "B", "url": "https://wiki.example.org/inna"}]}}]}}]})
             tekst = "W tym nie pomożemy." if tryb == "wiedza_odmowa" else "Odpowiedź atrapy z wiedzy modelu."
