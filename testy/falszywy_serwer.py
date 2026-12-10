@@ -15,6 +15,8 @@ Tryby (--tryb albo zmienna FALSZYWY_TRYB):
 - wolno       odpowiedź modelu (nie rozpoznanie) po 15 s: okno ma po 10 s pokazać „Jeszcze chwilę…”,
 - zawieszony  każda odpowiedź po 60 s: po 45 s ma się pojawić komunikat o awarii,
 - za_duze_raz HTTP 413 tylko przy pierwszym zapytaniu o odpowiedź (sprawdza ponowienie z krótszym zapytaniem, INNE-6),
+- internet_za_duzo  HTTP 413 tylko przy wyszukiwaniu w internecie (chatbot ma odpowiedzieć bez niego),
+- wiedza_odmowa     model odmawia odpowiedzi na pytanie niezwiązane z grami,
 - za_duze     HTTP 413 „Request too large” (zapytanie przekracza limit tokenów na minutę).
 Klucz „zly” zawsze dostaje HTTP 401. --opoznienie 2 udaje wolny model (np. do sprawdzenia animacji „pisze”).
 Odpowiedzi są proste i oparte na słowach kluczowych. To nie jest model językowy, tylko atrapa do testów.
@@ -184,6 +186,21 @@ class Obsluga(BaseHTTPRequestHandler):
                 tekst = ("**Odpowiedź atrapy Gemini**: w «Minecraft» to pytanie dotyczy świata gry. "
                          "To tylko tekst testowy, bez prawdziwej wiedzy o grze.")
             return self._wyslij(200, {"choices": [{"message": {"role": "assistant", "content": tekst}}]})
+        if "odpowiadasz na pytanie o gry wideo" in system:  # pytanie, na które nie odpowie baza
+            TRYB["wiedza"] = TRYB.get("wiedza", []) + [d]
+            if d.get("tools"):  # wyszukiwanie w internecie (browser_search w Groqu)
+                if tryb == "internet_za_duzo":
+                    return self._wyslij(413, {"error": {"message": "Request too large: Limit 8000, Requested 33128"}})
+                return self._wyslij(200, {"choices": [{"message": {
+                    "role": "assistant",
+                    "content": "**Odpowiedź atrapy** z internetu【2†L6-L10】, zob. [tutaj](https://zla.example/x) "
+                               "i https://zla.example/y . To tylko tekst testowy.",
+                    "executed_tools": [{"type": "browser_search", "output": "L1: https://www.przyklad.pl/poradnik_(gra)",
+                                        "search_results": {"results": [
+                                            {"title": "A", "url": "https://wiki.example.org/wiki/Strona_gry"},
+                                            {"title": "B", "url": "https://wiki.example.org/inna"}]}}]}}]})
+            tekst = "W tym nie pomożemy." if tryb == "wiedza_odmowa" else "Odpowiedź atrapy z wiedzy modelu."
+            return self._wyslij(200, {"choices": [{"message": {"role": "assistant", "content": tekst}}]})
         if system.startswith("Rozpoznajesz grę"):  # gra opisana bez tytułu: lista gier z bazy w instrukcji
             w = re.search(r"<wiadomosc>(.*?)</wiadomosc>", wiad[-1]["content"], re.DOTALL).group(1).lower()
             tytul = next((t for slowo, t in OPISANE_GRY.items() if slowo in w), None)
@@ -204,7 +221,7 @@ def main():
     p = argparse.ArgumentParser(description="Fałszywy serwer modelu do testów")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--tryb", default=TRYB["tryb"],
-                   choices=["ok", "gemini_odmowa", "gemini_poradnik", "zly_tytul", "zawsze_zly", "awaria", "limit_raz", "limit_dlugi", "wolno", "zawieszony", "za_duze", "za_duze_raz"])
+                   choices=["ok", "gemini_odmowa", "gemini_poradnik", "internet_za_duzo", "wiedza_odmowa", "zly_tytul", "zawsze_zly", "awaria", "limit_raz", "limit_dlugi", "wolno", "zawieszony", "za_duze", "za_duze_raz"])
     p.add_argument("--opoznienie", type=float, default=0.0, help="sekundy czekania przed każdą odpowiedzią")
     a = p.parse_args()
     TRYB["tryb"], TRYB["opoznienie"] = a.tryb, a.opoznienie

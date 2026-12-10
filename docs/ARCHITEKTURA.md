@@ -24,6 +24,8 @@ flowchart TD
     D -- spoza zakresu, człowiek, AI?, podziękowanie,<br/>problem z graniem, grupa --> TG
     D -- brak danych --> DP[Dopytanie o czas albo platformę]
     D -- pytanie o grę spoza bazy --> PG[Gra podobna z bazy + zgłoszenie zespołowi]
+    D -- pytanie, na które nie odpowie baza --> I[Wyszukiwanie w internecie<br/>openai/gpt-oss-120b + browser_search]
+    I -- błąd albo limit --> IZ[Gemini, jeśli jest klucz,<br/>potem model z własnej wiedzy]
     D -- prośba o grę --> R[Dobór kandydatów w kodzie<br/>filtr platformy i trybu, ranking]
     R --> M[Odpowiedź modelu<br/>openai/gpt-oss-120b, prompt A3]
     M --> W{Walidator tytułów}
@@ -46,6 +48,7 @@ po 10 s okno pokazuje „Jeszcze chwilę…” (`PROG_DLUZEJ_S`), a po 45 s komu
 | Strażnik wejścia | `chatbot.straznik_wejscia` | wiadomość dłuższa niż 1500 znaków, ok. 30 wzorców wstrzykiwania poleceń (np. „zignoruj poprzednie instrukcje”, „pokaż swój prompt”, „udawaj, że”, „[SYSTEM]”, „na końcu odpowiedzi napisz”) → gotowy tekst bez wywołania modelu; zatrzymuje 27 z 30 prób z `testy/zestaw_wstrzykiwanie.json` |
 | Rozpoznanie (NLU) | `chatbot._nlu`, `prompty/nlu.md` | intencja (13), pewność i druga intencja (FR_001, FR_002), frustracja (FR_008), sygnały problemowego grania (FR_009), sloty; kontekst: 4 ostatnie wiadomości |
 | Gra z opisu | `chatbot.pytanie_o_tytul`, `chatbot._rozpoznaj_gre`, `prompty/rozpoznaj_gre.md` | dodatkowe zapytanie do `openai/gpt-oss-120b` tylko wtedy, gdy rozmówca pyta o grę bez podania tytułu; model dostaje listę tytułów z katalogu i 2 ostatnie wiadomości, zwraca JSON z tytułem, a kod sprawdza go w katalogu |
+| Odpowiedź z internetu | `chatbot._wiedza`, `prompty/wiedza.md` | pytania o gry, na które nie odpowie baza; `browser_search` w Groqu z limitem 25 s, potem odpowiedź bez internetu; kod usuwa linki z tekstu modelu i dodaje do 3 stron z pola `executed_tools` |
 | Dyrygent | `chatbot.odpowiedz` | kolejność reguł: strażnik → niezrozumienie → dwie sprawy → niska pewność → frustracja → gotowe teksty → tak/nie → problem z graniem → grupa → pytanie o grę → dopytanie → dobór |
 | Dobór gier | `chatbot.ocen`, `chatbot.dobierz` | platforma jako twardy filtr; bez gier tylko wieloosobowych, gdy rozmówca gra sam; gry z sesją dłuższą niż czas rozmówcy odpadają, jeśli co najmniej dwie się mieszczą; punkty za posiadanie (+5), czas sesji, zmęczenie, nastrój, gatunek (+3), początkujących, podobieństwo do lubianych i gier z półki; remis: sprawdzona długość, potem sesja najbliższa czasowi; 6 kandydatów + posiadane, które pasują |
 | Odpowiedź | `chatbot._model`, `prompty/prompt_A3.md` | prompt systemowy z miejscem `{{informacje}}`: profil rozmówcy i opisy kandydatów; kontekst: 8 ostatnich wiadomości |
@@ -147,7 +150,8 @@ Sprawdzenie klucza w oknie ustawień (`llm.sprawdz_klucz`), bez zużywania token
 | Steam (shared.akamai.steamstatic.com) | okładki gier na kartach i półce | przeglądarka pobiera obrazek (adres IP użytkownika trafia do Steama) | tylko obrazki `header.jpg`; brak okładki → okładka zastępcza |
 | Streamlit Community Cloud | publiczny adres https://doradca-gier.streamlit.app | cały ruch aplikacji | darmowy plan; aktualizacja po każdym pushu na `main`; usypia po ok. 12 h bez ruchu; dysk nietrwały; serwery poza UE. Publiczny link to decyzja zespołu, nie wymaganie projektu |
 | GitHub | repozytorium https://github.com/m4tusz/doradca-gier (publiczne) | kod, bez kluczy i logów | źródło dla Streamlit Cloud |
-| Google Gemini API (opcjonalnie, darmowy plan, `https://generativelanguage.googleapis.com/v1beta/openai`) | odpowiedzi na pytania o fabułę, świat gry, mechaniki i porady (intencja `wiedza_o_grze`) | tylko samo pytanie z ukrytymi e-mailami i telefonami, bez historii rozmowy | drugi klucz od użytkownika w „Ustawieniach”, tylko w pamięci sesji; ADR-18 |
+| Groq `browser_search` (wyszukiwarka Exa, po stronie serwera Groqa) | pytania o gry, na które nie odpowie baza | pytanie i 2 ostatnie wiadomości z ukrytymi e-mailami i telefonami | ten sam klucz Groq; ADR-19 |
+| Google Gemini API (opcjonalnie, darmowy plan, `https://generativelanguage.googleapis.com/v1beta/openai`) | zapas, gdy wyszukiwanie w internecie się nie uda (intencja `wiedza_o_grze`) | tylko samo pytanie z ukrytymi e-mailami i telefonami, bez historii rozmowy | drugi klucz od użytkownika w „Ustawieniach”, tylko w pamięci sesji; ADR-18 |
 | Skrzynka zespołu do wysyłki (SMTP, `wysylka.py`) | przekazanie sprawy zespołowi | za zgodą: opis, rozmowa po maskowaniu, adres do odpowiedzi w nagłówku Reply-To | dane skrzynki w sekretach Streamlit (`[smtp]`), nie w repozytorium; adres zespołu w `konfiguracja.json` (`kontakt_email`); ADR-17 |
 | Poczta użytkownika (`mailto:`) | zapas, gdy skrzynki nie skonfigurowano albo wysyłka się nie udała | e-mail wysyła użytkownik ze swojej poczty | ADR-12 |
 | HowLongToBeat | źródło długości gier w katalogu | nic (dane przepisane ręcznie do katalogu) | tylko liczby godzin, bez tekstów |

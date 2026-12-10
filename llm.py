@@ -35,12 +35,14 @@ def sekundy_czekania(opis, naglowki=None):
 
 
 def czat(url, klucz, model, wiadomosci, temperatura=0.4, max_tokenow=700, tryb_json=False, limit_czasu=40, ponow=True,
-         termin=None):
+         termin=None, narzedzia=None, szczegoly=None):
     """Wysyła rozmowę do modelu i zwraca tekst odpowiedzi.
 
     termin: chwila (time.monotonic()), do której musi przyjść odpowiedź; budżet całej wiadomości to 45 s (US_020).
     Przy przekroczeniu limitu zapytań czeka tyle, ile poda dostawca (najwyżej 25 s i tylko w budżecie), i ponawia raz.
     Dłuższy limit: od razu LLMError("limit") z czasem oczekiwania, bez czekania.
+    narzedzia: narzędzia wbudowane dostawcy, np. [{"type": "browser_search"}] w Groqu (wyszukiwanie w internecie po
+    stronie serwera). szczegoly: słownik, do którego trafia cała wiadomość modelu (np. lista przejrzanych stron).
     """
     if termin is not None:
         zostalo = termin - time.monotonic()
@@ -63,6 +65,8 @@ def czat(url, klucz, model, wiadomosci, temperatura=0.4, max_tokenow=700, tryb_j
         tresc["max_tokens"] = max_tokenow + 1000
     else:
         tresc["max_tokens"] = max_tokenow
+    if narzedzia:
+        tresc["tools"], tresc["tool_choice"] = narzedzia, "required"
     if tryb_json:
         tresc["response_format"] = {"type": "json_object"}
     zapytanie = urllib.request.Request(
@@ -89,7 +93,7 @@ def czat(url, klucz, model, wiadomosci, temperatura=0.4, max_tokenow=700, tryb_j
             if ponow and czekaj is not None and czekaj <= 25 and miesci_sie:
                 time.sleep(czekaj + 0.5)
                 return czat(url, klucz, model, wiadomosci, temperatura, max_tokenow, tryb_json, limit_czasu, ponow=False,
-                            termin=termin)
+                            termin=termin, narzedzia=narzedzia, szczegoly=szczegoly)
             raise LLMError("limit", opis, czekaj=czekaj)
         if e.code == 413:
             # zapytanie większe niż limit tokenów na minutę: ponowienie tej samej treści nic nie da,
@@ -107,6 +111,8 @@ def czat(url, klucz, model, wiadomosci, temperatura=0.4, max_tokenow=700, tryb_j
         raise LLMError("polaczenie", f"{type(e).__name__}: {e}")
     try:
         tekst = dane["choices"][0]["message"].get("content") or ""
+        if szczegoly is not None:
+            szczegoly.update(dane["choices"][0]["message"])
     except (KeyError, IndexError, TypeError):
         raise LLMError("pusta", str(dane)[:200])
     if not tekst.strip():

@@ -72,11 +72,11 @@ Po ponownym uruchomieniu chatbot rozpoznaje tytuł („Latarnia we Mgle, ile trw
 
 ## Narzędzia: co chatbot robi poza odpowiadaniem
 
-Model językowy tylko rozpoznaje intencje i pisze tekst odpowiedzi. Nie wywołuje funkcji i nie ma dostępu do internetu. Gry wybiera zwykły kod z katalogu, a walidator sprawdza, czy model polecił tylko te gry.
+Model językowy tylko rozpoznaje intencje i pisze tekst odpowiedzi. Gry do polecenia wybiera zwykły kod z katalogu, a walidator sprawdza, czy model polecił tylko te gry. Jedyne narzędzie modelu to wyszukiwanie w internecie (`browser_search` w Groqu), używane tylko przy pytaniach o gry, na które nie odpowie baza (ADR-19).
 Poza tekstem aplikacja:
 - zapisuje lokalnie logi rozmów, ocen gwiazdkowych i zgłoszeń w `logi/*.jsonl` (bez klucza; adresy e-mail i numery telefonów zamaskowane; wpisy starsze niż 30 dni usuwane);
 - profil można zapisać do pliku i wczytać przy następnej wizycie („Ustawienia” → „Rozmowa”): platformy, gatunki, lubiane i posiadane gry, półka; plik zostaje u użytkownika, serwer go nie zapisuje;
-- na pytania o fabułę, świat gry, mechaniki i porady odpowiada opcjonalnie model Gemini (darmowy plan Google AI Studio), tylko gdy użytkownik wpisze w „Ustawieniach” drugi klucz; do Gemini trafia samo pytanie, a pod odpowiedzią jest zastrzeżenie, że to ogólna wiedza modelu (ADR-18);
+- na pytania o fabułę, świat gry, porady, premiery i gry spoza bazy szuka odpowiedzi w internecie i podaje strony z wyszukiwania; gdy to się nie uda, odpowiada opcjonalny model Gemini (jeśli użytkownik wpisze drugi klucz) albo model Groq z ogólnej wiedzy, z zastrzeżeniem pod odpowiedzią (ADR-18, ADR-19);
 - przy „Porozmawiaj z człowiekiem” (za zgodą rozmówcy) wysyła zgłoszenie e-mailem do zespołu ze skrzynki zapisanej w sekretach Streamlit (`[smtp]`: serwer, port, użytkownik, hasło aplikacji; wzór w `wysylka.py`). Bez tych sekretów aplikacja nic nie wysyła, tylko otwiera program pocztowy użytkownika z gotową wiadomością (link `mailto:`);
 - pozwala pobrać listę gier z „półki” jako plik .txt;
 - pokazuje okładki gier, które przeglądarka ładuje ze sklepu Steam, i link do strony gry.

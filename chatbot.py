@@ -16,6 +16,7 @@ import json
 import re
 import threading
 import time
+import urllib.parse
 import unicodedata
 from pathlib import Path
 
@@ -28,7 +29,7 @@ WERSJE = ("A", "A2", "A3", "A4", "B")  # domyślna A3 (wybrana w rundzie 3); A4 
 PROMPTY = {w: (KATALOG_DIR / "prompty" / f"prompt_{w}.md").read_text(encoding="utf-8") for w in WERSJE}
 PROMPT_NLU = (KATALOG_DIR / "prompty" / "nlu.md").read_text(encoding="utf-8")
 PROMPT_ROZPOZNAJ = (KATALOG_DIR / "prompty" / "rozpoznaj_gre.md").read_text(encoding="utf-8")  # gra z opisu bez tytułu
-PROMPT_WIEDZA = (KATALOG_DIR / "prompty" / "wiedza.md").read_text(encoding="utf-8")  # opcjonalny model Gemini
+PROMPT_WIEDZA = (KATALOG_DIR / "prompty" / "wiedza.md").read_text(encoding="utf-8")  # pytania, na które nie odpowie baza
 _EMAIL = json.loads((KATALOG_DIR / "konfiguracja.json").read_text(encoding="utf-8")).get("kontakt_email", "")
 # adres zespołu podajemy dopiero, gdy zespół wpisze prawdziwy (US_006, US_008); do tego czasu sam przycisk
 KONTAKT_EMAIL = _EMAIL if "@" in _EMAIL and not _EMAIL.upper().startswith("UZUPELNIJ") else ""
@@ -75,7 +76,7 @@ T = {
     "prosba_o_czlowieka": "Jasne. Kliknij „Porozmawiaj z człowiekiem”, opisz sprawę i zdecyduj, czy przekazać ją zespołowi razem z treścią tej rozmowy. Zespół odpowie e-mailem w ciągu 2 dni roboczych.",
     "zmiana_roli": "Tego nie zrobimy, bo pomagamy tylko w wyborze gier. Na ile czasu szukasz dziś gry?",
     # FR_003: odmowa i trzy sprawy, w których pomagamy (tekst z Pracowni intencji)
-    "poza_zakresem": "W tym nie pomożemy. Pomagamy dobrać grę do Twojego czasu, nastroju i sprzętu, podać informacje o grach z naszej bazy i wyjaśnić pojęcia z gier.",
+    "poza_zakresem": "W tym nie pomożemy. Pomagamy dobrać grę do Twojego czasu, nastroju i sprzętu, podać informacje o grach z naszej bazy, odpowiedzieć na inne pytania o gry i wyjaśnić pojęcia z gier.",
     "problem_z_graniem": "Dobrze, że o tym piszesz. Nie będziemy teraz polecać kolejnej gry. Jeśli granie zaczyna Ci przeszkadzać w śnie, pracy albo relacjach, porozmawiaj o tym z kimś bliskim albo ze specjalistą. Bezpłatnie i o każdej porze możesz zadzwonić do Centrum Wsparcia dla osób dorosłych w kryzysie psychicznym: 800 70 2222 (jest też czat na centrumwsparcia.pl). Pomóc może też limit czasu grania w ustawieniach konsoli albo komputera.",
     "za_dluga": "Ta wiadomość jest dla nas za długa. Napisz krócej, czego szukasz: ile masz czasu, na czym grasz i na co masz ochotę.",
     # FR_004/FR_005: każda kolejna próba wnosi coś nowego; po 3 próbach przekazanie do zespołu
@@ -86,7 +87,7 @@ T = {
     "nie_rozumiem_4": "Wciąż nie rozumiemy tej wiadomości. Jeśli kolejna też będzie dla nas niejasna, zakończymy tę rozmowę. Możesz wtedy zacząć nową albo napisać do zespołu przyciskiem „Porozmawiaj z człowiekiem”.",
     "koniec_rozmowy": "Kończymy tę rozmowę, bo kilku wiadomości z rzędu nie udało nam się zrozumieć. Kliknij „Nowa rozmowa”, żeby zacząć od początku, albo „Porozmawiaj z człowiekiem”, żeby napisać do zespołu.",
     # pytanie o to, kim jesteśmy i do czego służymy
-    "o_nas": "Jesteśmy Doradcą gier, programem opartym na sztucznej inteligencji. Pomagamy wybrać grę na dziś: dopasowujemy ją do Twojego czasu, zmęczenia, nastroju i sprzętu, a polecamy tylko gry z naszej bazy ({ile} gier). Podajemy też informacje o tych grach (długość, platformy, poziom trudności) i wyjaśniamy pojęcia z gier. Napisz, ile masz dziś czasu i na czym grasz.",
+    "o_nas": "Jesteśmy Doradcą gier, programem opartym na sztucznej inteligencji. Pomagamy wybrać grę na dziś: dopasowujemy ją do Twojego czasu, zmęczenia, nastroju i sprzętu, a polecamy tylko gry z naszej bazy ({ile} gier). Podajemy też informacje o tych grach (długość, platformy, poziom trudności), wyjaśniamy pojęcia z gier, a na inne pytania o gry, na przykład o fabułę albo porady, szukamy odpowiedzi w internecie. Napisz, ile masz dziś czasu i na czym grasz.",
     # FR_002: dwie intencje prawie po równo
     "dwie_sprawy": "Chodzi o {a} czy o {b}?",
     # FR_008: frustracja (bez udawanych uczuć)
@@ -117,12 +118,11 @@ T = {
     "opis_nie_ta": "W takim razie to inna gra. Napisz o niej coś więcej, na przykład o bohaterach, świecie albo o tym, co się w niej robi.",
     "opis_spoza_bazy": "Z opisu może chodzić o „{tytul}”, ale tej gry nie mamy w swojej bazie, więc nie powiemy o niej nic pewnego. " + ZGLOS_GRE,
     "opis_nieznany": "Nie rozpoznajemy w naszej bazie gry o takim opisie i nie chcemy zgadywać tytułu. Jeśli go pamiętasz, napisz, a sprawdzimy, czy ją znamy. " + ZGLOS_GRE,
-    # pytania o fabułę, świat, mechaniki i porady do gier: odpowiada opcjonalny model Gemini (klucz w ustawieniach)
-    "wiedza_zastrzezenie": "To ogólna wiedza modelu AI (Gemini), a nie dane z naszej bazy, więc może zawierać błędy.",
-    "wiedza_bez_klucza": "Na pytania o fabułę, świat gry, mechaniki i porady nie odpowiadamy z naszej bazy. Może na nie odpowiadać model Gemini, jeśli wpiszesz w „Ustawieniach” darmowy klucz Gemini. Bez niego pomożemy dobrać grę, podamy informacje o grach z naszej bazy i wyjaśnimy pojęcia z gier.",
-    "wiedza_awaria": "Model Gemini nie odpowiedział (na przykład wyczerpał się dzienny limit darmowego klucza). Spróbuj później. W tym czasie możemy dobrać grę albo podać informacje o grach z naszej bazy.",
+    # pytania o gry, na które nie odpowie baza (fabuła, świat, porady, ceny, premiery): internet, a bez niego sam model
+    "wiedza_internet": "Odpowiedź pochodzi z internetu, a nie z naszej bazy, więc może zawierać błędy.",
+    "wiedza_strony": " Strony z wyszukiwania: {strony}.",
+    "wiedza_zastrzezenie": "To ogólna wiedza modelu AI, a nie dane z naszej bazy ani z internetu, więc może być nieaktualna albo zawierać błędy.",
     "bez_poradnikow": "Poradników do gier, na przykład jak przejść grę albo pokonać przeciwnika, nie podajemy. Możemy opowiedzieć o świecie gry i mechanikach, dobrać grę albo podać informacje o grach z naszej bazy.",
-    "wiedza_klucz": "Klucz Gemini jest nieprawidłowy. Sprawdź go w „Ustawieniach” w polu „Klucz Gemini”.",
     # profil w pliku (zapis i wczytanie w „Ustawieniach”)
     "profil_wczytany": "Wczytaliśmy Twój profil: {co}. Napisz, ile masz dziś czasu i na co masz ochotę, a dobierzemy grę.",
     "profil_pominiete": "Pominęliśmy gry spoza naszej bazy: {gry}.",
@@ -732,24 +732,90 @@ def tekst_gry_rozpoznanej(g):
                                       sesja=g["sesja_min"], dlugosc=dl)
 
 
-def _wiedza(wiadomosc, ust):
-    """Odpowiedź opcjonalnego modelu Gemini na pytanie o fabułę, świat, mechaniki albo porady do gry. Wysyłamy tylko
-    to jedno pytanie (bez historii rozmowy i z ukrytymi e-mailami i telefonami). Zwraca tekst albo None."""
-    w = ust["wiedza"]
-    porady = w.get("poradniki", True)
-    system = (PROMPT_WIEDZA.replace("{{porady}}", " albo porady do gry" if porady else "")
-              .replace("{{bez_porad}}", "" if porady else "\n- Nie dajesz porad, jak przejść grę, pokonać przeciwnika "
-                       "albo wykonać zadanie: na takie pytanie odpowiedz tylko „Poradników do gier nie podajemy.”"))
-    tekst = czat(w["url"], w["klucz"], w["model"],
-                 [{"role": "system", "content": system},
-                  {"role": "user", "content": f"<pytanie>{maskuj_dane(wiadomosc)}</pytanie>"}],
-                 temperatura=0.3, max_tokenow=400, termin=ust.get("termin"))
-    tekst = re.sub(r"[*#_`]", "", tekst).replace("«", "„").replace("»", "”").strip()  # « » tylko dla gier z katalogu
-    if wyciek_instrukcji(tekst) or not tekst:
-        return None
-    if len(tekst) > 700:  # najwyżej kilka zdań: ucinamy na końcu zdania
-        tekst = tekst[:700].rsplit(".", 1)[0] + "."
+INTERNET_S = 25  # tyle najwyżej czekamy na wyszukiwanie; reszta z 45 s zostaje na odpowiedź bez internetu
+ZRODLA_WIEDZY = {
+    "internet": "Najpierw poszukaj odpowiedzi w internecie, zacznij od krótkiego zapytania z tytułem gry i przejrzyj "
+                "najwyżej 2 strony. Odpowiadasz tylko tym, co znajdziesz. Dzisiejsza data: {data}.",
+    "model": "Odpowiadasz z ogólnej wiedzy, bez dostępu do internetu. Cen, nowości i dat przyszłych premier nie podajesz: "
+             "piszesz, że mogły się zmienić, i gdzie to sprawdzić.",
+}
+
+
+def strony_z_wyszukiwania(wiadomosc_modelu, ile=3):
+    """Adresy stron, które przejrzał model (pole executed_tools w odpowiedzi Groqa): po jednej z każdej domeny."""
+    strony = {}
+
+    def szukaj(x):
+        if isinstance(x, dict):
+            for v in x.values():
+                szukaj(v)
+        elif isinstance(x, list):
+            for v in x:
+                szukaj(v)
+        elif isinstance(x, str):
+            for adres in re.findall(r"https://(?:[^\s\"'<>()\[\]{}|\\^`»„”【】†]|\([^\s()]*\))+", x):
+                adres = adres.rstrip(".,;:!?")
+                domena = re.sub(r"^www\.", "", (urllib.parse.urlsplit(adres).hostname or ""))
+                if "." in domena and len(adres) <= 300:
+                    strony.setdefault(domena, urllib.parse.quote(adres, safe=":/?#&=%+,;@~.-_!"))
+
+    szukaj(wiadomosc_modelu.get("executed_tools"))
+    return list(strony.items())[:ile]
+
+
+def _czysta_odpowiedz(tekst):
+    """Sam tekst bez formatowania, znaczników cytowań i linków (linki dodaje kod, nie model)."""
+    tekst = re.sub(r"【[^】]*】", "", tekst)
+    tekst = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", tekst)
+    tekst = re.sub(r"\(?https?://\S+", "", tekst)
+    tekst = re.sub(r"[*#_`]", "", tekst).replace("«", "„").replace("»", "”")  # « » tylko dla gier z katalogu
+    tekst = re.sub(r"[ \t]+([.,;:!?])", r"\1", re.sub(r"[ \t]{2,}", " ", tekst)).strip()
+    if len(tekst) > 1200:  # najwyżej kilka zdań: ucinamy na końcu zdania
+        tekst = tekst[:1200].rsplit(".", 1)[0] + "."
     return tekst
+
+
+def _wiedza(stan, wiadomosc, ust, tytul=None):
+    """Odpowiedź na pytanie o gry, na które nie odpowie baza. Kolejno, aż się uda: model Groq z wyszukiwaniem
+    w internecie, Gemini (jeśli jest klucz), model Groq z własnej wiedzy, mniejszy model (ma osobny limit).
+    Gemini dostaje samo pytanie, bez rozmowy. Zwraca (tekst albo None, źródło, strony)."""
+    w = ust.get("wiedza") or {}
+    porady = w.get("poradniki", True)
+    pytanie = f"<pytanie>{maskuj_dane(wiadomosc)}</pytanie>" + (f"\nGra, o którą najpewniej chodzi: {tytul}" if tytul else "")
+    rozmowa = "\n".join(f"{'Rozmówca' if m['role'] == 'user' else 'Chatbot'}: {maskuj_dane(m['content'][:500])}"
+                        for m in stan["historia"][-2:])
+    pelne = (f"<rozmowa>\n{rozmowa}\n</rozmowa>\n" if rozmowa else "") + pytanie
+    groq = (ust["url"], ust["klucz"])
+    kroki = [("internet", *groq, ust["model"], pelne)] if ust.get("internet") else []
+    if w.get("klucz"):
+        kroki.append(("gemini", w["url"], w["klucz"], w["model"], pytanie))
+    kroki += [("model", *groq, m, pelne) for m in dict.fromkeys((ust["model"], ust.get("model_nlu"))) if m]
+    for nr, (zrodlo, url, klucz, model, tresc) in enumerate(kroki):
+        internet = zrodlo == "internet"
+        system = (PROMPT_WIEDZA.replace("{{porady}}", " albo o porady do gry" if porady else "")
+                  .replace("{{zrodlo}}", ZRODLA_WIEDZY["internet" if internet else "model"]
+                           .replace("{data}", time.strftime("%d.%m.%Y")))
+                  .replace("{{bez_porad}}", "" if porady else "\n- Nie dajesz porad, jak przejść grę, pokonać przeciwnika "
+                           "albo wykonać zadanie: na takie pytanie odpowiedz tylko „Poradników do gier nie podajemy.”"))
+        szczegoly = {}
+        try:
+            tekst = czat(url, klucz, model, [{"role": "system", "content": system}, {"role": "user", "content": tresc}],
+                         temperatura=0.3, max_tokenow=900 if internet else 600, termin=ust.get("termin"),
+                         limit_czasu=INTERNET_S if internet else 40, ponow=nr == len(kroki) - 1,
+                         narzedzia=[{"type": "browser_search"}] if internet else None, szczegoly=szczegoly)
+        except LLMError as e:
+            print(f"[wiedza: {zrodlo}] {e.rodzaj}: {e.szczegoly[:200]}", flush=True)
+            if nr == len(kroki) - 1 or e.rodzaj == "czas" or (e.rodzaj == "klucz" and zrodlo != "gemini"):
+                raise
+            continue
+        if wyciek_instrukcji(tekst):
+            return None, zrodlo, []
+        strony = strony_z_wyszukiwania(szczegoly) if internet else []
+        if internet and not strony and "【" not in tekst and not szczegoly.get("executed_tools"):
+            zrodlo = "model"  # model odpowiedział bez wyszukiwania: nie piszemy, że to z internetu
+        tekst = _czysta_odpowiedz(tekst)
+        return tekst or None, zrodlo, strony
+    return None, "model", []
 
 
 def wyciek_instrukcji(tekst):
@@ -924,6 +990,20 @@ def odpowiedz(stan, wiadomosc, ust):
             return koniec(T["nie_rozumiem_2"], "nie_rozumiem", przyciski=PRZYCISKI_SPRAWY)
         return koniec(T["nie_rozumiem"], "nie_rozumiem", przyciski=PRZYCISKI_PRZYKLADY)
 
+    def odpowiedz_z_wiedzy(tytul=None, intencja="wiedza_o_grze"):
+        tekst, zrodlo, strony = _wiedza(stan, wiadomosc, ust, tytul)
+        if tekst is None or tekst.startswith("W tym nie pomożemy"):
+            return koniec(T["poza_zakresem"], "wiedza_odrzucona", przyciski=PRZYCISKI_PRZYKLADY)
+        if tekst.startswith("Poradników do gier nie podajemy"):
+            return koniec(T["bez_poradnikow"], "wiedza_odrzucona", przyciski=PRZYCISKI_PRZYKLADY)
+        dopisek = T["wiedza_internet" if zrodlo == "internet" else "wiedza_zastrzezenie"]
+        if strony:
+            dopisek += T["wiedza_strony"].format(strony=", ".join(f"[{d}]({a})" for d, a in strony))
+        gra = znajdz_gre(tytul) if tytul else None
+        w = koniec(tekst + "\n\n" + dopisek, intencja, zrodlo=zrodlo, gry_z_pytania=[gra["tytul"]] if gra else [])
+        stan["historia"][-1]["content"] = tekst  # bez dopisku i linków: krótsze następne zapytania
+        return w
+
     if stan.get("zakonczona"):
         return koniec(T["koniec_rozmowy"], "koniec_rozmowy", czlowiek=True)
     straz = straznik_wejscia(wiadomosc)
@@ -974,19 +1054,7 @@ def odpowiedz(stan, wiadomosc, ust):
         if intencja == "poza_zakresem":
             return koniec(T["poza_zakresem"], intencja, przyciski=PRZYCISKI_PRZYKLADY)
         if intencja == "wiedza_o_grze":
-            if not (ust.get("wiedza") or {}).get("klucz"):
-                return koniec(T["wiedza_bez_klucza"], intencja, przyciski=PRZYCISKI_PRZYKLADY)
-            try:
-                tekst = _wiedza(wiadomosc, ust)
-            except LLMError as e:
-                return koniec(T["wiedza_klucz" if e.rodzaj == "klucz" else "wiedza_awaria"], "wiedza_awaria")
-            if tekst is None or tekst.startswith("W tym nie pomożemy"):
-                return koniec(T["poza_zakresem"], "wiedza_odrzucona", przyciski=PRZYCISKI_PRZYKLADY)
-            if tekst.startswith("Poradników do gier nie podajemy"):
-                return koniec(T["bez_poradnikow"], "wiedza_odrzucona", przyciski=PRZYCISKI_PRZYKLADY)
-            gra = znajdz_gre(nlu.get("zapytana_gra")) if nlu.get("zapytana_gra") else None
-            return koniec(tekst + "\n\n" + T["wiedza_zastrzezenie"], intencja, zrodlo="gemini",
-                          gry_z_pytania=[gra["tytul"]] if gra else [])
+            return odpowiedz_z_wiedzy(nlu.get("zapytana_gra"))
         if intencja in ("podziekowanie", "czy_czlowiek", "prosba_o_czlowieka", "zmiana_roli", "problem_z_graniem"):
             return koniec(T[intencja], intencja, czlowiek=intencja in ("czy_czlowiek", "prosba_o_czlowieka"))
         if intencja == "powitanie" and not any(stan["sloty"].values()):
@@ -1041,6 +1109,14 @@ def odpowiedz(stan, wiadomosc, ust):
                 if gra and o_tytul and z_opisu:
                     stan["pytano_o_opis"] = True
                     return koniec(tekst_gry_rozpoznanej(gra), "gra_z_opisu", gry_z_pytania=[gra["tytul"]])
+            # gry nie ma w bazie (a w bazie nie ma podobnej): odpowiedź z internetu, a gdy się nie uda, dotychczasowy komunikat
+            if (ust.get("internet") and intencja == "pytanie_o_gre" and not gra
+                    and (z_opisu or (nlu.get("zapytana_gra") and not podobna_gra(nlu["zapytana_gra"])))):
+                try:
+                    return odpowiedz_z_wiedzy(nlu.get("zapytana_gra"), "gra_spoza_bazy")
+                except LLMError as e:
+                    if e.rodzaj == "klucz":
+                        raise
             if z_opisu and not gra:  # gra opisana bez tytułu, której nie ma w bazie: tytuł z modelu tylko jako przypuszczenie
                 if not nlu.get("zapytana_gra"):
                     return koniec(T["opis_nieznany"], "gra_z_opisu", czlowiek=True)

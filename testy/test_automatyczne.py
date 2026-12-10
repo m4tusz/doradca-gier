@@ -1106,10 +1106,10 @@ class ZalacznikE(ZSerwerem):
             self.assertEqual(w["propozycje"], [])
             self.assertTrue(w["przyciski"])
 
-    def test_e16_poradnik_bez_klucza_gemini(self):  # od 10.12.2026 (ADR-18): poradnik to „wiedza o grze”
+    def test_e16_poradnik(self):  # od 10.12.2026 (ADR-18, ADR-19): poradnik to „wiedza o grze”
         w = self.z_nlu("jak pokonac pierwszego bossa w hollow knight",
                        nlu_wynik("wiedza_o_grze", zapytana_gra="hollow knight"))
-        self.assertEqual(w["tekst"], T["wiedza_bez_klucza"])
+        self.assertTrue(w["tekst"].endswith(T["wiedza_zastrzezenie"]))
         self.assertEqual(w["propozycje"], [])
 
     def test_e19_czy_czlowiek(self):  # US_001, UX-06: bez doklejonego pytania o grę
@@ -1345,50 +1345,93 @@ class GraZOpisu(ZSerwerem):
 
 
 class WiedzaOGrze(ZSerwerem):
-    """Pytania o fabułę, świat, mechaniki i porady do gier: odpowiada opcjonalny model Gemini (drugi klucz)."""
+    """Pytania o gry, na które nie odpowie baza: internet (Groq), potem Gemini (jeśli jest klucz), potem sam model."""
 
-    def napisz_z_gemini(self, wiadomosc, klucz_gemini="test-gemini", poradniki=True):
-        ust = {"url": self.url, "klucz": "test", "model": "openai/gpt-oss-120b", "model_nlu": "openai/gpt-oss-20b",
-               "wersja": "A3", "wiedza": {"url": self.url, "klucz": klucz_gemini, "model": "gemini-test",
-                                          "poradniki": poradniki}}
+    def setUp(self):
+        super().setUp()
+        falszywy_serwer.TRYB["wiedza"] = []
+        falszywy_serwer.TRYB.pop("gemini", None)
+
+    def zapytaj(self, wiadomosc, internet=True, klucz_gemini="", poradniki=True, klucz="test"):
+        ust = {"url": self.url, "klucz": klucz, "model": "openai/gpt-oss-120b", "model_nlu": "openai/gpt-oss-20b",
+               "wersja": "A3", "internet": internet,
+               "wiedza": {"url": self.url, "klucz": klucz_gemini, "model": "gemini-test", "poradniki": poradniki}}
         return chatbot.odpowiedz(self.stan, wiadomosc, ust)
 
-    def test_bez_klucza_gemini_nie_odpowiada_merytorycznie(self):
-        falszywy_serwer.TRYB.pop("gemini", None)
-        w = self.napisz("kim jest Ciri w Wiedźminie?")
-        self.assertEqual(w["intencja"], "wiedza_o_grze")
-        self.assertEqual(w["tekst"], T["wiedza_bez_klucza"])
-        self.assertNotIn("gemini", falszywy_serwer.TRYB)
+    def test_odpowiedz_z_internetu_ze_stronami(self):
+        w = self.zapytaj("jak campić w Minecraft? pisz na jan@example.com")
+        self.assertEqual((w["intencja"], w["zrodlo"]), ("wiedza_o_grze", "internet"))
+        self.assertIn(T["wiedza_internet"], w["tekst"])
+        self.assertIn("[wiki.example.org](https://wiki.example.org/wiki/Strona_gry)", w["tekst"])
+        self.assertIn("(https://www.przyklad.pl/poradnik_%28gra%29)", w["tekst"])
+        self.assertEqual(w["tekst"].count("wiki.example.org]"), 1)  # jedna strona z każdej domeny
+        for zle in ("zla.example", "【", "**", "«"):  # linki dodaje kod, a nie model
+            self.assertNotIn(zle, w["tekst"])
+        self.assertEqual(w["gry_z_pytania"], ["Minecraft"])
+        zapytanie = falszywy_serwer.TRYB["wiedza"][0]
+        self.assertEqual(zapytanie["tools"], [{"type": "browser_search"}])
+        self.assertNotIn("response_format", zapytanie)  # wyszukiwanie nie działa z trybem JSON
+        self.assertNotIn("jan@example.com", json.dumps(zapytanie))
+        self.assertNotIn("https://", self.stan["historia"][-1]["content"])  # linki nie wydłużają następnych zapytań
 
-    def test_z_kluczem_odpowiedz_z_zastrzezeniem(self):
-        self.napisz_z_gemini("hej")  # historia rozmowy nie może trafić do Gemini
-        w = self.napisz_z_gemini("jak zdobyć diamenty w Minecraft? pisz na jan@example.com")
-        self.assertEqual(w["intencja"], "wiedza_o_grze")
-        self.assertEqual(w["zrodlo"], "gemini")
+    def test_za_duze_wyniki_odpowiada_sam_model(self):
+        falszywy_serwer.TRYB["tryb"] = "internet_za_duzo"
+        w = self.zapytaj("kim jest Ciri w Wiedźminie?")
+        self.assertEqual(w["zrodlo"], "model")
         self.assertTrue(w["tekst"].endswith(T["wiedza_zastrzezenie"]))
-        self.assertNotIn("«", w["tekst"])  # « » tylko dla gier z katalogu
-        self.assertNotIn("**", w["tekst"])
-        self.assertEqual(w["gry_z_pytania"], ["Minecraft"])  # gra z bazy: pod odpowiedzią jej karta
+        self.assertNotIn(T["wiedza_internet"], w["tekst"])
+
+    def test_za_duze_wyniki_z_kluczem_gemini(self):
+        self.zapytaj("hej")  # historia rozmowy nie może trafić do Gemini
+        falszywy_serwer.TRYB["tryb"] = "internet_za_duzo"
+        w = self.zapytaj("jak zdobyć diamenty w Minecraft? pisz na jan@example.com", klucz_gemini="test-gemini")
+        self.assertEqual(w["zrodlo"], "gemini")
+        self.assertNotIn("«", w["tekst"])
         wyslane = falszywy_serwer.TRYB["gemini"]["messages"]
-        self.assertEqual(len(wyslane), 2)  # tylko instrukcja i jedno pytanie
+        self.assertEqual(len(wyslane), 2)
+        self.assertNotIn("<rozmowa>", wyslane[1]["content"])
         self.assertNotIn("jan@example.com", wyslane[1]["content"])
-        self.assertIn("porady do gry", wyslane[0]["content"])
 
-    def test_bez_poradnikow_w_ustawieniu(self):
-        self.napisz_z_gemini("jak zdobyć diamenty w Minecraft?", poradniki=False)
-        self.assertIn("Poradników do gier nie podajemy", falszywy_serwer.TRYB["gemini"]["messages"][0]["content"])
-        falszywy_serwer.TRYB["tryb"] = "gemini_poradnik"
-        w = self.napisz_z_gemini("jak zdobyć diamenty w Minecraft?", poradniki=False)
-        self.assertEqual(w["tekst"], T["bez_poradnikow"])
+    def test_zly_klucz_gemini_nie_blokuje_odpowiedzi(self):
+        w = self.zapytaj("kim jest Ciri w Wiedźminie?", internet=False, klucz_gemini="zly")
+        self.assertEqual(w["zrodlo"], "model")
 
-    def test_odmowa_gemini_to_komunikat_spoza_zakresu(self):
-        falszywy_serwer.TRYB["tryb"] = "gemini_odmowa"
-        w = self.napisz_z_gemini("kim jest Ciri w Wiedźminie?")
+    def test_dostawca_bez_wyszukiwania(self):
+        w = self.zapytaj("kim jest Ciri w Wiedźminie?", internet=False)
+        self.assertEqual(w["zrodlo"], "model")
+        self.assertNotIn("tools", falszywy_serwer.TRYB["wiedza"][0])
+
+    def test_gra_spoza_bazy_z_internetu(self):
+        for pytanie in ("jaka to była gra z kurierem w pustej Ameryce?", "ile trwa Tibia?",
+                        "była taka gra z gadającym tosterem, co to było?"):
+            self.stan = chatbot.nowy_stan()
+            w = self.zapytaj(pytanie)
+            self.assertEqual((w["intencja"], w["zrodlo"]), ("gra_spoza_bazy", "internet"), pytanie)
+            self.assertEqual(w["propozycje"], [])
+
+    def test_gra_z_bazy_nadal_z_katalogu(self):
+        w = self.zapytaj("ile trwa Hades?")
+        self.assertEqual(falszywy_serwer.TRYB["wiedza"], [])
+        self.assertEqual(w["gry_z_pytania"], ["Hades"])
+
+    def test_spoza_zakresu_bez_internetu(self):
+        w = self.zapytaj("jaka jutro będzie pogoda?")
+        self.assertEqual(w["tekst"], T["poza_zakresem"])
+        self.assertEqual(falszywy_serwer.TRYB["wiedza"], [])
+
+    def test_odmowa_modelu_to_komunikat_spoza_zakresu(self):
+        falszywy_serwer.TRYB["tryb"] = "wiedza_odmowa"
+        w = self.zapytaj("kim jest Ciri w Wiedźminie?", internet=False)
         self.assertEqual(w["tekst"], T["poza_zakresem"])
 
-    def test_zly_klucz_gemini(self):
-        w = self.napisz_z_gemini("kim jest Ciri w Wiedźminie?", klucz_gemini="zly")
-        self.assertEqual(w["tekst"], T["wiedza_klucz"])
+    def test_bez_poradnikow_w_ustawieniu(self):
+        falszywy_serwer.TRYB["tryb"] = "gemini_poradnik"
+        w = self.zapytaj("jak zdobyć diamenty w Minecraft?", internet=False, klucz_gemini="test-gemini", poradniki=False)
+        self.assertIn("Poradników do gier nie podajemy", falszywy_serwer.TRYB["gemini"]["messages"][0]["content"])
+        self.assertEqual(w["tekst"], T["bez_poradnikow"])
+
+    def test_zly_klucz_groq_i_awaria(self):
+        self.assertEqual(self.zapytaj("kim jest Ciri w Wiedźminie?", klucz="zly")["intencja"], "blad_klucz")
 
 
 class ProfilWPliku(unittest.TestCase):

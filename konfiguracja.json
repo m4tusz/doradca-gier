@@ -6,6 +6,7 @@
    "url": "https://api.groq.com/openai/v1",
    "model": "openai/gpt-oss-120b",
    "model_nlu": "openai/gpt-oss-20b",
+   "internet": true,
    "klucz_url": "https://console.groq.com/keys"
   },
   "openrouter": {

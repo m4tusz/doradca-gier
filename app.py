@@ -90,7 +90,7 @@ if "stan" not in st.session_state:
 ss = st.session_state
 # ustawienia trzymamy poza widżetami, bo Streamlit kasuje stan widżetów z zamkniętego okna
 KLUCZ_LOKALNY = llm.klucz_lokalny(KATALOG / ".env")  # na serwerze nie ma ani .env, ani zmiennej: pusty
-WIEDZA = KONFIG.get("wiedza", {})  # opcjonalny drugi model (Gemini) do pytań o fabułę, świat, mechaniki i porady
+WIEDZA = KONFIG.get("wiedza", {})  # opcjonalny zapasowy model (Gemini) do pytań, na które nie odpowie baza
 USTAWIENIA_DOMYSLNE = {"klucz": KLUCZ_LOKALNY, "dostawca": KONFIG["domyslny_dostawca"],
                        "model": DOSTAWCY[KONFIG["domyslny_dostawca"]].get("model", ""), "wersja": "A3",
                        "klucz_gemini": "", "model_gemini": WIEDZA.get("model", "")}
@@ -512,11 +512,12 @@ def okno_ustawien():
             if WIEDZA:
                 st.text_input("Model Gemini", key="_ust_model_gemini", on_change=_zapamietaj, args=("model_gemini",))
         if WIEDZA:
-            st.markdown("**Opcjonalnie: klucz Gemini do pytań o fabułę, świat gry i porady**")
+            st.markdown("**Opcjonalnie: zapasowy klucz Gemini**")
             st.text_input("Klucz Gemini", type="password", key="_ust_klucz_gemini", placeholder="opcjonalny, np. AIza…",
                           autocomplete="off", on_change=_zapamietaj, args=("klucz_gemini",))
-            st.caption(f"Bez niego chatbot działa normalnie, tylko nie odpowiada na pytania o fabułę, postacie, świat gry, "
-                       "mechaniki i poradniki. "
+            st.caption("Nie jest potrzebny. Na pytania o fabułę, świat gry, porady albo premiery chatbot szuka odpowiedzi "
+                       "w internecie na kluczu Groq. Gdy to się nie uda (na przykład przez limit), odpowie Gemini, "
+                       "a bez klucza Gemini model Groq z własnej wiedzy. "
                        f"[Weź darmowy klucz Gemini]({WIEDZA.get('klucz_url', '#')}) w Google AI Studio, bez karty "
                        "i bez włączania płatności. Zaloguj się prywatnym kontem Google: konta uczelniane i firmowe "
                        "często mają AI Studio wyłączone. Na darmowym planie Google może wykorzystywać treść pytań do "
@@ -557,7 +558,9 @@ def okno_ustawien():
             "- Nie podawaj danych osobowych (imienia i nazwiska, adresu, telefonu).\n"
             "- Treść rozmowy trafia do dostawcy modelu (Groq) i do serwera aplikacji. "
             "Oba mogą działać poza Unią Europejską.\n"
-            "- Jeśli wpiszesz klucz Gemini, pytania o fabułę, świat gry i porady trafiają też do Google (Gemini), "
+            "- Gdy pytasz o coś, czego nie ma w naszej bazie gier (na przykład o fabułę albo porady), Groq szuka odpowiedzi "
+            "w internecie przez wyszukiwarkę Exa. E-maile i numery telefonów w pytaniu ukrywamy.\n"
+            "- Jeśli wpiszesz klucz Gemini, takie pytania mogą trafić też do Google (Gemini), "
             "bez reszty rozmowy i z ukrytymi e-mailami i numerami telefonów. Na darmowym planie Google może "
             "wykorzystywać je do ulepszania swoich usług.\n"
             "- Klucz API jest tylko w pamięci tej sesji i nie trafia do logów.\n"
@@ -699,7 +702,7 @@ OGLOSZENIE_JS = """<script>
 # jego tekst: Streamlit przy każdej odpowiedzi tworzy swoje elementy od nowa, a VoiceOver nie czyta regionu, który pojawia się
 # razem z treścią (test 9.12.2026). Dlatego region zakładamy raz w dokumencie strony i podmieniamy w nim tekst.
 ostatni_bot = next((w["tekst"] for w in reversed(ss.wiadomosci) if w["rola"] == "assistant"), "")
-components.html(OGLOSZENIE_JS.replace("__TEKST__", json.dumps("Doradca gier: " + ostatni_bot).replace("</", "<\\/")),
+components.html(OGLOSZENIE_JS.replace("__TEKST__", json.dumps("Doradca gier: " + re.sub(r"\[([^\]]+)\]\(https://[^)]*\)", r"\1", ostatni_bot)).replace("</", "<\\/")),
                 height=0)
 
 st.caption("Rozmawiasz z programem opartym na sztucznej inteligencji. Nie podawaj danych osobowych.")
@@ -718,6 +721,7 @@ if wiadomosc and gotowy:
             st.markdown(formatuj(wiadomosc, pogrub=False))
     ust = {"url": os.environ.get("DORADCA_API_URL", dostawca["url"]), "klucz": klucz, "model": model,
            "model_nlu": dostawca.get("model_nlu", ""), "wersja": wersja if wersja in chatbot.WERSJE else "A3",
+           "internet": bool(dostawca.get("internet")) and model.startswith("openai/gpt-oss"),
            "wiedza": {"url": _url_gemini(), "klucz": ss.ust_klucz_gemini, "model": ss.ust_model_gemini.strip(),
                       "poradniki": WIEDZA.get("poradniki", True)} if WIEDZA else None}
     start = time.monotonic()
