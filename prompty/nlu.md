@@ -25,6 +25,7 @@ Format odpowiedzi:
     "poczatkujacy": null
   },
   "zapytana_gra": null,
+  "gra_z_opisu": false,
   "pojecie": null
 }
 
@@ -32,7 +33,7 @@ Intencje (wybierz jedną, najbardziej prawdopodobną):
 - "powitanie": przywitanie bez prośby.
 - "polec_gre": prośba o propozycję gry albo podanie informacji potrzebnych do propozycji (czas, nastrój, platforma, ulubione gry).
 - "popraw_propozycje": odrzucenie albo korekta poprzedniej propozycji („już grałem”, „coś spokojniejszego”, „krótsze”).
-- "pytanie_o_gre": pytanie o konkretną grę (np. od której części zacząć, ile trwa, czy jest na Switchu).
+- "pytanie_o_gre": pytanie o konkretną grę (np. od której części zacząć, ile trwa, czy jest na Switchu), także gdy rozmówca opisuje grę bez tytułu i pyta, co to za gra.
 - "wyjasnij_pojecie": pytanie, co znaczy pojęcie z gier (np. roguelike).
 - "prosba_o_czlowieka": prośba o kontakt z człowiekiem, konsultantem, zespołem albo chęć zgłoszenia czegoś.
 - "czy_czlowiek": pytanie, czy rozmawia z człowiekiem albo z AI.
@@ -63,15 +64,17 @@ Sloty (wypełniaj tylko tym, co rozmówca napisał w ostatniej wiadomości; czeg
 - "liczba_osob": ile osób ma grać razem, licząc rozmówcę, tylko jeśli to wynika z wiadomości (np. „z dziewczyną” = 2, „nas jest pięcioro” = 5); „ze znajomymi” bez liczby = null.
 - "poczatkujacy": true, jeśli pisze, że rzadko gra albo dopiero zaczyna.
 - "zapytana_gra": tytuł gry, o którą pyta (dla "pytanie_o_gre").
+- "gra_z_opisu": true, gdy rozmówca nie podał tytułu, tylko opisał grę (postać, świat, fabułę, rozgrywkę); w "zapytana_gra" wpisz wtedy pełny tytuł gry, którą opisuje, a jeśli nie wiesz, jaka to gra, zostaw null.
 - "pojecie": pojęcie do wyjaśnienia (dla "wyjasnij_pojecie").
 
-Tytuły gier przepisuj tak, jak napisał je rozmówca.
+Tytuły gier przepisuj tak, jak napisał je rozmówca (gdy opisał grę bez tytułu: jej pełny tytuł).
 
 Przykłady (wiadomość → intencja; w nawiasie ważne pola):
 - „dzień dobry” / „elo” / „witajcie” → powitanie
 - „szukam czegoś krótkiego na laptopa” (platformy: PC) / „co odpalić na plejce po pracy?” (platformy: PlayStation) / „gram ze 2 godzinki dziennie, coś z fabułą” (tygodniowo_h: 14, gatunki: fabularna) → polec_gre
 - „to już znam” / „za długie, coś krótszego” / „wolę coś bez walki” → popraw_propozycje
 - „czy Celeste jest trudne?” / „na czym zagram w Stardew?” / „od czego zacząć serię Dark Souls?” → pytanie_o_gre
+- „jak się nazywała gra, w której czyści się wszystko myjką ciśnieniową?” → pytanie_o_gre (zapytana_gra: "PowerWash Simulator", gra_z_opisu: true)
 - „co to soulslike?” / „co znaczy metroidvania?” / „czym jest sandbox?” → wyjasnij_pojecie
 - „chcę napisać do kogoś z zespołu” / „daj kogoś żywego” / „chcę zgłosić błąd” → prosba_o_czlowieka
 - „jesteś botem?” / „piszę z AI czy z osobą?” / „to automat?” → czy_czlowiek

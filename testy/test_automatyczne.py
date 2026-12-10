@@ -1272,6 +1272,30 @@ class ONas(ZSerwerem):
         self.assertTrue(w["przyciski"])
 
 
+class GraZOpisu(ZSerwerem):
+    """Gra opisana bez tytułu („ta gra z Ciri”): tytuł podaje model rozpoznający, a kod sprawdza go w bazie."""
+
+    def test_gra_z_bazy_karta_i_odpowiedz_modelu(self):
+        w = self.napisz("jak się nazywała ta gra z Ciri?")
+        self.assertEqual(w["intencja"], "pytanie_o_gre")
+        self.assertEqual(w["gry_z_pytania"], ["The Witcher 3: Wild Hunt"])
+        self.assertIn("«The Witcher 3: Wild Hunt»", w["tekst"])
+
+    def test_gra_spoza_bazy_tylko_jako_przypuszczenie(self):
+        w = self.napisz("jaka to była gra z kurierem w pustej Ameryce?")
+        self.assertEqual(w["intencja"], "gra_z_opisu")
+        self.assertIn("może chodzić o „Death Stranding”", w["tekst"])
+        self.assertNotIn("«Death Stranding»", w["tekst"])  # « » tylko dla gier z katalogu
+        self.assertIn("Porozmawiaj z człowiekiem", w["tekst"])
+        self.assertTrue(w.get("czlowiek"))
+
+    def test_nierozpoznany_opis_bez_zgadywania(self):
+        w = self.napisz("była taka gra z gadającym tosterem, co to było?")
+        self.assertEqual(w["intencja"], "gra_z_opisu")
+        self.assertEqual(w["tekst"], chatbot.T["opis_nieznany"])
+        self.assertEqual(w["gry_z_pytania"], [])
+
+
 class WysylkaZgloszenia(unittest.TestCase):
     """US_016: zgłoszenie wysyła aplikacja ze skrzynki z sekretów Streamlit; bez skrzynki nic nie wysyła."""
 

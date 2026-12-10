@@ -63,6 +63,12 @@ def nlu(wiadomosc):
         wynik["intencja"] = "problem_z_graniem"
     elif re.search(r"co to (jest|znaczy)|co znaczy", w):
         wynik["intencja"], wynik["pojecie"] = "wyjasnij_pojecie", w.split()[-1].strip("?")
+    elif "gra z ciri" in w:  # gra opisana bez tytułu, która jest w bazie
+        wynik.update(intencja="pytanie_o_gre", zapytana_gra="The Witcher 3: Wild Hunt", gra_z_opisu=True)
+    elif "gra z kurierem" in w:  # opis gry spoza bazy
+        wynik.update(intencja="pytanie_o_gre", zapytana_gra="Death Stranding", gra_z_opisu=True)
+    elif "gra z gadającym tosterem" in w:  # opis, którego model nie rozpoznał
+        wynik.update(intencja="pytanie_o_gre", zapytana_gra=None, gra_z_opisu=True)
     elif m := re.search(r"ile trwa (.+?)\??$", w):
         wynik["intencja"], wynik["zapytana_gra"] = "pytanie_o_gre", m.group(1)
     elif re.fullmatch(r"(cześć|hej|siema|dzień dobry)[!. ]*", w):

@@ -109,6 +109,9 @@ T = {
     "posiadane_nie_pasuja": "Żadna z gier, które już masz, nie pasuje dziś do Twojego czasu i nastroju, więc polecamy coś nowego.",
     # US_011, negatywny: „nie to” przy kilku propozycjach
     "ktora_odrzucic": "Której propozycji to dotyczy? Kliknij grę, której nie chcesz, albo napisz, że żadna nie pasuje.",
+    # gra opisana bez tytułu: model rozpoznający podał tytuł spoza bazy albo nie rozpoznał gry
+    "opis_spoza_bazy": "Z opisu może chodzić o „{tytul}”, ale tej gry nie mamy w swojej bazie, więc nie powiemy o niej nic pewnego. " + ZGLOS_GRE,
+    "opis_nieznany": "Nie rozpoznajemy w naszej bazie gry o takim opisie i nie chcemy zgadywać tytułu. Jeśli go pamiętasz, napisz, a sprawdzimy, czy ją znamy. " + ZGLOS_GRE,
     "nieznana_gra_bez_podobnej": "Jeśli chcesz, polecimy coś z gier, które znamy.",
     "awaria": "Mamy chwilową awarię i nie możemy teraz odpowiedzieć. Spróbuj za kilka minut albo napisz do zespołu przyciskiem „Porozmawiaj z człowiekiem”.",
     "klucz": "Klucz API jest nieprawidłowy albo go brakuje. Sprawdź go w polu „Klucz API” i spróbuj ponownie.",
@@ -848,6 +851,16 @@ def odpowiedz(stan, wiadomosc, ust):
 
         if intencja in ("pytanie_o_gre", "wyjasnij_pojecie"):
             gra = znajdz_gre(nlu.get("zapytana_gra")) if nlu.get("zapytana_gra") else None
+            z_opisu = intencja == "pytanie_o_gre" and nlu.get("gra_z_opisu") is True
+            if z_opisu and not gra:  # gra opisana bez tytułu, której nie ma w bazie: tytuł z modelu tylko jako przypuszczenie
+                if not nlu.get("zapytana_gra"):
+                    return koniec(T["opis_nieznany"], "gra_z_opisu", czlowiek=True)
+                pod = podobna_gra(nlu["zapytana_gra"])
+                dalej = f" Podobna gra, którą znamy, to «{pod['tytul']}» ({pod['gatunek']})." if pod else ""
+                if pod:
+                    _dodaj(stan["proponowane"], pod["id"])
+                return koniec(T["opis_spoza_bazy"].format(tytul=nlu["zapytana_gra"]) + dalej, "gra_z_opisu",
+                              czlowiek=True, gry_z_pytania=[pod["tytul"]] if pod else [])
             if intencja == "pytanie_o_gre" and nlu.get("zapytana_gra") and not gra:
                 pod = podobna_gra(nlu["zapytana_gra"])
                 if pod:
@@ -859,6 +872,9 @@ def odpowiedz(stan, wiadomosc, ust):
                 return koniec(T["nieznana_gra"].format(tytul=nlu["zapytana_gra"]) + " " + dalej, intencja, czlowiek=True,
                               gry_z_pytania=[pod["tytul"]] if pod else [])
             info = opis_gry(gra, stan) if gra else "(Brak danych o grze. Jeśli rozmówca pyta o pojęcie z gier, wyjaśnij je ogólnie w 1–2 zdaniach i nie polecaj gier spoza informacji.)"
+            if z_opisu and gra:  # rozpoznanie z opisu to przypuszczenie: model ma to powiedzieć
+                info = (f"(Rozmówca nie podał tytułu, tylko opisał grę. Z opisu rozpoznaliśmy «{gra['tytul']}». Zacznij od "
+                        f"tego, że chodzi najpewniej o tę grę, potem odpowiedz na pytanie tylko danymi poniżej.)\n" + info)
             kand = [gra] if gra else []
             tekst, wal = _model(stan, wiadomosc, ust, info, kand, False)
             # karta zapytanej gry (z przyciskiem „Na półkę”); to informacja, a nie propozycja, więc bez oceny
