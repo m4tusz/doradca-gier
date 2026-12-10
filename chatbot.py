@@ -119,6 +119,12 @@ T = {
     "wiedza_awaria": "Model Gemini nie odpowiedział (na przykład wyczerpał się dzienny limit darmowego klucza). Spróbuj później. W tym czasie możemy dobrać grę albo podać informacje o grach z naszej bazy.",
     "bez_poradnikow": "Poradników do gier, na przykład jak przejść grę albo pokonać przeciwnika, nie podajemy. Możemy opowiedzieć o świecie gry i mechanikach, dobrać grę albo podać informacje o grach z naszej bazy.",
     "wiedza_klucz": "Klucz Gemini jest nieprawidłowy. Sprawdź go w „Ustawieniach” w polu „Klucz Gemini”.",
+    # profil w pliku (zapis i wczytanie w „Ustawieniach”)
+    "profil_wczytany": "Wczytaliśmy Twój profil: {co}. Napisz, ile masz dziś czasu i na co masz ochotę, a dobierzemy grę.",
+    "profil_pominiete": "Pominęliśmy gry spoza naszej bazy: {gry}.",
+    "profil_zly": "To nie jest plik profilu Doradcy gier. Wczytaj plik zapisany przyciskiem „Zapisz profil do pliku”.",
+    "profil_za_duzy": "Plik jest za duży jak na profil. Wczytaj plik zapisany przyciskiem „Zapisz profil do pliku”.",
+    "profil_pusty": "W pliku nie ma niczego, co umiemy wczytać (platform, gatunków ani gier z naszej bazy).",
     "nieznana_gra_bez_podobnej": "Jeśli chcesz, polecimy coś z gier, które znamy.",
     "awaria": "Mamy chwilową awarię i nie możemy teraz odpowiedzieć. Spróbuj za kilka minut albo napisz do zespołu przyciskiem „Porozmawiaj z człowiekiem”.",
     "klucz": "Klucz API jest nieprawidłowy albo go brakuje. Sprawdź go w polu „Klucz API” i spróbuj ponownie.",
@@ -564,6 +570,79 @@ def opis_profilu(stan):
         if stan.get(pole):
             cz.append(f"{nazwa}: " + ", ".join(PO_ID[i]["tytul"] for i in stan[pole]))
     return "; ".join(cz) + "." if cz else "Na razie nic."
+
+
+# ---------------------------------------------------------------- profil w pliku (zapis i wczytanie)
+# Plik zostaje u użytkownika (serwer go nie zapisuje). Bez danych osobowych i bez tego, co zmienia się z dnia na dzień
+# (czas na dziś, zmęczenie, nastrój). Tytuły z pliku przechodzą przez katalog, więc do modelu nie trafia tekst z pliku.
+FORMAT_PROFILU = "doradca-gier-profil"
+MAKS_PROFIL_B = 20_000
+MAKS_GIER_W_LISCIE = 40
+LISTY_PROFILU = (("lubiane", "lubiane gry"), ("posiadane", "gry, które masz"), ("odrzucone", "gry, których nie polecamy"),
+                 ("polka", "na półce"))
+
+
+def profil_do_pliku(stan):
+    s = stan["sloty"]
+    dane = {"format": FORMAT_PROFILU, "wersja": 1,
+            "opis": "Profil Doradcy gier bez danych osobowych. Możesz go edytować: tytuły gier muszą być z naszej bazy.",
+            "platformy": list(s["platformy"]), "tygodniowo_h": s["tygodniowo_h"], "gatunki": list(s.get("gatunki") or []),
+            "poczatkujacy": bool(s["poczatkujacy"])}
+    for pole, _ in LISTY_PROFILU:
+        dane[pole] = [PO_ID[i]["tytul"] for i in stan.get(pole, []) if i in PO_ID]
+    return dane
+
+
+def wczytaj_profil(stan, surowe):
+    """Dopisuje do stanu rozmowy profil z pliku (bajty JSON). Zwraca tekst wiadomości dla użytkownika.
+    Przy złym pliku zgłasza ValueError z komunikatem dla użytkownika i niczego nie zmienia."""
+    if len(surowe) > MAKS_PROFIL_B:
+        raise ValueError(T["profil_za_duzy"])
+    try:
+        dane = json.loads(surowe.decode("utf-8-sig"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        raise ValueError(T["profil_zly"])
+    if not isinstance(dane, dict) or dane.get("format") != FORMAT_PROFILU:
+        raise ValueError(T["profil_zly"])
+    s, czesci, pominiete = stan["sloty"], [], []
+    platformy = [p for p in PLATFORMY for x in (dane.get("platformy") or []) if isinstance(x, str) and x.strip().lower() == p.lower()]
+    if platformy:
+        s["platformy"] = list(dict.fromkeys(platformy))
+        czesci.append("platformy: " + ", ".join(s["platformy"]))
+    tyg = dane.get("tygodniowo_h")
+    if isinstance(tyg, (int, float)) and not isinstance(tyg, bool) and 0 < tyg <= 100:
+        s["tygodniowo_h"] = round(float(tyg), 1) if tyg % 1 else int(tyg)
+        czesci.append(f"ok. {s['tygodniowo_h']} h grania tygodniowo")
+    gatunki = [g for g in (dane.get("gatunki") or []) if isinstance(g, str) and g in GATUNKI]
+    if gatunki:
+        s["gatunki"] = list(dict.fromkeys((s.get("gatunki") or []) + gatunki))
+        czesci.append("gatunki: " + ", ".join(GATUNEK_PL[g] for g in s["gatunki"]))
+    if dane.get("poczatkujacy") is True:
+        s["poczatkujacy"] = True
+        czesci.append("dopiero zaczynasz grać")
+    for pole, nazwa in LISTY_PROFILU:
+        lista = dane.get(pole) or []
+        if not isinstance(lista, list):
+            continue
+        nowe = []
+        for tytul in lista[:MAKS_GIER_W_LISCIE]:
+            if not isinstance(tytul, str) or not tytul.strip():
+                continue
+            g = znajdz_gre(tytul[:80])
+            if g:
+                _dodaj(stan[pole], g["id"])
+                nowe.append(g["tytul"])
+            else:
+                pominiete.append(re.sub(r"[«»„”\"\n\r$*_`<>\[\]]", "", tytul)[:60].strip())
+        if nowe:
+            czesci.append(f"{nazwa}: " + ", ".join(f"«{t}»" for t in dict.fromkeys(nowe)))
+    if not czesci:
+        raise ValueError(T["profil_pusty"])
+    tekst = T["profil_wczytany"].format(co="; ".join(czesci))
+    pominiete = [p for p in dict.fromkeys(pominiete) if p]
+    if pominiete:
+        tekst += " " + T["profil_pominiete"].format(gry=lista_tytulow(pominiete[:5]) + (" i inne" if len(pominiete) > 5 else ""))
+    return tekst
 
 
 # ---------------------------------------------------------------- strażnicy i walidator

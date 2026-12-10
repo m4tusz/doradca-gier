@@ -4,6 +4,7 @@
 
 [server]
 enableStaticServing = true
+maxUploadSize = 1  # MB; jedyny przesyłany plik to profil (kilka KB)
 
 [theme]
 font = "Manrope, sans-serif"

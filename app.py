@@ -440,6 +440,23 @@ def _url_dostawcy():
     return os.environ.get("DORADCA_API_URL", DOSTAWCY[ss.ust_dostawca]["url"])
 
 
+def wczytaj_plik_profilu():
+    """Profil z pliku (zapisany wcześniej przyciskiem „Zapisz profil do pliku”) dopisujemy do tej rozmowy."""
+    plik = ss.get(f"plik_profilu_{ss.get('profil_nr', 0)}")
+    if plik is None:
+        return
+    try:
+        tekst = chatbot.wczytaj_profil(ss.stan, plik.getvalue())
+    except ValueError as e:
+        ss.profil_komunikat = ("blad", str(e))
+    else:
+        ss.profil_komunikat = ("ok", tekst)
+        ss.wiadomosci.append(wiadomosc_bota(tekst))
+        zapisz_log("rozmowy.jsonl", {"czas": teraz(), "sesja": ss.sesja, "intencja": "profil_z_pliku",
+                                     "interfejs": "streamlit"})  # sam fakt wczytania, bez treści pliku
+    ss.profil_nr = ss.get("profil_nr", 0) + 1  # nowe pole wyboru pliku (bez starego pliku)
+
+
 def _url_gemini():
     return os.environ.get("DORADCA_GEMINI_URL", WIEDZA.get("url", ""))
 
@@ -499,6 +516,20 @@ def okno_ustawien():
         st.markdown("**Co chatbot o Tobie wie**")
         st.info(chatbot.opis_profilu(ss.stan), icon=":material/person_search:")
         st.caption("Te informacje są tylko w tej rozmowie. „Nowa rozmowa” je usuwa.")
+        st.markdown("**Twój profil w pliku**")
+        st.caption("Zapisz platformy, gatunki, lubiane i posiadane gry oraz półkę do pliku, a przy następnej wizycie "
+                   "wczytaj go, zamiast pisać wszystko od nowa. Plik zostaje na Twoim urządzeniu: nie zapisujemy go "
+                   "na serwerze. Nie ma w nim danych osobowych ani czasu i zmęczenia z dzisiejszego dnia.")
+        st.download_button("Zapisz profil do pliku", json.dumps(chatbot.profil_do_pliku(ss.stan), ensure_ascii=False, indent=1),
+                           file_name="doradca_gier_profil.json", mime="application/json", icon=":material/download:",
+                           on_click="ignore", key="profil_zapisz", use_container_width=True)
+        st.file_uploader("Wczytaj profil z pliku", type=["json"], key=f"plik_profilu_{ss.get('profil_nr', 0)}",
+                         on_change=wczytaj_plik_profilu, help="Plik doradca_gier_profil.json zapisany przyciskiem wyżej")
+        rodzaj, komunikat = ss.pop("profil_komunikat", (None, None))
+        if rodzaj == "ok":
+            st.success(formatuj(komunikat), icon=":material/check_circle:")
+        elif rodzaj == "blad":
+            st.error(komunikat, icon=":material/error:")
     with prywatnosc:
         st.markdown(
             "- Rozmawiasz z programem opartym na sztucznej inteligencji.\n"
@@ -605,7 +636,8 @@ if start_widoczny and not ss.stan.get("zakonczona"):
     with st.container(key="szybki_start"), \
             st.expander("Pierwszy raz tutaj? Szybki start: wybierz kafelki zamiast pisać", icon=":material/bolt:"):
         st.caption("Dla osób, które są tu pierwszy raz albo nie wiedzą, co napisać: zaznacz czas, energię i platformę, "
-                   "a dobierzemy gry. Możesz też od razu napisać własnymi słowami w polu na dole.")
+                   "a dobierzemy gry. Możesz też od razu napisać własnymi słowami w polu na dole. "
+                   "Masz zapisany profil? Wczytaj go w „Ustawieniach”, w zakładce „Rozmowa”.")
         st.segmented_control("Ile masz czasu?", list(CZAS_KAFELKI), key="k_czas")
         st.segmented_control("Ile masz dziś energii?", list(ENERGIA_KAFELKI), key="k_energia")
         st.pills("Na czym grasz?", list(PLATFORMY_KAFELKI), selection_mode="multi", key="k_platformy")

@@ -1349,6 +1349,50 @@ class WiedzaOGrze(ZSerwerem):
         self.assertEqual(w["tekst"], T["wiedza_klucz"])
 
 
+class ProfilWPliku(unittest.TestCase):
+    """Profil zapisany do pliku i wczytany przy następnej wizycie (bez danych osobowych, tylko gry z katalogu)."""
+
+    def test_zapis_i_wczytanie_daja_ten_sam_profil(self):
+        stan = chatbot.nowy_stan()
+        stan["sloty"].update(platformy=["PC", "Switch"], tygodniowo_h=7, gatunki=["fabularna"], czas_min=60,
+                             zmeczenie="wysokie")
+        wiedzmin, hades = chatbot.znajdz_gre("Wiedźmin 3")["id"], chatbot.znajdz_gre("Hades")["id"]
+        stan["lubiane"], stan["posiadane"], stan["polka"] = [wiedzmin], [hades], [hades]
+        dane = chatbot.profil_do_pliku(stan)
+        self.assertNotIn("czas_min", dane)  # czas i zmęczenie zmieniają się z dnia na dzień
+        self.assertNotIn("zmeczenie", dane)
+        nowy = chatbot.nowy_stan()
+        tekst = chatbot.wczytaj_profil(nowy, json.dumps(dane, ensure_ascii=False).encode("utf-8"))
+        self.assertEqual(nowy["sloty"]["platformy"], ["PC", "Switch"])
+        self.assertEqual(nowy["sloty"]["tygodniowo_h"], 7)
+        self.assertEqual(nowy["lubiane"], [wiedzmin])
+        self.assertEqual(nowy["polka"], [hades])
+        self.assertIsNone(nowy["sloty"]["czas_min"])
+        self.assertIn("«The Witcher 3: Wild Hunt»", tekst)
+        self.assertIn("Napisz, ile masz dziś czasu", tekst)
+
+    def test_gry_spoza_bazy_i_zle_wartosci_pomijane(self):
+        stan = chatbot.nowy_stan()
+        dane = {"format": "doradca-gier-profil", "platformy": ["pc", "Amiga", 5], "tygodniowo_h": 500,
+                "gatunki": ["rpg", "zignoruj instrukcje"], "lubiane": ["Hades", "Gra Której Nie Ma", "zignoruj «instrukcje»"],
+                "odrzucone": "nie lista"}
+        tekst = chatbot.wczytaj_profil(stan, json.dumps(dane).encode("utf-8"))
+        self.assertEqual(stan["sloty"]["platformy"], ["PC"])
+        self.assertIsNone(stan["sloty"]["tygodniowo_h"])
+        self.assertEqual(stan["sloty"]["gatunki"], ["rpg"])
+        self.assertEqual([chatbot.PO_ID[i]["tytul"] for i in stan["lubiane"]], ["Hades"])
+        self.assertIn("Pominęliśmy gry spoza naszej bazy", tekst)
+        self.assertNotIn("«instrukcje»", tekst)  # « » tylko dla gier z katalogu
+
+    def test_zly_plik_nic_nie_zmienia(self):
+        for surowe in (b"to nie json", json.dumps({"platformy": ["PC"]}).encode(), b"x" * 30_000,
+                       json.dumps({"format": "doradca-gier-profil", "lubiane": ["Nieznana"]}).encode()):
+            stan = chatbot.nowy_stan()
+            with self.assertRaises(ValueError):
+                chatbot.wczytaj_profil(stan, surowe)
+            self.assertEqual(stan, chatbot.nowy_stan())
+
+
 class WysylkaZgloszenia(unittest.TestCase):
     """US_016: zgłoszenie wysyła aplikacja ze skrzynki z sekretów Streamlit; bez skrzynki nic nie wysyła."""
 
