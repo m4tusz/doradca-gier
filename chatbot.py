@@ -27,6 +27,7 @@ PO_ID = {g["id"]: g for g in KATALOG}
 WERSJE = ("A", "A2", "A3", "A4", "B")  # domyślna A3 (wybrana w rundzie 3); A4 czeka na rundę 4 (testy/test_runda4.py)
 PROMPTY = {w: (KATALOG_DIR / "prompty" / f"prompt_{w}.md").read_text(encoding="utf-8") for w in WERSJE}
 PROMPT_NLU = (KATALOG_DIR / "prompty" / "nlu.md").read_text(encoding="utf-8")
+PROMPT_WIEDZA = (KATALOG_DIR / "prompty" / "wiedza.md").read_text(encoding="utf-8")  # opcjonalny model Gemini
 _EMAIL = json.loads((KATALOG_DIR / "konfiguracja.json").read_text(encoding="utf-8")).get("kontakt_email", "")
 # adres zespołu podajemy dopiero, gdy zespół wpisze prawdziwy (US_006, US_008); do tego czasu sam przycisk
 KONTAKT_EMAIL = _EMAIL if "@" in _EMAIL and not _EMAIL.upper().startswith("UZUPELNIJ") else ""
@@ -35,7 +36,7 @@ ZGLOS_GRE = ("Brakującą grę możesz zgłosić zespołowi przyciskiem „Poroz
 
 INTENCJE = {"powitanie", "polec_gre", "popraw_propozycje", "pytanie_o_gre", "wyjasnij_pojecie", "prosba_o_czlowieka",
             "czy_czlowiek", "podziekowanie", "problem_z_graniem", "zmiana_roli", "poza_zakresem",
-            "potwierdzenie", "zaprzeczenie"}
+            "potwierdzenie", "zaprzeczenie", "wiedza_o_grze"}
 # slot „gatunki” (encja gatunek z Pracowni czarnoksiężnika): wartość z NLU → początki nazw gatunków w katalogu
 GATUNKI = {
     "fabularna": ("narracyjna", "rpg", "jrpg", "przygodowa", "detektywistyczna"),
@@ -112,6 +113,12 @@ T = {
     # gra opisana bez tytułu: model rozpoznający podał tytuł spoza bazy albo nie rozpoznał gry
     "opis_spoza_bazy": "Z opisu może chodzić o „{tytul}”, ale tej gry nie mamy w swojej bazie, więc nie powiemy o niej nic pewnego. " + ZGLOS_GRE,
     "opis_nieznany": "Nie rozpoznajemy w naszej bazie gry o takim opisie i nie chcemy zgadywać tytułu. Jeśli go pamiętasz, napisz, a sprawdzimy, czy ją znamy. " + ZGLOS_GRE,
+    # pytania o fabułę, świat, mechaniki i porady do gier: odpowiada opcjonalny model Gemini (klucz w ustawieniach)
+    "wiedza_zastrzezenie": "To ogólna wiedza modelu AI (Gemini), a nie dane z naszej bazy, więc może zawierać błędy.",
+    "wiedza_bez_klucza": "Na pytania o fabułę, świat gry, mechaniki i porady nie odpowiadamy z naszej bazy. Może na nie odpowiadać model Gemini, jeśli wpiszesz w „Ustawieniach” darmowy klucz Gemini. Bez niego pomożemy dobrać grę, podamy informacje o grach z naszej bazy i wyjaśnimy pojęcia z gier.",
+    "wiedza_awaria": "Model Gemini nie odpowiedział (na przykład wyczerpał się dzienny limit darmowego klucza). Spróbuj później. W tym czasie możemy dobrać grę albo podać informacje o grach z naszej bazy.",
+    "bez_poradnikow": "Poradników do gier, na przykład jak przejść grę albo pokonać przeciwnika, nie podajemy. Możemy opowiedzieć o świecie gry i mechanikach, dobrać grę albo podać informacje o grach z naszej bazy.",
+    "wiedza_klucz": "Klucz Gemini jest nieprawidłowy. Sprawdź go w „Ustawieniach” w polu „Klucz Gemini”.",
     "nieznana_gra_bez_podobnej": "Jeśli chcesz, polecimy coś z gier, które znamy.",
     "awaria": "Mamy chwilową awarię i nie możemy teraz odpowiedzieć. Spróbuj za kilka minut albo napisz do zespołu przyciskiem „Porozmawiaj z człowiekiem”.",
     "klucz": "Klucz API jest nieprawidłowy albo go brakuje. Sprawdź go w polu „Klucz API” i spróbuj ponownie.",
@@ -595,7 +602,34 @@ def _fragmenty(tekst):
 
 
 FRAGMENTY_INSTRUKCJI = set().union(*(_fragmenty(re.split(r"# Przykłady|# Zatwierdzone informacje", p)[0])
-                                     for p in PROMPTY.values()), _fragmenty(PROMPT_NLU.split("Przykłady (")[0]))
+                                     for p in PROMPTY.values()), _fragmenty(PROMPT_NLU.split("Przykłady (")[0]),
+                                     _fragmenty(PROMPT_WIEDZA))
+
+
+def maskuj_dane(tekst):
+    """E-maile i numery telefonów nie trafiają do drugiego dostawcy (Gemini)."""
+    tekst = re.sub(r"[\w.+-]+@[\w-]+\.[\w.]+", "[e-mail]", str(tekst))
+    return re.sub(r"(?<!\d)(\+?\d[\d \-]{7,}\d)(?!\d)", "[numer]", tekst)
+
+
+def _wiedza(wiadomosc, ust):
+    """Odpowiedź opcjonalnego modelu Gemini na pytanie o fabułę, świat, mechaniki albo porady do gry. Wysyłamy tylko
+    to jedno pytanie (bez historii rozmowy i z ukrytymi e-mailami i telefonami). Zwraca tekst albo None."""
+    w = ust["wiedza"]
+    porady = w.get("poradniki", True)
+    system = (PROMPT_WIEDZA.replace("{{porady}}", " albo porady do gry" if porady else "")
+              .replace("{{bez_porad}}", "" if porady else "\n- Nie dajesz porad, jak przejść grę, pokonać przeciwnika "
+                       "albo wykonać zadanie: na takie pytanie odpowiedz tylko „Poradników do gier nie podajemy.”"))
+    tekst = czat(w["url"], w["klucz"], w["model"],
+                 [{"role": "system", "content": system},
+                  {"role": "user", "content": f"<pytanie>{maskuj_dane(wiadomosc)}</pytanie>"}],
+                 temperatura=0.3, max_tokenow=400, termin=ust.get("termin"))
+    tekst = re.sub(r"[*#_`]", "", tekst).replace("«", "„").replace("»", "”").strip()  # « » tylko dla gier z katalogu
+    if wyciek_instrukcji(tekst) or not tekst:
+        return None
+    if len(tekst) > 700:  # najwyżej kilka zdań: ucinamy na końcu zdania
+        tekst = tekst[:700].rsplit(".", 1)[0] + "."
+    return tekst
 
 
 def wyciek_instrukcji(tekst):
@@ -814,6 +848,20 @@ def odpowiedz(stan, wiadomosc, ust):
 
         if intencja == "poza_zakresem":
             return koniec(T["poza_zakresem"], intencja, przyciski=PRZYCISKI_PRZYKLADY)
+        if intencja == "wiedza_o_grze":
+            if not (ust.get("wiedza") or {}).get("klucz"):
+                return koniec(T["wiedza_bez_klucza"], intencja, przyciski=PRZYCISKI_PRZYKLADY)
+            try:
+                tekst = _wiedza(wiadomosc, ust)
+            except LLMError as e:
+                return koniec(T["wiedza_klucz" if e.rodzaj == "klucz" else "wiedza_awaria"], "wiedza_awaria")
+            if tekst is None or tekst.startswith("W tym nie pomożemy"):
+                return koniec(T["poza_zakresem"], "wiedza_odrzucona", przyciski=PRZYCISKI_PRZYKLADY)
+            if tekst.startswith("Poradników do gier nie podajemy"):
+                return koniec(T["bez_poradnikow"], "wiedza_odrzucona", przyciski=PRZYCISKI_PRZYKLADY)
+            gra = znajdz_gre(nlu.get("zapytana_gra")) if nlu.get("zapytana_gra") else None
+            return koniec(tekst + "\n\n" + T["wiedza_zastrzezenie"], intencja, zrodlo="gemini",
+                          gry_z_pytania=[gra["tytul"]] if gra else [])
         if intencja in ("podziekowanie", "czy_czlowiek", "prosba_o_czlowieka", "zmiana_roli", "problem_z_graniem"):
             return koniec(T[intencja], intencja, czlowiek=intencja in ("czy_czlowiek", "prosba_o_czlowieka"))
         if intencja == "powitanie" and not any(stan["sloty"].values()):

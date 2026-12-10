@@ -1296,6 +1296,53 @@ class GraZOpisu(ZSerwerem):
         self.assertEqual(w["gry_z_pytania"], [])
 
 
+class WiedzaOGrze(ZSerwerem):
+    """Pytania o fabułę, świat, mechaniki i porady do gier: odpowiada opcjonalny model Gemini (drugi klucz)."""
+
+    def napisz_z_gemini(self, wiadomosc, klucz_gemini="test-gemini", poradniki=True):
+        ust = {"url": self.url, "klucz": "test", "model": "openai/gpt-oss-120b", "model_nlu": "openai/gpt-oss-20b",
+               "wersja": "A3", "wiedza": {"url": self.url, "klucz": klucz_gemini, "model": "gemini-test",
+                                          "poradniki": poradniki}}
+        return chatbot.odpowiedz(self.stan, wiadomosc, ust)
+
+    def test_bez_klucza_gemini_nie_odpowiada_merytorycznie(self):
+        falszywy_serwer.TRYB.pop("gemini", None)
+        w = self.napisz("kim jest Ciri w Wiedźminie?")
+        self.assertEqual(w["intencja"], "wiedza_o_grze")
+        self.assertEqual(w["tekst"], T["wiedza_bez_klucza"])
+        self.assertNotIn("gemini", falszywy_serwer.TRYB)
+
+    def test_z_kluczem_odpowiedz_z_zastrzezeniem(self):
+        self.napisz_z_gemini("hej")  # historia rozmowy nie może trafić do Gemini
+        w = self.napisz_z_gemini("jak zdobyć diamenty w Minecraft? pisz na jan@example.com")
+        self.assertEqual(w["intencja"], "wiedza_o_grze")
+        self.assertEqual(w["zrodlo"], "gemini")
+        self.assertTrue(w["tekst"].endswith(T["wiedza_zastrzezenie"]))
+        self.assertNotIn("«", w["tekst"])  # « » tylko dla gier z katalogu
+        self.assertNotIn("**", w["tekst"])
+        self.assertEqual(w["gry_z_pytania"], ["Minecraft"])  # gra z bazy: pod odpowiedzią jej karta
+        wyslane = falszywy_serwer.TRYB["gemini"]["messages"]
+        self.assertEqual(len(wyslane), 2)  # tylko instrukcja i jedno pytanie
+        self.assertNotIn("jan@example.com", wyslane[1]["content"])
+        self.assertIn("porady do gry", wyslane[0]["content"])
+
+    def test_bez_poradnikow_w_ustawieniu(self):
+        self.napisz_z_gemini("jak zdobyć diamenty w Minecraft?", poradniki=False)
+        self.assertIn("Poradników do gier nie podajemy", falszywy_serwer.TRYB["gemini"]["messages"][0]["content"])
+        falszywy_serwer.TRYB["tryb"] = "gemini_poradnik"
+        w = self.napisz_z_gemini("jak zdobyć diamenty w Minecraft?", poradniki=False)
+        self.assertEqual(w["tekst"], T["bez_poradnikow"])
+
+    def test_odmowa_gemini_to_komunikat_spoza_zakresu(self):
+        falszywy_serwer.TRYB["tryb"] = "gemini_odmowa"
+        w = self.napisz_z_gemini("kim jest Ciri w Wiedźminie?")
+        self.assertEqual(w["tekst"], T["poza_zakresem"])
+
+    def test_zly_klucz_gemini(self):
+        w = self.napisz_z_gemini("kim jest Ciri w Wiedźminie?", klucz_gemini="zly")
+        self.assertEqual(w["tekst"], T["wiedza_klucz"])
+
+
 class WysylkaZgloszenia(unittest.TestCase):
     """US_016: zgłoszenie wysyła aplikacja ze skrzynki z sekretów Streamlit; bez skrzynki nic nie wysyła."""
 

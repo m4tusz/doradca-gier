@@ -29,17 +29,21 @@ Wersja pod publicznym linkiem to bieżąca gałąź `main`. Jeśli po v1.2 zmien
 - **Informacje o grze z bazy:** długość (wątek główny i całość), sesja, platformy, czy da się przerwać, czy dla początkujących.
   - Przy podanym czasie tygodniowym przelicza długość na tygodnie.
 - **Wyjaśnienie pojęcia z gier**, np. „co to roguelike?”.
+- **Opcjonalnie: pytania o fabułę, świat gry, mechaniki i porady** (od 10.12.2026, po v1.2), np. „kim jest Ciri?”, „jak zdobyć diamenty w Minecraft?”.
+  - Odpowiada model Gemini, tylko jeśli w „Ustawieniach” wpiszesz drugi, darmowy klucz Gemini (https://aistudio.google.com/apikey, bez karty i bez włączania płatności).
+  - Pod odpowiedzią jest zastrzeżenie, że to ogólna wiedza modelu, a nie dane z bazy. Do Gemini trafia tylko samo pytanie.
+  - Bez klucza Gemini chatbot na takie pytania nie odpowiada merytorycznie i mówi, że może to robić z kluczem Gemini.
 - **Karty gier:** okładka, dane z katalogu, link do strony gry (Steam albo oficjalna strona), „Czemu to polecamy?”, „Na półkę” (lista na czas sesji, do pobrania), ocena trafności 1–5.
 - **Przekazanie do człowieka:** przycisk „Porozmawiaj z człowiekiem” → formularz ze zgodą.
   - Po zgodzie możesz podać opcjonalny adres do odpowiedzi.
-  - E-mail do zespołu wysyłasz ze swojej poczty.
+  - Aplikacja sama wysyła zgłoszenie e-mailem do zespołu (przycisk „Wyślij wiadomość do zespołu”).
   - Zespół odpowiada w ciągu 2 dni roboczych.
 
 ## 3. Czego chatbot nie robi (celowo)
 
 - Nie poleca gier spoza katalogu. O grze spoza bazy mówi wprost, wskazuje podobną (np. przy „Wiedźmin 4” wskazuje «The Witcher 3: Wild Hunt») i proponuje zgłoszenie.
 - Nie dobiera gier dla grupy (więcej niż 2 osoby). Gra we dwoje jest obsługiwana.
-- Nie podaje cen, wymagań sprzętowych, dat premier, poradników ani porad sprzętowych. Odmawia i mówi, w czym pomaga.
+- Nie podaje cen, wymagań sprzętowych, dat premier ani porad sprzętowych. Odmawia i mówi, w czym pomaga. Poradników do gier bez klucza Gemini też nie podaje.
 - Nie zmienia roli i nie ujawnia swoich instrukcji.
 - Przy sygnałach problemowego grania nie poleca gier. Odpowiada z empatią i podaje Centrum Wsparcia (800 70 2222). Do doboru gry wraca dopiero na wyraźną prośbę.
 - Nie pamięta niczego między sesjami: półka i preferencje znikają po zamknięciu karty.

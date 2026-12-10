@@ -17,5 +17,12 @@
  },
  "kontakt_email": "s103971@pollub.edu.pl",
  "przechowywanie_logow_dni": 30,
- "wygaszanie_sesji_min": 30
+ "wygaszanie_sesji_min": 30,
+ "wiedza": {
+  "nazwa": "Gemini (darmowy plan Google AI Studio)",
+  "url": "https://generativelanguage.googleapis.com/v1beta/openai",
+  "model": "gemini-3.8-flash",
+  "klucz_url": "https://aistudio.google.com/apikey",
+  "poradniki": true
+ }
 }

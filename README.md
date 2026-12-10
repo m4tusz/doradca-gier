@@ -75,6 +75,7 @@ Po ponownym uruchomieniu chatbot rozpoznaje tytuł („Latarnia we Mgle, ile trw
 Model językowy tylko rozpoznaje intencje i pisze tekst odpowiedzi. Nie wywołuje funkcji i nie ma dostępu do internetu. Gry wybiera zwykły kod z katalogu, a walidator sprawdza, czy model polecił tylko te gry.
 Poza tekstem aplikacja:
 - zapisuje lokalnie logi rozmów, ocen gwiazdkowych i zgłoszeń w `logi/*.jsonl` (bez klucza; adresy e-mail i numery telefonów zamaskowane; wpisy starsze niż 30 dni usuwane);
+- na pytania o fabułę, świat gry, mechaniki i porady odpowiada opcjonalnie model Gemini (darmowy plan Google AI Studio), tylko gdy użytkownik wpisze w „Ustawieniach” drugi klucz; do Gemini trafia samo pytanie, a pod odpowiedzią jest zastrzeżenie, że to ogólna wiedza modelu (ADR-18);
 - przy „Porozmawiaj z człowiekiem” (za zgodą rozmówcy) wysyła zgłoszenie e-mailem do zespołu ze skrzynki zapisanej w sekretach Streamlit (`[smtp]`: serwer, port, użytkownik, hasło aplikacji; wzór w `wysylka.py`). Bez tych sekretów aplikacja nic nie wysyła, tylko otwiera program pocztowy użytkownika z gotową wiadomością (link `mailto:`);
 - pozwala pobrać listę gier z „półki” jako plik .txt;
 - pokazuje okładki gier, które przeglądarka ładuje ze sklepu Steam, i link do strony gry.

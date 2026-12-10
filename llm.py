@@ -57,6 +57,10 @@ def czat(url, klucz, model, wiadomosci, temperatura=0.4, max_tokenow=700, tryb_j
         # modele gpt-oss najpierw „myślą”, a tokeny myślenia też liczą się do limitu
         tresc["reasoning_effort"] = "low"
         tresc["max_completion_tokens"] = max_tokenow + 600
+    elif model.startswith("gemini"):
+        # Gemini też najpierw „myśli”; zapas tokenów, żeby myślenie nie zjadło odpowiedzi
+        tresc["reasoning_effort"] = "low"
+        tresc["max_tokens"] = max_tokenow + 1000
     else:
         tresc["max_tokens"] = max_tokenow
     if tryb_json:
@@ -77,7 +81,7 @@ def czat(url, klucz, model, wiadomosci, temperatura=0.4, max_tokenow=700, tryb_j
             dane = json.loads(odp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         opis = e.read()[:300].decode("utf-8", "replace")
-        if e.code in (401, 403):
+        if e.code in (401, 403) or (e.code == 400 and "API_KEY_INVALID" in opis):
             raise LLMError("klucz", opis)
         if e.code == 429:
             czekaj = sekundy_czekania(opis, e.headers)
@@ -123,7 +127,7 @@ def sprawdz_klucz(url, klucz, limit_czasu=15):
         with urllib.request.urlopen(zapytanie, timeout=limit_czasu):
             return True
     except urllib.error.HTTPError as e:
-        if e.code in (401, 403):
+        if e.code in (401, 403) or (e.code == 400 and "API_KEY_INVALID" in e.read()[:500].decode("utf-8", "replace")):
             raise LLMError("klucz", "dostawca odrzucił klucz")
         if e.code == 429:
             return True  # klucz działa, tylko limit chwilowo wyczerpany

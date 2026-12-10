@@ -90,8 +90,10 @@ if "stan" not in st.session_state:
 ss = st.session_state
 # ustawienia trzymamy poza widżetami, bo Streamlit kasuje stan widżetów z zamkniętego okna
 KLUCZ_LOKALNY = llm.klucz_lokalny(KATALOG / ".env")  # na serwerze nie ma ani .env, ani zmiennej: pusty
+WIEDZA = KONFIG.get("wiedza", {})  # opcjonalny drugi model (Gemini) do pytań o fabułę, świat, mechaniki i porady
 USTAWIENIA_DOMYSLNE = {"klucz": KLUCZ_LOKALNY, "dostawca": KONFIG["domyslny_dostawca"],
-                       "model": DOSTAWCY[KONFIG["domyslny_dostawca"]].get("model", ""), "wersja": "A3"}
+                       "model": DOSTAWCY[KONFIG["domyslny_dostawca"]].get("model", ""), "wersja": "A3",
+                       "klucz_gemini": "", "model_gemini": WIEDZA.get("model", "")}
 for _k, _v in USTAWIENIA_DOMYSLNE.items():
     ss.setdefault(f"ust_{_k}", _v)
 
@@ -103,6 +105,8 @@ if sesja_wygasla:
     if ss.ust_klucz != KLUCZ_LOKALNY:
         ss.ust_klucz = ""
         ss.pop("klucz_status", None)
+    ss.ust_klucz_gemini = ""
+    ss.pop("gemini_status", None)
     ss.wiadomosci.insert(0, wiadomosc_bota(
         f"Poprzednia rozmowa wygasła po {WYGASZANIE_MIN:g} minutach bez aktywności, więc ją usunęliśmy"
         + (" razem z kluczem API. Wpisz klucz ponownie w „Ustawieniach”." if not ss.ust_klucz else ".")))
@@ -422,9 +426,9 @@ def otworz_ustawienia():
 def _zapamietaj(nazwa):
     """Kopiuje wartość z widżetu okna do trwałego ustawienia (od razu, bez osobnego „Zapisz”)."""
     wartosc = ss.get(f"_ust_{nazwa}")
-    if nazwa == "klucz":
+    if nazwa in ("klucz", "klucz_gemini"):
         wartosc = "".join(str(wartosc or "").split())
-        ss.pop("klucz_status", None)
+        ss.pop("klucz_status" if nazwa == "klucz" else "gemini_status", None)
     if nazwa == "wersja" and not wartosc:
         wartosc = "A3"
     ss[f"ust_{nazwa}"] = wartosc
@@ -434,6 +438,10 @@ def _zapamietaj(nazwa):
 
 def _url_dostawcy():
     return os.environ.get("DORADCA_API_URL", DOSTAWCY[ss.ust_dostawca]["url"])
+
+
+def _url_gemini():
+    return os.environ.get("DORADCA_GEMINI_URL", WIEDZA.get("url", ""))
 
 
 @st.dialog("Ustawienia", width="medium")
@@ -465,6 +473,24 @@ def okno_ustawien():
             k2.text_input("Model", key="_ust_model", on_change=_zapamietaj, args=("model",))
             if not ss.ust_model:
                 st.warning("Wpisz nazwę modelu tego dostawcy.")
+            if WIEDZA:
+                st.text_input("Model Gemini", key="_ust_model_gemini", on_change=_zapamietaj, args=("model_gemini",))
+        if WIEDZA:
+            st.markdown("**Opcjonalnie: klucz Gemini do pytań o fabułę, świat gry i porady**")
+            st.text_input("Klucz Gemini", type="password", key="_ust_klucz_gemini", placeholder="opcjonalny, np. AIza…",
+                          autocomplete="off", on_change=_zapamietaj, args=("klucz_gemini",))
+            st.caption(f"Bez niego chatbot działa normalnie, tylko nie odpowiada na takie pytania. "
+                       f"[Weź darmowy klucz Gemini]({WIEDZA.get('klucz_url', '#')}) w Google AI Studio, bez karty "
+                       "i bez włączania płatności. Na darmowym planie Google może wykorzystywać treść pytań do "
+                       "ulepszania swoich usług, dlatego wysyłamy do Gemini tylko samo pytanie o grę, bez reszty rozmowy.")
+            gstatus = ss.get("gemini_status")
+            if gstatus == "ok":
+                st.success("Klucz Gemini działa.", icon=":material/check_circle:")
+            elif gstatus == "zly":
+                st.error("Google odrzucił ten klucz Gemini. Sprawdź, czy skopiowano go w całości.", icon=":material/error:")
+            elif gstatus == "siec":
+                st.warning("Nie udało się sprawdzić klucza Gemini. Zapisaliśmy go i spróbujemy przy pierwszym pytaniu.",
+                           icon=":material/wifi_off:")
     with rozmowa:
         st.segmented_control("Wersja promptu", list(WERSJE_OPIS), key="_ust_wersja", on_change=_zapamietaj,
                              args=("wersja",), format_func=WERSJE_OPIS.get)
@@ -479,6 +505,9 @@ def okno_ustawien():
             "- Nie podawaj danych osobowych (imienia i nazwiska, adresu, telefonu).\n"
             "- Treść rozmowy trafia do dostawcy modelu (Groq) i do serwera aplikacji. "
             "Oba mogą działać poza Unią Europejską.\n"
+            "- Jeśli wpiszesz klucz Gemini, pytania o fabułę, świat gry i porady trafiają też do Google (Gemini), "
+            "bez reszty rozmowy i z ukrytymi e-mailami i numerami telefonów. Na darmowym planie Google może "
+            "wykorzystywać je do ulepszania swoich usług.\n"
             "- Klucz API jest tylko w pamięci tej sesji i nie trafia do logów.\n"
             "- Okładki gier ładują się z serwerów sklepu Steam (Valve), więc Twoja przeglądarka łączy się z nimi.\n"
             f"- Logi rozmów są anonimowe, z ukrytymi e-mailami i numerami telefonów. Usuwamy je po {DNI_LOGOW} dniach.\n"
@@ -492,8 +521,14 @@ def okno_ustawien():
                 ss.klucz_status = "ok"
             except llm.LLMError as e:
                 ss.klucz_status = "zly" if e.rodzaj == "klucz" else "siec"
-            if ss.klucz_status == "zly":
-                st.rerun(scope="fragment")  # okno zostaje otwarte z komunikatem o złym kluczu
+        if ss.ust_klucz_gemini and ss.get("gemini_status") != "ok":
+            try:
+                llm.sprawdz_klucz(_url_gemini(), ss.ust_klucz_gemini)
+                ss.gemini_status = "ok"
+            except llm.LLMError as e:
+                ss.gemini_status = "zly" if e.rodzaj == "klucz" else "siec"
+        if ss.get("klucz_status") == "zly" or (ss.ust_klucz_gemini and ss.get("gemini_status") == "zly"):
+            st.rerun(scope="fragment")  # okno zostaje otwarte z komunikatem o złym kluczu
         st.rerun()
 
 
@@ -629,7 +664,9 @@ if wiadomosc and gotowy:
         with st.container(key="uzytkownik_nowa"):
             st.markdown(formatuj(wiadomosc, pogrub=False))
     ust = {"url": os.environ.get("DORADCA_API_URL", dostawca["url"]), "klucz": klucz, "model": model,
-           "model_nlu": dostawca.get("model_nlu", ""), "wersja": wersja if wersja in chatbot.WERSJE else "A3"}
+           "model_nlu": dostawca.get("model_nlu", ""), "wersja": wersja if wersja in chatbot.WERSJE else "A3",
+           "wiedza": {"url": _url_gemini(), "klucz": ss.ust_klucz_gemini, "model": ss.ust_model_gemini.strip(),
+                      "poradniki": WIEDZA.get("poradniki", True)} if WIEDZA else None}
     start = time.monotonic()
     with st.chat_message("assistant", avatar=AVATAR["assistant"]):
         miejsce = st.empty()  # kropki „pisze”, a gdy znamy platformę, także szkielety kart
@@ -651,6 +688,7 @@ if wiadomosc and gotowy:
     zapisz_log("rozmowy.jsonl", {"czas": teraz(), "sesja": ss.sesja, "wersja": ust["wersja"], "model": model,
                                  "uzytkownik": maskuj(wiadomosc), "chatbot": maskuj(wynik["tekst"]),
                                  "intencja": wynik.get("intencja"), "walidacja": wynik.get("walidacja"),
+                                 "zrodlo": wynik.get("zrodlo"),
                                  "propozycje": wynik.get("propozycje"), "czas_ms": czas_ms,
                                  "czekano_dluzej": wynik.get("czekano_dluzej"), "interfejs": "streamlit",
                                  "serwer": "atrapa" if os.environ.get("DORADCA_API_URL") else "dostawca"})

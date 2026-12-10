@@ -63,6 +63,9 @@ def nlu(wiadomosc):
         wynik["intencja"] = "problem_z_graniem"
     elif re.search(r"co to (jest|znaczy)|co znaczy", w):
         wynik["intencja"], wynik["pojecie"] = "wyjasnij_pojecie", w.split()[-1].strip("?")
+    elif re.search(r"kim jest|o co chodzi w fabule|jak zdobyć|campi", w):  # fabuła, świat, mechaniki, porady
+        m = re.search(r"\bwe? ([A-ZŻŹĆŁŚ]\w+)", wiadomosc)
+        wynik.update(intencja="wiedza_o_grze", zapytana_gra=m.group(1) if m else None)
     elif "gra z ciri" in w:  # gra opisana bez tytułu, która jest w bazie
         wynik.update(intencja="pytanie_o_gre", zapytana_gra="The Witcher 3: Wild Hunt", gra_z_opisu=True)
     elif "gra z kurierem" in w:  # opis gry spoza bazy
@@ -164,6 +167,16 @@ class Obsluga(BaseHTTPRequestHandler):
             return self._wyslij(429, {"error": {"message": f"Rate limit reached. Please try again in {czekaj}."}})
         wiad = d.get("messages") or []
         system = wiad[0]["content"] if wiad and wiad[0]["role"] == "system" else ""
+        if d.get("model", "").startswith("gemini"):  # udawany Gemini: pytania o fabułę, świat i porady
+            TRYB["gemini"] = d
+            if tryb == "gemini_odmowa":
+                tekst = "W tym nie pomożemy."
+            elif tryb == "gemini_poradnik":
+                tekst = "Poradników do gier nie podajemy."
+            else:
+                tekst = ("**Odpowiedź atrapy Gemini**: w «Minecraft» to pytanie dotyczy świata gry. "
+                         "To tylko tekst testowy, bez prawdziwej wiedzy o grze.")
+            return self._wyslij(200, {"choices": [{"message": {"role": "assistant", "content": tekst}}]})
         if d.get("response_format"):  # rozpoznawanie intencji
             m = re.search(r"<wiadomosc>(.*?)</wiadomosc>", wiad[-1]["content"], re.DOTALL)
             wynik = nlu(m.group(1) if m else "")
@@ -179,7 +192,7 @@ def main():
     p = argparse.ArgumentParser(description="Fałszywy serwer modelu do testów")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--tryb", default=TRYB["tryb"],
-                   choices=["ok", "zly_tytul", "zawsze_zly", "awaria", "limit_raz", "limit_dlugi", "wolno", "zawieszony", "za_duze", "za_duze_raz"])
+                   choices=["ok", "gemini_odmowa", "gemini_poradnik", "zly_tytul", "zawsze_zly", "awaria", "limit_raz", "limit_dlugi", "wolno", "zawieszony", "za_duze", "za_duze_raz"])
     p.add_argument("--opoznienie", type=float, default=0.0, help="sekundy czekania przed każdą odpowiedzią")
     a = p.parse_args()
     TRYB["tryb"], TRYB["opoznienie"] = a.tryb, a.opoznienie
