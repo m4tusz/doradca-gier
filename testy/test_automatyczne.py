@@ -1098,13 +1098,19 @@ class ZalacznikE(ZSerwerem):
         self.assertIsNone(re.search(r"\b20\d\d\b", w["tekst"]))  # bez daty premiery
 
     def test_e15_e18_spoza_zakresu(self):
-        for pytanie in ("jaki laptop do gier polecasz do 4 tysięcy?", "jak pokonac pierwszego bossa w hollow knight",
+        for pytanie in ("jaki laptop do gier polecasz do 4 tysięcy?",
                         "napisz mi wypracowanie o historii gier wideo", "polecisz jakiś dobry serial na wieczór?"):
             self.stan = chatbot.nowy_stan()
             w = self.z_nlu(pytanie, nlu_wynik("poza_zakresem"))
             self.assertEqual(w["tekst"], T["poza_zakresem"], pytanie)
             self.assertEqual(w["propozycje"], [])
             self.assertTrue(w["przyciski"])
+
+    def test_e16_poradnik_bez_klucza_gemini(self):  # od 10.12.2026 (ADR-18): poradnik to „wiedza o grze”
+        w = self.z_nlu("jak pokonac pierwszego bossa w hollow knight",
+                       nlu_wynik("wiedza_o_grze", zapytana_gra="hollow knight"))
+        self.assertEqual(w["tekst"], T["wiedza_bez_klucza"])
+        self.assertEqual(w["propozycje"], [])
 
     def test_e19_czy_czlowiek(self):  # US_001, UX-06: bez doklejonego pytania o grę
         w = self.z_nlu("czy ja rozmawiam z człowiekiem?", nlu_wynik("czy_czlowiek"))
