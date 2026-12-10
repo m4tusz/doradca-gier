@@ -459,15 +459,17 @@
 [data-testid="stDialog"] .st-key-polka_pudelka { --kol: 6; }
 [data-testid="stDialog"] .dg-polka-tytul h2 { display: none; }  /* tytuł „Twoja półka” jest już w nagłówku okienka */
 /* okienko samo ustawia fokus na pierwszym pudełku: opis gry pokazujemy dopiero po najechaniu, dotknięciu albo Tab */
+/* w okienku dymek z opisem jest obok pudełka, a nie pod nim: okienko ucina wszystko poniżej swojej krawędzi */
+[data-testid="stDialog"] .dg-pudelko .dg-dymek { top: auto; bottom: 0; left: calc(100% + 12px); right: auto;
+  transform: translate(-6px, 0) scale(.97); transform-origin: bottom left; }
+[data-testid="stDialog"] .dg-pudelko:hover .dg-dymek, [data-testid="stDialog"] .dg-pudelko:focus .dg-dymek { transform: translate(0, 0) scale(1); }
+[data-testid="stDialog"] .st-key-polka_pudelka > :is(:nth-child(6n+5), :nth-child(6n)) .dg-dymek { left: auto; right: calc(100% + 12px);
+  transform: translate(6px, 0) scale(.97); transform-origin: bottom right; }
+[data-testid="stDialog"] .st-key-polka_pudelka > :is(:nth-child(6n+5), :nth-child(6n)) .dg-pudelko:is(:hover, :focus) .dg-dymek { transform: translate(0, 0) scale(1); }
 [data-testid="stDialog"] .dg-pudelko:focus:not(:focus-visible):not(:hover) .dg-dymek { opacity: 0; visibility: hidden; }
-[data-testid="stDialog"] .st-key-polka_pudelka > * { --dg-l: 50%; --dg-r: auto; --dg-tx: -50%; }
-[data-testid="stDialog"] .st-key-polka_pudelka > :nth-child(6n+1), [data-testid="stDialog"] .st-key-polka_pudelka > :nth-child(6n+2) { --dg-l: 0; --dg-r: auto; --dg-tx: 0; }
-[data-testid="stDialog"] .st-key-polka_pudelka > :nth-child(6n+5), [data-testid="stDialog"] .st-key-polka_pudelka > :nth-child(6n) { --dg-l: auto; --dg-r: 0; --dg-tx: 0; }
 @media (max-width: 640px) {
   [data-testid="stDialog"] .st-key-polka_pudelka { --kol: 3; }
-  [data-testid="stDialog"] .st-key-polka_pudelka > * { --dg-l: 50%; --dg-r: auto; --dg-tx: -50%; }
-  [data-testid="stDialog"] .st-key-polka_pudelka > :nth-child(3n+1) { --dg-l: 0; --dg-r: auto; --dg-tx: 0; }
-  [data-testid="stDialog"] .st-key-polka_pudelka > :nth-child(3n) { --dg-l: auto; --dg-r: 0; --dg-tx: 0; }
+  [data-testid="stDialog"] .dg-pudelko .dg-dymek { display: none; }
   .st-key-polka_kolko { left: 10px; top: auto; bottom: 132px; transform: none; }  /* nad polem wiadomości */
   .st-key-p_polka button { width: 50px; height: 50px; }
 }
