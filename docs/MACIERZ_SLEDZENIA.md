@@ -105,3 +105,18 @@ Skróty testów:
 | Chatbot mówi, że jest AI | powitanie, stopka, `T["czy_czlowiek"]` | TA `test_powitanie…`, `test_e19…` | ✅ |
 | Trudne sytuacje | strażnik, gotowe teksty, `llm.py` | TA `FR`, `Straznik`, `Awarie`, `ZalacznikE` | ✅ |
 | RODO | `dziennik.py`, formularz | TA `Dziennik` | ✅ |
+
+## Poprawki po prezentacji (10.12.2026, po v1.2)
+
+Zmiany z uwag zespołu po pokazie prototypu. Nie są jeszcze opisane w PRD; trafią do kolejnej wersji PRD.
+
+| Zmiana | Gdzie | Test | Stan |
+|---|---|---|---|
+| „Do czego służysz?”, „co umiesz?”, „kim jesteś?” → stała odpowiedź: AI, zakres, liczba gier w bazie (bez modelu) | `pytanie_o_nas`, `O_NAS`, `T["o_nas"]` | TA `ONas` (3 testy) | ✅ |
+| Po 4. niezrozumieniu z rzędu ostrzeżenie, po 5. koniec rozmowy (pole wiadomości zablokowane, przyciski „Nowa rozmowa” i „Porozmawiaj z człowiekiem”) | `LIMIT_KONCA`, `T["nie_rozumiem_4"]`, `T["koniec_rozmowy"]`, `stan["zakonczona"]`, `app.py` | TA `test_koniec_rozmowy_po_5_niezrozumianych`, `test_fr004_fr005…`; R | ✅ |
+| Wygaszanie sesji: po 30 min bez aktywności usuwamy rozmowę i klucz API z pamięci, z komunikatem (półka zostaje) | `app.py` (`sesja_wygasla`), `konfiguracja.json` (`wygaszanie_sesji_min`) | R (sprawdzone z czasem skróconym do 12 s) | ✅ |
+| Szybki start zwinięty, z podpisem dla osób, które są tu pierwszy raz | `app.py`, `wyglad.css` | R | ✅ |
+| Dymek rozmówcy bez awatara; po wysłaniu wiadomości strona przewija się tak, że wiadomość jest u góry, a pod nią odpowiedź | `wyglad.css`, `wyglad.SKRYPT_PRZEWIJANIA` | R | ✅ |
+| Przycisk w formularzu do zespołu wyśrodkowany | `formularz_czlowiek` | R | ✅ |
+
+R = sprawdzone ręcznie w aplikacji na fałszywym serwerze modelu (10.12.2026).

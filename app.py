@@ -31,6 +31,7 @@ DOSTAWCY = KONFIG["dostawcy"]
 DNI_LOGOW = int(KONFIG.get("przechowywanie_logow_dni", 30))
 EMAIL = KONFIG.get("kontakt_email", "")
 WERSJE_OPIS = {"A3": "A3 (domyślna)", "A4": "A4 (do testu)", "A2": "A2", "A": "A", "B": "B"}
+WYGASZANIE_MIN = float(KONFIG.get("wygaszanie_sesji_min", 30))  # po tylu minutach bez aktywności sesja wygasa
 MAX_ZNAKOW = 1500
 MAX_MAILTO = 1200  # dłuższe linki mailto nie otwierają się w części programów pocztowych
 
@@ -75,6 +76,19 @@ USTAWIENIA_DOMYSLNE = {"klucz": KLUCZ_LOKALNY, "dostawca": KONFIG["domyslny_dost
                        "model": DOSTAWCY[KONFIG["domyslny_dostawca"]].get("model", ""), "wersja": "A3"}
 for _k, _v in USTAWIENIA_DOMYSLNE.items():
     ss.setdefault(f"ust_{_k}", _v)
+
+# wygaszanie sesji: po WYGASZANIE_MIN minutach bez aktywności usuwamy rozmowę i klucz z pamięci (półka zostaje).
+# Streamlit odświeża stronę tylko po działaniu użytkownika, więc sprawdzamy to przy pierwszym działaniu po przerwie.
+sesja_wygasla = time.time() - ss.get("ostatnia_aktywnosc", time.time()) > WYGASZANIE_MIN * 60
+if sesja_wygasla:
+    nowa_rozmowa()
+    if ss.ust_klucz != KLUCZ_LOKALNY:
+        ss.ust_klucz = ""
+        ss.pop("klucz_status", None)
+    ss.wiadomosci.insert(0, wiadomosc_bota(
+        f"Poprzednia rozmowa wygasła po {WYGASZANIE_MIN:g} minutach bez aktywności, więc ją usunęliśmy"
+        + (" razem z kluczem API. Wpisz klucz ponownie w „Ustawieniach”." if not ss.ust_klucz else ".")))
+ss.ostatnia_aktywnosc = time.time()
 
 
 # ---------------------------------------------------------------- pomocnicze
@@ -278,7 +292,9 @@ def formularz_czlowiek():
                               placeholder="np. adres@example.com")
         st.caption("Użyjemy go tylko po to, żeby odpowiedzieć na tę sprawę. Nie zapisujemy go w logach. "
                    "Bez adresu zespół odpowie na adres, z którego wyślesz e-mail.")
-    if not st.button("Przygotuj wiadomość do zespołu", type="primary"):
+    with st.container(horizontal_alignment="center"):
+        wyslij = st.button("Przygotuj wiadomość do zespołu", type="primary", key="przygotuj_zgloszenie")
+    if not wyslij:
         return
     brak_adresu_zespolu = "UZUPELNIJ" in EMAIL or "@" not in EMAIL
     if not zgoda:  # US_015, negatywny: bez zgody niczego nie przekazujemy, tylko podajemy adres zespołu
@@ -465,15 +481,19 @@ for i, w in enumerate(ss.wiadomosci):
             st.feedback("stars", key=f"ocena_{w['id']}", on_change=zapisz_ocene, args=(w,))
         if w.get("czlowiek"):
             st.button("Porozmawiaj z człowiekiem", key=f"czl_{w['id']}", on_click=otworz_formularz)
-        if i == ostatnia and w.get("przyciski") and not start_widoczny:
+        if i == ostatnia and ss.stan.get("zakonczona"):
+            st.button("Nowa rozmowa", key=f"nowa_{w['id']}", type="primary", icon=":material/refresh:",
+                      on_click=nowa_rozmowa_klik)
+        elif i == ostatnia and w.get("przyciski") and not start_widoczny:
             kp = f"szybkie_{w['id']}"
             st.pills("Szybka odpowiedź", w["przyciski"], key=kp, on_change=szybka_odpowiedz, args=(kp,),
                      label_visibility="collapsed", disabled=not gotowy)
 
-if start_widoczny:
-    with st.container(border=True, key="szybki_start"):
-        st.markdown("### Szybki start")
-        st.caption("Wybierz kafelki albo napisz własnymi słowami w polu na dole.")
+if start_widoczny and not ss.stan.get("zakonczona"):
+    with st.container(key="szybki_start"), \
+            st.expander("Pierwszy raz tutaj? Szybki start: wybierz kafelki zamiast pisać", icon=":material/bolt:"):
+        st.caption("Dla osób, które są tu pierwszy raz albo nie wiedzą, co napisać: zaznacz czas, energię i platformę, "
+                   "a dobierzemy gry. Możesz też od razu napisać własnymi słowami w polu na dole.")
         st.segmented_control("Ile masz czasu?", list(CZAS_KAFELKI), key="k_czas")
         st.segmented_control("Ile masz dziś energii?", list(ENERGIA_KAFELKI), key="k_energia")
         st.pills("Na czym grasz?", list(PLATFORMY_KAFELKI), selection_mode="multi", key="k_platformy")
@@ -519,8 +539,11 @@ components.html(OGLOSZENIE_JS.replace("__TEKST__", json.dumps("Doradca gier: " +
 
 st.caption("Rozmawiasz z programem opartym na sztucznej inteligencji. Nie podawaj danych osobowych.")
 
-wpisana = st.chat_input("Napisz, ile masz czasu i na co masz ochotę…", max_chars=MAX_ZNAKOW, disabled=not gotowy)
-wiadomosc = wpisana or ss.oczekujaca
+zakonczona = bool(ss.stan.get("zakonczona"))
+wpisana = st.chat_input("Rozmowa zakończona: kliknij „Nowa rozmowa”" if zakonczona
+                        else "Napisz, ile masz czasu i na co masz ochotę…",
+                        max_chars=MAX_ZNAKOW, disabled=not gotowy or zakonczona)
+wiadomosc = None if sesja_wygasla or zakonczona else (wpisana or ss.oczekujaca)  # po wygaśnięciu nie wysyłamy
 ss.oczekujaca = None
 
 if wiadomosc and gotowy:
@@ -558,8 +581,9 @@ if wiadomosc and gotowy:
         ss.pokaz_formularz = True  # FR_007: od razu formularz, bez dodatkowych pytań
     st.rerun()
 
-# lot okładki z karty na półkę (stały skrypt, bez danych od użytkownika)
+# lot okładki z karty na półkę i przewijanie do nowej wiadomości (stałe skrypty, bez danych od użytkownika)
 st.html(wyglad.SKRYPT_LOTU, unsafe_allow_javascript=True)
+st.html(wyglad.SKRYPT_PRZEWIJANIA, unsafe_allow_javascript=True)
 
 if ss.pop("pokaz_formularz", False):
     formularz_czlowiek()

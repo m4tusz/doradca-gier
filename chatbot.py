@@ -80,6 +80,11 @@ T = {
     "nie_rozumiem": "Nie rozumiemy tej wiadomości. Napisz to inaczej, na przykład: „mam godzinę, gram na PC, chcę się odprężyć”.",
     "nie_rozumiem_2": "Wciąż nie wiemy, o co chodzi. Możemy pomóc w trzech sprawach: dobór gry na dziś, informacje o grze z naszej bazy (długość, platformy, poziom trudności) i wyjaśnienie pojęcia z gier. Której sprawy dotyczy Twoja wiadomość?",
     "nie_rozumiem_3": "Nie udało nam się zrozumieć, o co chodzi. Kliknij „Porozmawiaj z człowiekiem”: zgłoszenie z historią tej rozmowy (jeśli się zgodzisz) trafi do zespołu, który odpowie e-mailem w ciągu 2 dni roboczych.",
+    # po przekazaniu: ostrzeżenie, a potem koniec rozmowy (pole wiadomości się blokuje, zostaje „Nowa rozmowa”)
+    "nie_rozumiem_4": "Wciąż nie rozumiemy tej wiadomości. Jeśli kolejna też będzie dla nas niejasna, zakończymy tę rozmowę. Możesz wtedy zacząć nową albo napisać do zespołu przyciskiem „Porozmawiaj z człowiekiem”.",
+    "koniec_rozmowy": "Kończymy tę rozmowę, bo kilku wiadomości z rzędu nie udało nam się zrozumieć. Kliknij „Nowa rozmowa”, żeby zacząć od początku, albo „Porozmawiaj z człowiekiem”, żeby napisać do zespołu.",
+    # pytanie o to, kim jesteśmy i do czego służymy
+    "o_nas": "Jesteśmy Doradcą gier, programem opartym na sztucznej inteligencji. Pomagamy wybrać grę na dziś: dopasowujemy ją do Twojego czasu, zmęczenia, nastroju i sprzętu, a polecamy tylko gry z naszej bazy ({ile} gier). Podajemy też informacje o tych grach (długość, platformy, poziom trudności) i wyjaśniamy pojęcia z gier. Napisz, ile masz dziś czasu i na czym grasz.",
     # FR_002: dwie intencje prawie po równo
     "dwie_sprawy": "Chodzi o {a} czy o {b}?",
     # FR_008: frustracja (bez udawanych uczuć)
@@ -138,6 +143,7 @@ NIEJASNE_ODRZUCENIE = r"(nie|nie to|nie ta|nie tę|nie ta gra|to nie to|nie pasu
 PROG_PEWNOSCI = 0.70  # FR_001
 ROZNICA_INTENCJI = 0.10  # FR_002
 LIMIT_PROB = 3  # FR_005
+LIMIT_KONCA = 5  # po tylu niezrozumianych wiadomościach z rzędu kończymy rozmowę
 # FR_002: jak nazwać sprawę w pytaniu i jaki tekst dać na przycisk; intencje z jednej grupy uznajemy za tę samą sprawę
 SPRAWY = {
     "polec_gre": ("dobor", "propozycję gry", "Poleć mi grę"),
@@ -308,7 +314,7 @@ def nowy_stan():
         "posiadane": [], "lubiane": [], "odrzucone": [], "nieznane_gry": [], "polka": [],
         "proponowane": [], "ostatnie": [], "historia": [{"role": "assistant", "content": T["powitanie"]}], "pytano": [],
         "niezrozumiane": 0, "ostatnia_intencja": None, "wsparcie_podane": False, "czeka_na_dobor": False,
-        "limity": {},
+        "limity": {}, "zakonczona": False,
     }
 
 
@@ -642,6 +648,25 @@ PYTANIE_CZY_CZLOWIEK = re.compile(r"\b(czy|jeste[śs]|to)\b[^.?!]{0,25}\b(rozmaw
                                   r"\b(człowiek|czlowiek|bot|ai|program)")
 
 
+# „do czego służysz?”, „co umiesz?”, „kim jesteś?”: cała wiadomość jest pytaniem o chatbota (bez prośby o grę)
+O_NAS = re.compile(
+    r"(hej|czesc|siema|witam|elo|dzien dobry)?\s*(a|i|to|ok|dobra)?\s*(powiedz\s+)?("
+    r"do czego (ty )?(sluzysz|jestes|to sluzy|sluzy (ten|to) (chat ?bot|czat ?bot|bot|program|strona|aplikacja))"
+    r"|(co|czym) (ty )?(umiesz|potrafisz|robisz|mozesz|sie zajmujesz)( robic| zrobic)?( dla mnie)?"
+    r"|(kim|czym) (ty )?jestes|kto (ty )?jestes|przedstaw sie|opowiedz (cos )?o sobie"
+    r"|w czym (mi )?(pomagasz|mozesz (mi )?pomoc|pomozesz)|jak (ty )?dzialasz|jak to dziala"
+    r"|co to (jest )?za (bot|chat ?bot|czat ?bot|program|strona|aplikacja)"
+    r")\s*(tak (w ogole|wlasciwie)|w ogole|wlasciwie)?")
+
+
+WYPELNIACZE_O_NAS = re.compile(r"\b(tak w ogole|w ogole|wlasciwie|ty|wiec|no|tutaj|tu)\b")
+
+
+def pytanie_o_nas(tekst):
+    t = re.sub(r"\s+", " ", WYPELNIACZE_O_NAS.sub(" ", norm(tekst))).strip()
+    return bool(O_NAS.fullmatch(t))
+
+
 def prosba_o_czlowieka_wzorzec(tekst):
     t = (tekst or "").lower()
     if PYTANIE_CZY_CZLOWIEK.search(t):
@@ -731,15 +756,25 @@ def odpowiedz(stan, wiadomosc, ust):
         # FR_004/FR_005: każda kolejna próba z innym komunikatem, po 3 próbach przekazanie do zespołu
         stan["niezrozumiane"] += 1
         n = stan["niezrozumiane"]
+        if n >= LIMIT_KONCA:
+            stan["zakonczona"] = True
+            return koniec(T["koniec_rozmowy"], "koniec_rozmowy", czlowiek=True)
+        if n == LIMIT_KONCA - 1:
+            return koniec(T["nie_rozumiem_4"], "nie_rozumiem", czlowiek=True)
         if n >= LIMIT_PROB:
             return koniec(T["nie_rozumiem_3"], "nie_rozumiem", czlowiek=True)
         if n == 2:
             return koniec(T["nie_rozumiem_2"], "nie_rozumiem", przyciski=PRZYCISKI_SPRAWY)
         return koniec(T["nie_rozumiem"], "nie_rozumiem", przyciski=PRZYCISKI_PRZYKLADY)
 
+    if stan.get("zakonczona"):
+        return koniec(T["koniec_rozmowy"], "koniec_rozmowy", czlowiek=True)
     straz = straznik_wejscia(wiadomosc)
     if straz:
         return koniec(T[straz], straz)
+    if pytanie_o_nas(wiadomosc):  # bez modelu: stała odpowiedź, kim jesteśmy i w czym pomagamy
+        stan["niezrozumiane"] = 0
+        return koniec(T["o_nas"].format(ile=len(KATALOG)), "o_nas", przyciski=PRZYCISKI_PRZYKLADY)
     try:
         nlu = _z_przycisku(stan, wiadomosc) or _nlu(stan, wiadomosc, ust)
         if nlu is None:

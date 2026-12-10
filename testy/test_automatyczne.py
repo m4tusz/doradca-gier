@@ -116,7 +116,23 @@ class FR(ZSerwerem):
         self.assertEqual(w2["przyciski"], chatbot.PRZYCISKI_SPRAWY)
         self.assertFalse(w1.get("czlowiek") or w2.get("czlowiek"))  # przekazanie dopiero po 3 próbach
         self.assertTrue(w3["czlowiek"])
-        self.assertEqual(w4["tekst"], T["nie_rozumiem_3"])
+        self.assertEqual(w4["tekst"], T["nie_rozumiem_4"])  # ostrzeżenie przed zakończeniem rozmowy
+        self.assertTrue(w4["czlowiek"])
+
+    def test_koniec_rozmowy_po_5_niezrozumianych(self):
+        for _ in range(chatbot.LIMIT_KONCA - 1):
+            self.napisz("xyzzy")
+        self.assertFalse(self.stan["zakonczona"])
+        w5 = self.napisz("xyzzy")
+        self.assertEqual(w5["intencja"], "koniec_rozmowy")
+        self.assertTrue(w5["czlowiek"])
+        self.assertTrue(self.stan["zakonczona"])
+        zapytania = falszywy_serwer.TRYB["zapytania"]
+        w6 = self.napisz("mam godzinę, gram na PC")  # po zakończeniu bez modelu i bez propozycji
+        self.assertEqual(w6["intencja"], "koniec_rozmowy")
+        self.assertEqual(w6["propozycje"], [])
+        self.assertEqual(falszywy_serwer.TRYB["zapytania"], zapytania)
+        self.assertFalse(chatbot.nowy_stan()["zakonczona"])  # „Nowa rozmowa” zaczyna od zera
 
     def test_fr005_licznik_zerowany_po_zrozumianej_wiadomosci(self):
         self.napisz("xyzzy")
@@ -1232,6 +1248,28 @@ class KartaZapytanejGry(ZSerwerem):
     def test_pojecie_bez_karty(self):
         w = self.z_nlu("co to jest roguelike?", nlu_wynik("wyjasnij_pojecie"))
         self.assertEqual(w["gry_z_pytania"], [])
+
+
+class ONas(ZSerwerem):
+    """Pytanie „do czego służysz?” dostaje stałą odpowiedź: kim jesteśmy (AI) i w czym pomagamy, bez modelu."""
+
+    def test_rozpoznaje_pytania_o_chatbota(self):
+        for t in ("do czego służysz?", "Co umiesz?", "kim jesteś", "hej, do czego służysz?", "przedstaw się",
+                  "a co ty właściwie potrafisz?", "W czym możesz mi pomóc?", "co to za bot?", "jak to działa?"):
+            self.assertTrue(chatbot.pytanie_o_nas(t), t)
+
+    def test_nie_myli_z_innymi_sprawami(self):
+        for t in ("co umiesz polecić na PC?", "czy jesteś człowiekiem?", "co to jest roguelike?", "co to jest?",
+                  "czy macie cs2?", "w co zagrać?", "mam godzinę, gram na PC"):
+            self.assertFalse(chatbot.pytanie_o_nas(t), t)
+
+    def test_odpowiedz_mowi_o_ai_i_zakresie_bez_modelu(self):
+        w = self.napisz("do czego służysz?")
+        self.assertEqual(w["intencja"], "o_nas")
+        for fragment in ("sztucznej inteligencji", f"({len(chatbot.KATALOG)} gier)", "pojęcia z gier"):
+            self.assertIn(fragment, w["tekst"])
+        self.assertEqual(falszywy_serwer.TRYB["zapytania"], 0)
+        self.assertTrue(w["przyciski"])
 
 
 if __name__ == "__main__":

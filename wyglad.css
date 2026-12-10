@@ -110,9 +110,10 @@
 [data-testid="stChatMessageAvatarCustom"] {
   border-radius: 14px; background: linear-gradient(135deg, #6D4AFF, #FF5FA8); color: #FFFFFF; border: none;
 }
-[data-testid="stChatMessage"]:has([class*="st-key-uzytkownik_"]) [data-testid="stChatMessageAvatarCustom"] {
-  background: rgba(255,255,255,.18);
-}
+/* dymek użytkownika bez awatara: po prawej i w kolorach marki widać, kto pisze */
+[data-testid="stChatMessage"]:has([class*="st-key-uzytkownik_"]) [data-testid="stChatMessageAvatarCustom"] { display: none; }
+/* przewijanie do nowej wiadomości zatrzymuje się pod pływającym paskiem przycisków */
+[data-testid="stChatMessage"] { scroll-margin-top: 84px; }
 
 /* ---------- tytuły gier w tekście z podpowiedzią po najechaniu ---------- */
 .dg-gra { position: relative; display: inline; font-weight: 700; color: var(--dg-akcent-tekst);
@@ -224,13 +225,15 @@
 @keyframes dg-mieni { to { background-position: -200% 0; } }
 
 /* ---------- szybki start (kafelki) ---------- */
-.st-key-szybki_start {
-  background: var(--dg-szklo); border: 1px solid var(--dg-ramka) !important; border-radius: 24px !important;
-  padding: 20px 22px !important; box-shadow: 0 12px 34px var(--dg-cien);
+/* zwinięty na start: kafelki są dla osób nowych, reszta od razu pisze */
+.st-key-szybki_start [data-testid="stExpander"] details {
+  background: var(--dg-szklo); border: 1px solid var(--dg-ramka); border-radius: 24px;
+  box-shadow: 0 12px 34px var(--dg-cien);
   backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
   animation: dg-wjazd .5s .1s cubic-bezier(.2,.8,.2,1) both;
 }
-.st-key-szybki_start h3 { font-family: "Space Grotesk", sans-serif; }
+.st-key-szybki_start summary { padding: 14px 18px; }
+.st-key-szybki_start summary p { font: 600 1rem/1.3 "Space Grotesk", sans-serif; }
 [data-testid="stBaseButton-pills"], [data-testid="stBaseButton-segmented_control"] {
   transition: transform .15s ease, box-shadow .2s ease, border-color .2s ease;
 }
@@ -453,7 +456,7 @@
 /* ---------- ograniczony ruch: bez animacji ---------- */
 @media (prefers-reduced-motion: reduce) {
   .stApp, .dg-logo, .dg-logo::before, .dg-gradient, .dg-odznaka i, [data-testid="stChatMessage"],
-  [class*="st-key-karta_"], .dg-kropki i, .dg-szkielet span, .st-key-szybki_start,
+  [class*="st-key-karta_"], .dg-kropki i, .dg-szkielet span, .st-key-szybki_start details,
   [data-testid="stBaseButton-primary"]::after, .st-key-pasek, [data-testid="stDialog"] div[role="dialog"],
   .dg-nowe, .dg-nowe .dg-pudelko-okladka, [class*="st-key-zdejmij_"], .dg-wyladowalo { animation: none !important; }
   .dg-pudelko-okladka { transition: none !important; }

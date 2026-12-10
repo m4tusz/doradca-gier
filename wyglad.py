@@ -208,6 +208,52 @@ def pudelko(g, nowe=False):
             f'<span class="dg-pudelko-podpis" aria-hidden="true">{e(g["tytul"])}</span>{_dymek(g)}</div>')
 
 
+# Przewijanie do nowej wiadomości rozmówcy. Stały skrypt (bez danych od użytkownika i modelu).
+# Gdy pojawi się nowy dymek rozmówcy (także „uzytkownik_nowa” w czasie, gdy chatbot pisze), strona przewija się tak,
+# żeby ten dymek był u góry, a pod nim było widać „pisze” i odpowiedź. Dymki obecne przy wczytaniu strony nie przewijają.
+SKRYPT_PRZEWIJANIA = """<script>
+(() => {
+  if (window.__dgPrzewijanie) return;
+  window.__dgPrzewijanie = 2;
+  const widziane = new Set();
+  const klucz = (el) => (el.className.match(/st-key-uzytkownik_[0-9a-z]+/) || [''])[0];
+  const przewin = (el) => {
+    const dymek = el.closest('[data-testid="stChatMessage"]') || el;
+    const plynnie = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Streamlit sam „przykleja” czat do dołu strony, gdy dochodzą karty i okładki. Czekamy, aż wysokość strony
+    // przestanie się zmieniać (najdłużej 4 s), i dopiero wtedy przewijamy, żeby było widać początek odpowiedzi.
+    const kont = document.querySelector('[data-testid="stAppScrollToBottomContainer"]') || document.scrollingElement;
+    let wys = -1, stale = 0, ile = 0;
+    clearInterval(window.__dgPrzewTimer);
+    window.__dgPrzewTimer = setInterval(() => {
+      ile += 1;
+      stale = kont.scrollHeight === wys ? stale + 1 : 0;
+      wys = kont.scrollHeight;
+      if (stale >= 3 || ile >= 40) {
+        clearInterval(window.__dgPrzewTimer);
+        dymek.scrollIntoView({ behavior: plynnie ? 'smooth' : 'auto', block: 'start' });
+      }
+    }, 100);
+  };
+  const szukaj = (poczatek) => {
+    document.querySelectorAll('[class*="st-key-uzytkownik_"]').forEach((el) => {
+      const k = klucz(el);
+      if (k === 'st-key-uzytkownik_nowa') {  // ten sam klucz przy każdej wiadomości: liczy się nowy element
+        if (el.dataset.dgWidziany) return;
+        el.dataset.dgWidziany = '1';
+      } else {
+        if (widziane.has(k)) return;
+        widziane.add(k);
+      }
+      if (!poczatek) przewin(el);
+    });
+  };
+  szukaj(true);
+  new MutationObserver(() => szukaj(false)).observe(document.body, { childList: true, subtree: true });
+})();
+</script>"""
+
+
 # Lot okładki z karty na półkę. Stały skrypt (bez danych od użytkownika i modelu), wstawiany przez
 # st.html(..., unsafe_allow_javascript=True), więc działa na stronie, a nie w iframe.
 # 1) Przy kliknięciu „Na półkę” zapamiętuje położenie i obrazek okładki z karty.
