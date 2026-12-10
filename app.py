@@ -497,7 +497,7 @@ def okno_ustawien():
             st.text_input("Klucz Gemini", type="password", key="_ust_klucz_gemini", placeholder="opcjonalny, np. AIza…",
                           autocomplete="off", on_change=_zapamietaj, args=("klucz_gemini",))
             st.caption(f"Bez niego chatbot działa normalnie, tylko nie odpowiada na pytania o fabułę, postacie, świat gry, "
-                       "mechaniki i poradniki, np. „kim jest Ciri?” albo „jak pokonać pierwszego bossa w Hollow Knight?”. "
+                       "mechaniki i poradniki. "
                        f"[Weź darmowy klucz Gemini]({WIEDZA.get('klucz_url', '#')}) w Google AI Studio, bez karty "
                        "i bez włączania płatności. Zaloguj się prywatnym kontem Google: konta uczelniane i firmowe "
                        "często mają AI Studio wyłączone. Na darmowym planie Google może wykorzystywać treść pytań do "
