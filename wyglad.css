@@ -326,7 +326,9 @@
   background: linear-gradient(135deg, #FFB547, #FF5FA8); box-shadow: 0 6px 16px rgba(255,95,168,.35); position: relative; }
 .dg-polka-ikona::before, .dg-polka-ikona::after { content: ""; position: absolute; left: 7px; right: 7px; height: 3px; border-radius: 2px; background: #FFFFFF; }
 .dg-polka-ikona::before { top: 12px; } .dg-polka-ikona::after { top: 20px; }
-.st-key-polka_pobierz { flex: none; width: auto !important; }
+.st-key-polka_pobierz, .st-key-polka_wyczysc, .st-key-polka_tak, .st-key-polka_anuluj { flex: none; width: auto !important; }
+.st-key-polka_potwierdzenie { margin: 4px 0 10px; padding: 10px 14px; border-radius: 16px; flex-wrap: wrap;
+  background: var(--dg-zaznaczenie); }
 
 /* rząd pudełek: siatka o stałej liczbie kolumn, żeby wiedzieć, które pudełko jest przy krawędzi */
 .st-key-polka_pudelka {

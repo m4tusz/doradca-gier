@@ -221,6 +221,12 @@ def zdejmij_z_polki(gid):
     ss.ogloszenie = f"«{chatbot.PO_ID[gid]['tytul']}» zdjęta z półki."
 
 
+def wyczysc_polke():
+    ss.stan["polka"] = []
+    ss.pop("polka_potwierdz", None)
+    ss.ogloszenie = "Półka jest pusta: zdjęliśmy z niej wszystkie gry."
+
+
 def _gry_slowo(n):
     if n == 1:
         return "gra"
@@ -244,6 +250,7 @@ def lista_polki_txt(gry):
 
 def otworz_polke():
     ss.pokaz_polke = True
+    ss._polka_otwarta = False
 
 
 def przycisk_polki():
@@ -261,6 +268,9 @@ def przycisk_polki():
 
 @st.dialog("Twoja półka", width="large", on_dismiss="rerun")  # po zamknięciu odświeżamy licznik przy przycisku
 def okno_polki():
+    if not ss.get("_polka_otwarta"):  # świeże otwarcie: bez pytania o czyszczenie z poprzedniego razu
+        ss.pop("polka_potwierdz", None)
+    ss._polka_otwarta = True
     if not ss.stan["polka"]:
         st.info("Półka jest pusta. Kliknij „Na półkę” przy karcie gry, żeby ją tu odłożyć.", icon=":material/shelves:")
         return
@@ -277,6 +287,15 @@ def pokaz_polke():
             st.html(wyglad.naglowek_polki(len(gry), _gry_slowo(len(gry)), godziny, bez_konca))
             st.download_button("Pobierz listę", lista_polki_txt(gry), file_name="polka_z_grami.txt",
                                mime="text/plain", icon=":material/download:", on_click="ignore", key="polka_pobierz")
+            if not ss.get("polka_potwierdz"):
+                st.button("Wyczyść półkę", icon=":material/delete_sweep:", key="polka_wyczysc",
+                          on_click=lambda: ss.update(polka_potwierdz=True), help="Zdejmij wszystkie gry z półki")
+        if ss.get("polka_potwierdz"):  # jedno potwierdzenie, bo tego nie da się cofnąć
+            with st.container(key="polka_potwierdzenie", horizontal=True, vertical_alignment="center"):
+                st.markdown(f"Zdjąć z półki wszystkie gry ({len(gry)})? Tego nie da się cofnąć.")
+                st.button("Tak, wyczyść", type="primary", icon=":material/delete_sweep:", key="polka_tak",
+                          on_click=wyczysc_polke)
+                st.button("Anuluj", key="polka_anuluj", on_click=lambda: ss.pop("polka_potwierdz", None))
         with st.container(key="polka_pudelka", horizontal=True, gap=None):
             for g in gry:
                 with st.container(key=f"pudelko_{g['id']}"):
