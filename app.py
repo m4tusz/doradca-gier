@@ -498,7 +498,8 @@ def okno_ustawien():
                           autocomplete="off", on_change=_zapamietaj, args=("klucz_gemini",))
             st.caption(f"Bez niego chatbot działa normalnie, tylko nie odpowiada na takie pytania. "
                        f"[Weź darmowy klucz Gemini]({WIEDZA.get('klucz_url', '#')}) w Google AI Studio, bez karty "
-                       "i bez włączania płatności. Na darmowym planie Google może wykorzystywać treść pytań do "
+                       "i bez włączania płatności. Zaloguj się prywatnym kontem Google: konta uczelniane i firmowe "
+                       "często mają AI Studio wyłączone. Na darmowym planie Google może wykorzystywać treść pytań do "
                        "ulepszania swoich usług, dlatego wysyłamy do Gemini tylko samo pytanie o grę, bez reszty rozmowy.")
             gstatus = ss.get("gemini_status")
             if gstatus == "ok":

@@ -30,7 +30,7 @@ Wersja pod publicznym linkiem to bieżąca gałąź `main`. Jeśli po v1.2 zmien
   - Przy podanym czasie tygodniowym przelicza długość na tygodnie.
 - **Wyjaśnienie pojęcia z gier**, np. „co to roguelike?”.
 - **Opcjonalnie: pytania o fabułę, świat gry, mechaniki i porady** (od 10.12.2026, po v1.2), np. „kim jest Ciri?”, „jak zdobyć diamenty w Minecraft?”.
-  - Odpowiada model Gemini, tylko jeśli w „Ustawieniach” wpiszesz drugi, darmowy klucz Gemini (https://aistudio.google.com/apikey, bez karty i bez włączania płatności).
+  - Odpowiada model Gemini, tylko jeśli w „Ustawieniach” wpiszesz drugi, darmowy klucz Gemini (https://aistudio.google.com/apikey, bez karty i bez włączania płatności). Zaloguj się prywatnym kontem Google: konta uczelniane często mają AI Studio wyłączone („Nie masz dostępu do usługi AI Studio”).
   - Pod odpowiedzią jest zastrzeżenie, że to ogólna wiedza modelu, a nie dane z bazy. Do Gemini trafia tylko samo pytanie.
   - Bez klucza Gemini chatbot na takie pytania nie odpowiada merytorycznie i mówi, że może to robić z kluczem Gemini.
 - **Karty gier:** okładka, dane z katalogu, link do strony gry (Steam albo oficjalna strona), „Czemu to polecamy?”, „Na półkę” (lista na czas sesji, do pobrania), ocena trafności 1–5.
