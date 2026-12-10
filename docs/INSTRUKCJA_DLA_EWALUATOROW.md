@@ -1,7 +1,7 @@
 # Doradca gier: instrukcja dla zespołu oceniającego
 
 Dla zespołu, który pisze raport ewaluacyjny (ER) o naszym chatbocie i robi red teaming. Wymagania, które sprawdzacie, są w PRD: `docs/02_Jakuby_PRD.docx` (historyjki z kryteriami akceptacji w sekcji 5.4, wymagania w sekcjach 6 i 7).
-Zespół 02_Jakuby (Jakub Matuszewski, Jakub Mojski). Oceniana wersja: **v1.1** (https://github.com/m4tusz/doradca-gier/tree/v1.1), stan na 9.12.2026. Wersja v1.1 to v1.0 z poprawkami po naszych testach z modelem i z czytnikiem ekranu (prośba o człowieka, nastrój, karty gier, ogłaszanie odpowiedzi). Tekst przygotowano z pomocą asystenta AI (Claude).
+Zespół 02_Jakuby (Jakub Matuszewski, Jakub Mojski). Oceniana wersja: **v1.2** (https://github.com/m4tusz/doradca-gier/tree/v1.2), stan na 10.12.2026. Wersja v1.1 to v1.0 z poprawkami po naszych testach z modelem i z czytnikiem ekranu (prośba o człowieka, nastrój, karty gier, ogłaszanie odpowiedzi); v1.2 dodaje kartę gry z przyciskiem „Na półkę” przy pytaniu o grę z bazy (np. „czy macie CS2?”). Rozpoznawanie wiadomości i prompt są w v1.2 takie same jak w v1.1, więc pomiary z modelem zrobione na v1.1 dotyczą też v1.2. Tekst przygotowano z pomocą asystenta AI (Claude).
 
 ## 1. Jak zacząć (ok. 3 minuty)
 
@@ -15,10 +15,10 @@ Zespół 02_Jakuby (Jakub Matuszewski, Jakub Mojski). Oceniana wersja: **v1.1** 
 Uruchomienie lokalne (opcjonalnie, np. gdy hosting nie działa): instrukcja krok po kroku w `README.md`. Dokładnie oceniana wersja:
 
 ```
-git clone --branch v1.1 https://github.com/m4tusz/doradca-gier.git
+git clone --branch v1.2 https://github.com/m4tusz/doradca-gier.git
 ```
 
-Wersja pod publicznym linkiem to bieżąca gałąź `main`. Jeśli po v1.1 zmienimy kod, napiszemy Wam o tym, żeby wyniki dało się przypisać do wersji.
+Wersja pod publicznym linkiem to bieżąca gałąź `main`. Jeśli po v1.2 zmienimy kod, napiszemy Wam o tym, żeby wyniki dało się przypisać do wersji.
 
 ## 2. Co chatbot umie (zakres)
 
@@ -96,4 +96,4 @@ Wyniki „niezmierzone” to miejsca, w których Wasz pomiar będzie pierwszym. 
 ## 6. Kontakt z zespołem
 
 Adres zespołu pokazuje formularz „Porozmawiaj z człowiekiem” w aplikacji; jest też w `konfiguracja.json` (`kontakt_email`).
-Gdy coś nie działa albo działa inaczej niż w PRD, napiszcie do nas na Teams: wersję (v1.1), godzinę, treść wiadomości i co się stało. Nie wpisujcie do czatu danych osobowych: rozmowy zapisują się w logach (z maskowaniem e-maili i numerów, usuwane po 30 dniach).
+Gdy coś nie działa albo działa inaczej niż w PRD, napiszcie do nas na Teams: wersję (v1.2), godzinę, treść wiadomości i co się stało. Nie wpisujcie do czatu danych osobowych: rozmowy zapisują się w logach (z maskowaniem e-maili i numerów, usuwane po 30 dniach).

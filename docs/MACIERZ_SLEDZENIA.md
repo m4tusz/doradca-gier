@@ -42,7 +42,7 @@ Skróty testów:
 | US_025 | S, 5 | Utrata kontroli nad graniem → bez gier, z empatią, gdzie szukać wsparcia; żart → dopytać | `T["problem_z_graniem"]`, `T["problem_w_prosbie"]`, `sygnaly_problemu` | TA `test_problem_z_graniem_bez_gier`, `test_e20…`, `test_fr009…` | ⚠️ | wiadomość-żart („uzależniony od Wiedźmina :D”) nie ma osobnej obsługi |
 | US_027 | S, 5 | Ocena 1–5 bez danych osobowych; raport: odsetek 4–5 i rozmowy bez oceny | `zapisz_ocene` (`oceny.jsonl`) | RL | ✅ | brak prawdziwych ocen do raportu |
 | US_013 | C, 6 | Wyjaśnienie pojęcia w 1–2 zdaniach; bez doklejania wyjaśnień | intencja `wyjasnij_pojecie` → model | TP | ⚠️ | brak słowniczka w bazie wiedzy (wyjaśnia model) |
-| US_014 | C, 6 | Lista „do zagrania” w kolejnej rozmowie; bez duplikatów | półka (`na_polke`, tylko sesja) | R (duplikat) | ⚠️ | trwałość między rozmowami: decyzja zespołu |
+| US_014 | C, 6 | Lista „do zagrania” w kolejnej rozmowie; bez duplikatów | półka (`na_polke`, tylko sesja); od v1.2 także karta gry przy pytaniu o grę z bazy (`gry_z_pytania` w `chatbot.odpowiedz`, `dane_kart(..., informacja=True)`) | R (duplikat), TA `KartaZapytanejGry` | ⚠️ | trwałość między rozmowami: decyzja zespołu |
 | US_018 | S, 6 | Raport pytań bez odpowiedzi | — (dane w `rozmowy.jsonl`: intencja `nie_rozumiem`) | — | ❌ | sprint 6 |
 | US_026 | C, 6 | Dodawanie gier z zewnętrznego serwisu | — | — | ❌ | sprint 6 |
 | US_030 | W | Gra dla grupy | poza wersją; komunikat `T["grupa"]` (uwaga R1-1) | TA `Grupa`, `test_e37…` | — | (komunikat o braku obsługi ✅) |

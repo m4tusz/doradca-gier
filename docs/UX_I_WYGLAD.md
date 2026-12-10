@@ -56,6 +56,7 @@ Nie zmierzono: plakietek na okładkach gier (tekst na zdjęciu, z ciemnym podkł
 | Dymki czatu | Streamlit `chat_message` | szkło, awatary; efekt pisania gotowej odpowiedzi (tekst jest już sprawdzony przez walidator) | 02 |
 | Tytuły z podpowiedzią | `wyglad.tekst_z_podpowiedziami` | tytuł w « » podkreślony; po najechaniu albo fokusie dymek z platformami, sesją i długością | 02 |
 | Karta gry | `wyglad.karta`, `pokaz_karte` | okładka ze Steama (albo zastępcza), opis na okładce, gatunek i rok, sesja, przerwa, długość, „U Ciebie” (liczba sesji), platformy (Twoje wyróżnione), link „Strona gry (Steam)” albo do oficjalnej strony; „Czemu to polecamy?”, „Na półkę”, „Nie dla mnie” | 02, 03 |
+| Karta zapytanej gry (v1.2) | `pokaz_karte` z `informacja=True` | gdy rozmówca pyta o grę z bazy (albo o grę spoza bazy, do której jest podobna), pod odpowiedzią jest karta tej gry z przyciskiem „Na półkę”; bez „Czemu to polecamy?”, „Nie dla mnie” i oceny gwiazdkami, bo to informacja, a nie propozycja |
 | Półka | `pokaz_polke`, `wyglad.pudelko` | pudełka gier (8 / 6 / 3 kolumny), suma godzin, „Pobierz listę” (.txt), „×” zdejmuje grę; ponowne „Na półce” → „już jest na Twojej półce” | 04 |
 | Ocena | `app.py` | 5 gwiazdek „Jak trafne są te propozycje?” (US_027) | 02 |
 | Okno ustawień | `okno_ustawien` | zakładki Połączenie (klucz, sprawdzenie klucza, dostawca i model), Rozmowa (wersja promptu), Prywatność | 05 |
