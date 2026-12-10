@@ -145,7 +145,7 @@ def szybki_start():
 TYTUL_GRY = {g["tytul"]: g for g in chatbot.KATALOG}
 
 
-def dane_kart(propozycje):
+def dane_kart(propozycje, informacja=False):
     """Zapamiętuje przy wiadomości, czemu gra pasowała w chwili polecenia (stan rozmowy później się zmienia)."""
     karty = []
     for t in propozycje:
@@ -156,7 +156,7 @@ def dane_kart(propozycje):
         karty.append({"id": g["id"], "powody": chatbot.powody(g, ss.stan), "sesje": chatbot.ile_sesji(g, ss.stan),
                       "czas_min": ss.stan["sloty"]["czas_min"], "posiadana": g["id"] in ss.stan["posiadane"],
                       "tygodnie": max(1, round(g["dlugosc_glowna_h"] / tyg)) if tyg and g["dlugosc_glowna_h"] else None,
-                      "tygodniowo_h": tyg})
+                      "tygodniowo_h": tyg, "informacja": informacja})
     return karty
 
 
@@ -230,9 +230,10 @@ def pokaz_karte(k, aktywna, id_wiad):
     g = chatbot.PO_ID[k["id"]]
     with st.container(border=True, key=f"karta_{id_wiad}_{g['id']}"):
         st.html(wyglad.karta(g, k, ss.stan["sloty"]["platformy"]))
-        with st.expander("Czemu to polecamy?", icon=":material/auto_awesome:"):
-            powody = k["powody"] or ["Najlepiej pasuje do tego, co wiemy o Tobie, spośród gier z naszej bazy."]
-            st.markdown("\n".join(f"- {formatuj(p, pogrub=False)}" for p in powody))
+        if not k.get("informacja"):  # karta gry, o którą pytano, nie jest propozycją: bez „Czemu to polecamy?”
+            with st.expander("Czemu to polecamy?", icon=":material/auto_awesome:"):
+                powody = k["powody"] or ["Najlepiej pasuje do tego, co wiemy o Tobie, spośród gier z naszej bazy."]
+                st.markdown("\n".join(f"- {formatuj(p, pogrub=False)}" for p in powody))
         with st.container(horizontal=True, gap="small", key=f"akcje_{id_wiad}_{g['id']}"):
             if g["id"] in ss.stan["polka"]:
                 st.button("Na półce", key=f"napolke_{id_wiad}_{g['id']}", icon=":material/bookmark_added:",
@@ -242,7 +243,7 @@ def pokaz_karte(k, aktywna, id_wiad):
                 st.button("Na półkę", key=f"napolke_{id_wiad}_{g['id']}", icon=":material/bookmark_add:",
                           on_click=na_polke, args=(g["id"],), width="stretch",
                           help=f"Odłóż «{g['tytul']}» na swoją półkę. Nie polecimy jej ponownie.")
-            if aktywna:
+            if aktywna and not k.get("informacja"):
                 st.button("Nie dla mnie", key=f"nie_{id_wiad}_{g['id']}", icon=":material/thumb_down:",
                           on_click=nie_dla_mnie, args=(g["id"],), width="stretch",
                           help=f"Odrzuć «{g['tytul']}» i poproś o inną propozycję")
@@ -455,7 +456,7 @@ for i, w in enumerate(ss.wiadomosci):
         else:
             st.markdown(wyglad.tekst_z_podpowiedziami(w["tekst"]), unsafe_allow_html=True)
         if w.get("karty"):
-            kolumny = st.columns(len(w["karty"]))
+            kolumny = st.columns(max(2, len(w["karty"])))  # jedna karta nie rozciąga się na całą szerokość
             for kol, k in zip(kolumny, w["karty"]):
                 with kol:
                     pokaz_karte(k, aktywna=i == ostatnia and gotowy, id_wiad=w["id"])
@@ -545,7 +546,8 @@ if wiadomosc and gotowy:
             st.write_stream(pisanie(formatuj(wynik["tekst"])))
     ss.wiadomosci.append(wiadomosc_bota(wynik["tekst"], przyciski=wynik.get("przyciski"),
                                         propozycje=wynik.get("propozycje"), czlowiek=wynik.get("czlowiek"), blad=blad,
-                                        karty=dane_kart(wynik.get("propozycje") or [])))
+                                        karty=dane_kart(wynik.get("propozycje") or [])
+                                        or dane_kart(wynik.get("gry_z_pytania") or [], informacja=True)))
     zapisz_log("rozmowy.jsonl", {"czas": teraz(), "sesja": ss.sesja, "wersja": ust["wersja"], "model": model,
                                  "uzytkownik": maskuj(wiadomosc), "chatbot": maskuj(wynik["tekst"]),
                                  "intencja": wynik.get("intencja"), "walidacja": wynik.get("walidacja"),

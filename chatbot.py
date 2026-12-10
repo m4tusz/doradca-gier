@@ -716,7 +716,7 @@ def _model(stan, wiadomosc, ust, informacje, kandydaci, wymagaj_propozycji):
 
 def odpowiedz(stan, wiadomosc, ust):
     """ust: url, klucz, model, wersja ('A', 'A2' albo 'B'). Zwraca słownik z tekstem i informacjami dla okna czatu."""
-    wynik = {"tekst": "", "przyciski": [], "propozycje": [], "intencja": None, "walidacja": None}
+    wynik = {"tekst": "", "przyciski": [], "propozycje": [], "gry_z_pytania": [], "intencja": None, "walidacja": None}
     wiadomosc = (wiadomosc or "").strip()
     ust = dict(ust, termin=ust.get("termin") or time.monotonic() + BUDZET_S)  # budżet 45 s na całą wiadomość
 
@@ -821,11 +821,13 @@ def odpowiedz(stan, wiadomosc, ust):
                     _dodaj(stan["proponowane"], pod["id"])
                 else:
                     dalej = T["nieznana_gra_bez_podobnej"]
-                return koniec(T["nieznana_gra"].format(tytul=nlu["zapytana_gra"]) + " " + dalej, intencja, czlowiek=True)
+                return koniec(T["nieznana_gra"].format(tytul=nlu["zapytana_gra"]) + " " + dalej, intencja, czlowiek=True,
+                              gry_z_pytania=[pod["tytul"]] if pod else [])
             info = opis_gry(gra, stan) if gra else "(Brak danych o grze. Jeśli rozmówca pyta o pojęcie z gier, wyjaśnij je ogólnie w 1–2 zdaniach i nie polecaj gier spoza informacji.)"
             kand = [gra] if gra else []
             tekst, wal = _model(stan, wiadomosc, ust, info, kand, False)
-            return koniec(tekst, intencja, walidacja=wal)
+            # karta zapytanej gry (z przyciskiem „Na półkę”); to informacja, a nie propozycja, więc bez oceny
+            return koniec(tekst, intencja, walidacja=wal, gry_z_pytania=[gra["tytul"]] if gra else [])
 
         # polec_gre, popraw_propozycje, powitanie z informacjami
         s = stan["sloty"]

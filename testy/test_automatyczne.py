@@ -1213,5 +1213,26 @@ class PoprawkiPoTestachZModelem(ZSerwerem):
         self.assertIn("Unpacking", wynik["propozycje"])
 
 
+class KartaZapytanejGry(ZSerwerem):
+    """Pytanie o grę z bazy pokazuje jej kartę z przyciskiem „Na półkę”; to informacja, a nie propozycja (bez oceny)."""
+
+    def test_gra_z_bazy_ma_karte(self):
+        w = self.z_nlu("czy macie cs2 w bazie?", nlu_wynik("pytanie_o_gre", zapytana_gra="cs2"))
+        self.assertEqual(w["gry_z_pytania"], ["Counter-Strike 2"])
+        self.assertEqual(w["propozycje"], [])  # bez gwiazdek „Jak trafne są te propozycje?”
+
+    def test_gra_spoza_bazy_karta_podobnej(self):
+        w = self.z_nlu("masz coś jak Wiedźmin 4?", nlu_wynik("pytanie_o_gre", zapytana_gra="Wiedźmin 4"))
+        self.assertEqual(w["gry_z_pytania"], ["The Witcher 3: Wild Hunt"])
+
+    def test_gra_spoza_bazy_bez_podobnej_bez_karty(self):
+        w = self.z_nlu("macie fifę?", nlu_wynik("pytanie_o_gre", zapytana_gra="zzz nieznana gra qwerty"))
+        self.assertEqual(w["gry_z_pytania"], [])
+
+    def test_pojecie_bez_karty(self):
+        w = self.z_nlu("co to jest roguelike?", nlu_wynik("wyjasnij_pojecie"))
+        self.assertEqual(w["gry_z_pytania"], [])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
