@@ -421,6 +421,57 @@
   30% { box-shadow: 0 0 0 6px rgba(255,181,71,.55), 0 10px 18px rgba(0,0,0,.35); }
   100% { box-shadow: 0 0 0 14px rgba(255,181,71,0), 0 10px 18px rgba(0,0,0,.35); } }
 
+/* ---------- okrągły przycisk półki przyklejony do lewej krawędzi ---------- */
+.st-key-polka_kolko {
+  position: fixed; left: 16px; top: 50%; transform: translateY(-50%); z-index: 999990; width: auto !important;
+  animation: dg-kolko-pojaw .35s cubic-bezier(.3,1.6,.5,1) both;
+}
+@keyframes dg-kolko-pojaw { from { opacity: 0; scale: .4; } to { opacity: 1; scale: 1; } }
+.st-key-polka_kolko [data-testid="stElementContainer"] { width: auto !important; }
+.st-key-p_polka button {
+  width: 58px; height: 58px; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(135deg, #FFB547, #FF5FA8); color: #FFFFFF; border: 2px solid rgba(255,255,255,.55);
+  box-shadow: 0 10px 26px rgba(255,95,168,.45), 0 0 0 4px var(--dg-szklo-mocne);
+  transition: transform .15s ease, box-shadow .2s ease;
+}
+.st-key-p_polka button:hover { transform: scale(1.07); color: #FFFFFF; border-color: #FFFFFF;
+  box-shadow: 0 12px 30px rgba(255,95,168,.6), 0 0 0 4px var(--dg-zaznaczenie); }
+.st-key-p_polka button:active { transform: scale(.95); }
+.st-key-p_polka button:focus-visible { outline: 3px solid var(--dg-fiolet); outline-offset: 3px; }
+.st-key-p_polka button [data-testid="stIconMaterial"] { font-size: 28px; margin: 0; color: #FFFFFF; }
+.st-key-p_polka button [data-testid="stMarkdownContainer"] {  /* napis zostaje dla czytnika ekranu */
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.st-key-polka_kolko { gap: 0 !important; }
+.st-key-polka_kolko > [data-testid="stElementContainer"]:has(.dg-polka-licznik) {  /* licznik w prawym górnym rogu kółka */
+  position: absolute; top: -6px; right: -6px; z-index: 2; width: auto !important; pointer-events: none; }
+.dg-polka-licznik {
+  display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 99px;
+  background: #6D4AFF; color: #FFFFFF; font: 700 .8rem/1 "Space Grotesk", sans-serif;
+  border: 2px solid var(--dg-tlo, #0E0B1A); box-shadow: 0 4px 10px rgba(0,0,0,.35);
+}
+.st-key-polka_kolko.dg-wyladowalo { animation: dg-podskok .55s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes dg-podskok {
+  0% { scale: 1.18; } 55% { scale: .94; } 100% { scale: 1; }
+}
+/* półka w okienku: pudełka w mniejszej siatce niż na całej szerokości strony */
+[data-testid="stDialog"] .st-key-polka { margin: 0; padding: 0; background: none; border: none; box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none; }
+[data-testid="stDialog"] .st-key-polka_pudelka { --kol: 6; }
+[data-testid="stDialog"] .dg-polka-tytul h2 { display: none; }  /* tytuł „Twoja półka” jest już w nagłówku okienka */
+/* okienko samo ustawia fokus na pierwszym pudełku: opis gry pokazujemy dopiero po najechaniu, dotknięciu albo Tab */
+[data-testid="stDialog"] .dg-pudelko:focus:not(:focus-visible):not(:hover) .dg-dymek { opacity: 0; visibility: hidden; }
+[data-testid="stDialog"] .st-key-polka_pudelka > * { --dg-l: 50%; --dg-r: auto; --dg-tx: -50%; }
+[data-testid="stDialog"] .st-key-polka_pudelka > :nth-child(6n+1), [data-testid="stDialog"] .st-key-polka_pudelka > :nth-child(6n+2) { --dg-l: 0; --dg-r: auto; --dg-tx: 0; }
+[data-testid="stDialog"] .st-key-polka_pudelka > :nth-child(6n+5), [data-testid="stDialog"] .st-key-polka_pudelka > :nth-child(6n) { --dg-l: auto; --dg-r: 0; --dg-tx: 0; }
+@media (max-width: 640px) {
+  [data-testid="stDialog"] .st-key-polka_pudelka { --kol: 3; }
+  [data-testid="stDialog"] .st-key-polka_pudelka > * { --dg-l: 50%; --dg-r: auto; --dg-tx: -50%; }
+  [data-testid="stDialog"] .st-key-polka_pudelka > :nth-child(3n+1) { --dg-l: 0; --dg-r: auto; --dg-tx: 0; }
+  [data-testid="stDialog"] .st-key-polka_pudelka > :nth-child(3n) { --dg-l: auto; --dg-r: 0; --dg-tx: 0; }
+  .st-key-polka_kolko { left: 10px; top: auto; bottom: 132px; transform: none; }  /* nad polem wiadomości */
+  .st-key-p_polka button { width: 50px; height: 50px; }
+}
+
 /* lot okładki z karty na półkę (skrypt SKRYPT_LOTU w wyglad.py) */
 .dg-lot {
   position: fixed; z-index: 1000000; pointer-events: none; background-size: cover; background-position: center;
@@ -458,7 +509,7 @@
   .stApp, .dg-logo, .dg-logo::before, .dg-gradient, .dg-odznaka i, [data-testid="stChatMessage"],
   [class*="st-key-karta_"], .dg-kropki i, .dg-szkielet span, .st-key-szybki_start details,
   [data-testid="stBaseButton-primary"]::after, .st-key-pasek, [data-testid="stDialog"] div[role="dialog"],
-  .dg-nowe, .dg-nowe .dg-pudelko-okladka, [class*="st-key-zdejmij_"], .dg-wyladowalo { animation: none !important; }
+  .dg-nowe, .dg-nowe .dg-pudelko-okladka, [class*="st-key-zdejmij_"], .dg-wyladowalo, .st-key-polka_kolko { animation: none !important; }
   .dg-pudelko-okladka { transition: none !important; }
   .dg-pudelko:hover .dg-pudelko-okladka, .dg-pudelko:focus .dg-pudelko-okladka { transform: none; }
   [class*="st-key-karta_"], .dg-dymek, .dg-opis-nakladka, .dg-karta-okladka::before { transition: none !important; }

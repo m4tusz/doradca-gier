@@ -199,6 +199,13 @@ def naglowek_polki(liczba, slowo, godziny, bez_konca):
             f'głównych wątków{e(dodatek)}</p></div></div>')
 
 
+def licznik_polki(liczba, nowa_gid=None):
+    """Licznik gier na okrągłym przycisku półki. Gdy właśnie odłożono grę, znacznik mówi skryptowi lotu,
+    dokąd ma polecieć okładka (napis dla czytnika ekranu jest na samym przycisku)."""
+    nowy = f' dg-cel-nowy" data-gid="{e(nowa_gid)}' if nowa_gid else ""
+    return f'<span class="dg-polka-licznik{nowy}" aria-hidden="true">{int(liczba)}</span>'
+
+
 def pudelko(g, nowe=False):
     """Pudełko gry na półce. Po najechaniu, dotknięciu albo Tab pokazuje tę samą kartę co podpowiedź przy tytule."""
     return (f'<div class="dg-pudelko{" dg-nowe" if nowe else ""}" data-gid="{e(g["id"])}" tabindex="0" '
@@ -254,11 +261,12 @@ SKRYPT_PRZEWIJANIA = """<script>
 </script>"""
 
 
-# Lot okładki z karty na półkę. Stały skrypt (bez danych od użytkownika i modelu), wstawiany przez
+# Lot okładki z karty na półkę (okrągły przycisk po lewej). Stały skrypt (bez danych od użytkownika i modelu), wstawiany przez
 # st.html(..., unsafe_allow_javascript=True), więc działa na stronie, a nie w iframe.
 # 1) Przy kliknięciu „Na półkę” zapamiętuje położenie i obrazek okładki z karty.
-# 2) Gdy po odświeżeniu Streamlita pojawi się nowe pudełko (.dg-nowe), kopia okładki leci łukiem na jego miejsce.
-# Przy „ogranicz ruch” nic nie robi (zostaje zwykłe pojawienie się pudełka).
+# 2) Gdy po odświeżeniu Streamlita przy przycisku półki pojawi się znacznik nowej gry (.dg-cel-nowy), kopia okładki
+#    leci łukiem do przycisku, maleje i znika, a przycisk podskakuje.
+# Przy „ogranicz ruch” nic nie robi (zmienia się tylko licznik).
 SKRYPT_LOTU = """<script>
 (() => {
   if (window.__dgLot) return;
@@ -278,17 +286,15 @@ SKRYPT_LOTU = """<script>
               tlo: getComputedStyle(okladka).backgroundImage, czas: Date.now() };
   }, true);
 
-  const lec = (pudelko) => {
-    pudelko.dataset.lot = '1';
-    if (!start || start.gid !== pudelko.dataset.gid || Date.now() - start.czas > 8000 || bezRuchu()) return;
+  const lec = (znacznik) => {
+    znacznik.dataset.lot = '1';
+    if (!start || start.gid !== znacznik.dataset.gid || Date.now() - start.czas > 8000 || bezRuchu()) return;
     const s = start;
     start = null;
-    const cel = pudelko.querySelector('.dg-pudelko-okladka').getBoundingClientRect();
-    let tx = cel.left, ty = cel.top, tw = cel.width, th = cel.height, znika = false;
-    if (cel.bottom < 0 || cel.top > innerHeight) {  // półka poza ekranem: okładka odlatuje w górę i znika
-      ty = 8; tw *= 0.6; th *= 0.6; znika = true;
-    }
-    pudelko.classList.add('dg-leci');
+    const kolko = znacznik.closest('.st-key-polka_kolko') || znacznik;
+    const cel = kolko.getBoundingClientRect();
+    const tw = cel.width * 0.7, th = tw * 1.3, tx = cel.left + (cel.width - tw) / 2, ty = cel.top + (cel.height - th) / 2;
+    const znika = true;
     const kopia = document.createElement('div');
     kopia.className = 'dg-lot';
     kopia.style.backgroundImage = s.tlo;
@@ -304,14 +310,15 @@ SKRYPT_LOTU = """<script>
     ], { duration: 850, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'forwards' });
     const koniec = () => {
       kopia.remove();
-      pudelko.classList.remove('dg-leci');
-      pudelko.classList.add('dg-wyladowalo');
+      kolko.classList.remove('dg-wyladowalo');
+      void kolko.offsetWidth;  // ponowne uruchomienie animacji podskoku
+      kolko.classList.add('dg-wyladowalo');
     };
     lot.onfinish = koniec;
     lot.oncancel = koniec;
   };
 
-  const szukaj = () => document.querySelectorAll('.dg-pudelko.dg-nowe:not([data-lot])').forEach(lec);
+  const szukaj = () => document.querySelectorAll('.dg-polka-licznik.dg-cel-nowy:not([data-lot])').forEach(lec);
   new MutationObserver(szukaj).observe(document.body, { childList: true, subtree: true });
   szukaj();
 })();

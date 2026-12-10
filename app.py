@@ -238,11 +238,34 @@ def lista_polki_txt(gry):
     return "\n".join(wiersze) + "\n"
 
 
+def otworz_polke():
+    ss.pokaz_polke = True
+
+
+def przycisk_polki():
+    """Okrągły przycisk półki przyklejony do lewej krawędzi: otwiera półkę w okienku, więc nie trzeba przewijać
+    na górę rozmowy, a po zamknięciu okienka zostajemy w tym samym miejscu. Widoczny, gdy na półce jest gra."""
+    liczba = len(ss.stan["polka"])
+    if not liczba:
+        ss.pop("polka_nowa", None)
+        return
+    with st.container(key="polka_kolko"):
+        st.html(wyglad.licznik_polki(liczba, ss.pop("polka_nowa", None)))
+        st.button(f"Twoja półka: {liczba} {_gry_slowo(liczba)}", icon=":material/shelves:", key="p_polka",
+                  on_click=otworz_polke, help="Otwórz półkę z grami")
+
+
+@st.dialog("Twoja półka", width="large", on_dismiss="rerun")  # po zamknięciu odświeżamy licznik przy przycisku
+def okno_polki():
+    if not ss.stan["polka"]:
+        st.info("Półka jest pusta. Kliknij „Na półkę” przy karcie gry, żeby ją tu odłożyć.", icon=":material/shelves:")
+        return
+    pokaz_polke()
+
+
 def pokaz_polke():
     gry = [chatbot.PO_ID[i] for i in ss.stan["polka"]]
-    if not gry:
-        return
-    nowa = ss.pop("polka_nowa", None)
+    nowa = None
     godziny = sum(g["dlugosc_glowna_h"] for g in gry if g["dlugosc_glowna_h"] and not g["bez_konca"])
     bez_konca = sum(1 for g in gry if g["bez_konca"] or not g["dlugosc_glowna_h"])
     with st.container(key="polka"):
@@ -502,7 +525,7 @@ with st.container(key="pasek", horizontal=True, gap="small"):
 start_widoczny = not any(w["rola"] == "user" for w in ss.wiadomosci)
 st.html(wyglad.styl(st.context.theme.type or "dark"))
 st.html(wyglad.naglowek(maly=not start_widoczny))
-pokaz_polke()
+przycisk_polki()
 # zmiany na półce: dymek Streamlita ma role="alert", więc czytnik ekranu od razu go ogłasza
 if ogloszenie := ss.pop("ogloszenie", None):
     st.toast(ogloszenie, icon=":material/shelves:")
@@ -641,5 +664,7 @@ st.html(wyglad.SKRYPT_PRZEWIJANIA, unsafe_allow_javascript=True)
 
 if ss.pop("pokaz_formularz", False):
     formularz_czlowiek()
+elif ss.pop("pokaz_polke", False):
+    okno_polki()
 elif ss.pop("pokaz_ustawienia", False):
     pokaz_okno_ustawien()

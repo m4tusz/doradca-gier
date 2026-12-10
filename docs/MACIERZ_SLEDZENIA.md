@@ -119,4 +119,6 @@ Zmiany z uwag zespołu po pokazie prototypu. Nie są jeszcze opisane w PRD; traf
 | Dymek rozmówcy bez awatara; po wysłaniu wiadomości strona przewija się tak, że wiadomość jest u góry, a pod nią odpowiedź | `wyglad.css`, `wyglad.SKRYPT_PRZEWIJANIA` | R | ✅ |
 | Przycisk „Wyślij wiadomość do zespołu” (wyśrodkowany): wysyłka e-maila z serwera, gdy skrzynka jest w sekretach; przy błędzie komunikat bez potwierdzenia i adres zespołu (US_016); bez skrzynki program pocztowy | `wysylka.py`, `formularz_czlowiek`, ADR-17 | TA `WysylkaZgloszenia` (3 testy); R (fałszywy serwer pocztowy: wysyłka i awaria) | ✅ (publiczna aplikacja: próba 10.12.2026, e-mail doszedł) |
 
+| Pływająca półka: okrągły przycisk po lewej z licznikiem otwiera półkę w okienku; po zamknięciu strona zostaje w tym samym miejscu (US_014, półka na czas sesji) | `przycisk_polki`, `okno_polki`, `wyglad.licznik_polki`, `wyglad.SKRYPT_LOTU` | R (komputer i telefon 375 px: dodanie, licznik, zdjęcie gry w okienku, pozycja strony przed i po zamknięciu) | ✅ |
+
 R = sprawdzone ręcznie w aplikacji na fałszywym serwerze modelu (10.12.2026).
