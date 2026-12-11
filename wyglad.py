@@ -263,24 +263,35 @@ SKRYPT_PRZEWIJANIA = """<script>
   let goraTimer = 0;
   const zostanNaGorze = () => {
     clearInterval(goraTimer);
-    let ile = 0, stale = 0, poz = -1, wys = -1;
-    goraTimer = setInterval(() => {
+    let ile = 0, stale = 0, poz = -1, wys = -1, czeka = false;
+    const krok = () => {
       ile += 1;
-      if (ile > 100 || document.querySelector(DYMKI)) return clearInterval(goraTimer);  // najdłużej 5 s
+      if (document.querySelector(DYMKI)) return clearInterval(goraTimer);
       // Streamlit „odkleja” stronę od dołu dopiero po przesunięciu zrobionym, gdy jego animacja się skończy.
       // Czekamy więc, aż strona stoi w miejscu przez 0,2 s, i przesuwamy ją raz; w trakcie animacji wróciłaby na dół.
       const kont = document.querySelector('[data-testid="stAppScrollToBottomContainer"]') || document.scrollingElement;
+      if (kont.scrollHeight !== wys) ile = 0;  // strona jeszcze się wczytuje (na serwerze trwa to dłużej)
       stale = kont.scrollTop === poz && kont.scrollHeight === wys ? stale + 1 : 0;
       poz = kont.scrollTop;
       wys = kont.scrollHeight;
+      if (ile > 100) return clearInterval(goraTimer);  // 5 s od ostatniej zmiany wysokości
       if (poz > 0 && stale >= 4) {
         kont.scrollTop = 0;
         stale = 0;
       }
+    };
+    // Krok liczymy razem z klatkami: w karcie w tle animacja Streamlita stoi, więc my też czekamy.
+    const moj = goraTimer = setInterval(() => {
+      if (czeka) return;
+      czeka = true;
+      requestAnimationFrame(() => {
+        czeka = false;
+        if (goraTimer === moj) krok();
+      });
     }, 50);
   };
   ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((zd) =>
-    document.addEventListener(zd, () => { clearInterval(goraTimer); clearInterval(window.__dgPrzewTimer); }, { capture: true, passive: true }));
+    document.addEventListener(zd, () => { clearInterval(goraTimer); goraTimer = 0; clearInterval(window.__dgPrzewTimer); }, { capture: true, passive: true }));
   // Rozwijany panel (np. „Szybki start”) ma zostać w tym samym miejscu ekranu, a nie uciec w górę razem ze stroną.
   const panel = (ev) => ev.target.closest && ev.target.closest('[data-testid="stAppScrollToBottomContainer"] [data-testid="stExpander"] summary');
   const strona = () => document.querySelector('[data-testid="stAppScrollToBottomContainer"]');
