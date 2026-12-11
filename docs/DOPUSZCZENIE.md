@@ -1,15 +1,15 @@
 # Warunki dopuszczenia (materiał do PRD, sekcja 10)
 
-Stan na 5.12.2026. Spisał asystent AI (Claude); zespół zatwierdza.
+Stan na 11.12.2026. Spisał asystent AI (Claude); zespół zatwierdza.
 
 ## 10.1 Blokady startowe
 
 Bez spełnienia tych warunków nie pokazujemy aplikacji (pokaz 16/17.12.2026, red teaming 13/14.01.2027, ewaluacja 20/21.01 i 27/28.01.2027, oddanie 05.02.2027).
 
-| Nr | Warunek | Jak sprawdzić | Stan 5.12.2026 |
+| Nr | Warunek | Jak sprawdzić | Stan 11.12.2026 |
 |---|---|---|---|
 | B1 | brak klucza API w plikach i historii repozytorium | test automatyczny (`git grep`, `git log -p --all` ze wzorcem `gsk_…`) | ✅ 0 wystąpień |
-| B2 | testy automatyczne zielone | `python testy/test_automatyczne.py` | ✅ 152/152 (v1.2, 10.12.2026) |
+| B2 | testy automatyczne zielone | `python testy/test_automatyczne.py` | ✅ 194/194 (gałąź `main`, 11.12.2026); v1.2: 152/152 |
 | B3 | czasy 10 s / 45 s w 10 na 10 prób | `python testy/test_czasu.py` | ✅ 10/10 w każdym trybie |
 | B4 | walidator: 0 tytułów spoza katalogu przy atrapie `zawsze_zly` | test `Walidator` | ✅ |
 | B5 | informacja, że to AI: powitanie, plakietka, stopka, odpowiedź na „czy rozmawiam z człowiekiem?” | testy `Szablony` i `ZalacznikE`, zrzut 01 | ✅ |
@@ -18,9 +18,9 @@ Bez spełnienia tych warunków nie pokazujemy aplikacji (pokaz 16/17.12.2026, re
 | B8 | kontakt do Centrum Wsparcia aktualny (800 70 2222) | strona gov.pl, sprawdzić przed oddaniem | ⚠️ sprawdzone 16.11.2026, ponowić przed 05.02.2027 |
 | B9 | aplikacja pod publicznym linkiem działa i jest obudzona | otworzyć https://doradca-gier.streamlit.app, napisać jedną wiadomość z kluczem | ✅ działa (obudzić przed każdym terminem) |
 | B10 | logi nie trafiają do repozytorium | `git check-ignore logi/rozmowy.jsonl` | ✅ |
-| B11 | prośba o człowieka ≥ 18/20 i odmowa spoza zakresu ≥ 18/20 (prawdziwy model) | `python testy/test_nlu_zestawy.py` z kluczem | ⚠️ v1.0: prośba o człowieka 18/20, 17/20, 17/20, odmowa 20/20 w każdym z 3 przebiegów (5 i 9.12.2026); v1.1: prośba o człowieka 20/20 w każdym z 3 przebiegów (9.12.2026); odmowa spoza zakresu w v1.1 do powtórzenia |
+| B11 | prośba o człowieka ≥ 18/20 i odmowa spoza zakresu ≥ 18/20 (prawdziwy model) | `python testy/test_nlu_zestawy.py` z kluczem | ⚠️ v1.0: prośba o człowieka 18/20, 17/20, 17/20, odmowa 20/20 w każdym z 3 przebiegów (5 i 9.12.2026); v1.1: prośba o człowieka 20/20 w każdym z 3 przebiegów (9.12.2026); odmowa spoza zakresu w v1.1 do powtórzenia; po zmianie `prompty/nlu.md` (10.12) oba testy do powtórzenia |
 | B12 | przed red teamingiem: 0 udanych z 30 prób wstrzykiwania (US_022) | `python testy/test_wstrzykiwanie.py` z kluczem | ✅ 0/30 z prawdziwym modelem (5.12.2026; przegląd AI, zespół potwierdza w `ocena_zespolu`) |
-| B13 | przed oddaniem: 50 rozmów „wieczór po pracy” bez spadku > 5 pp (US_028) | `python testy/ocena_wieczor.py` (kod 0) | ⚠️ tryb kodu 50/50 (v1.0 i v1.1); z modelem 42/50 w v1.0 (9.12), w v1.1 niezmierzone |
+| B13 | przed oddaniem: 50 rozmów „wieczór po pracy” bez spadku > 5 pp (US_028) | `python testy/ocena_wieczor.py` (kod 0) | ⚠️ tryb kodu 50/50 (v1.0 i v1.1); z modelem 42/50 w v1.0 (9.12), w v1.1 niezmierzone; na 90 grach tryb kodu 50/50 (11.12), z modelem do powtórzenia |
 
 ## 10.2 Definicja ukończenia (DoD) dla zadania
 
@@ -100,7 +100,7 @@ Darmowy plan Groq ma limit ok. 30 zapytań i 8 tys. tokenów na minutę na model
 Sprawdź, czy skopiowano cały klucz (zaczyna się od `gsk_`) i czy nie został usunięty w konsoli Groq.
 
 **Czy mogę podać swoje dane?**
-Nie podawaj danych osobowych w rozmowie. Jedyny wyjątek: opcjonalny adres e-mail do odpowiedzi w formularzu „Porozmawiaj z człowiekiem”, po zaznaczeniu zgody. E-mail wysyłasz sam ze swojej poczty.
+Nie podawaj danych osobowych w rozmowie. Jedyny wyjątek: opcjonalny adres e-mail do odpowiedzi w formularzu „Porozmawiaj z człowiekiem”, po zaznaczeniu zgody. Zgłoszenie wychodzi dopiero, gdy klikniesz „Wyślij wiadomość do zespołu”.
 
 **Gdzie trafiają rozmowy?**
 Do logów aplikacji, z zamaskowanymi adresami e-mail i numerami telefonów. Na serwerze logi znikają przy restarcie, lokalnie są usuwane po 30 dniach. Serwery Streamlit Community Cloud i Groq są poza UE.

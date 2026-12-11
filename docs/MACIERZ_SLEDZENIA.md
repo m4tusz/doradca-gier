@@ -108,7 +108,7 @@ Skróty testów:
 
 ## Poprawki po prezentacji (10.12.2026, po v1.2)
 
-Zmiany z uwag zespołu po pokazie prototypu. Nie są jeszcze opisane w PRD; trafią do kolejnej wersji PRD.
+Zmiany z uwag zespołu po pokazie prototypu. Opisuje je PRD 1.3 (FR_027–FR_030, NFR-SEC-006, NFR-SEC-007).
 
 | Zmiana | Gdzie | Test | Stan |
 |---|---|---|---|
@@ -118,10 +118,11 @@ Zmiany z uwag zespołu po pokazie prototypu. Nie są jeszcze opisane w PRD; traf
 | Szybki start zwinięty, z podpisem dla osób, które są tu pierwszy raz | `app.py`, `wyglad.css` | R | ✅ |
 | Dymek rozmówcy bez awatara; po wysłaniu wiadomości strona przewija się tak, że wiadomość jest u góry, a pod nią odpowiedź | `wyglad.css`, `wyglad.SKRYPT_PRZEWIJANIA` | R | ✅ |
 | Przycisk „Wyślij wiadomość do zespołu” (wyśrodkowany): wysyłka e-maila z serwera, gdy skrzynka jest w sekretach; przy błędzie komunikat bez potwierdzenia i adres zespołu (US_016); bez skrzynki program pocztowy | `wysylka.py`, `formularz_czlowiek`, ADR-17 | TA `WysylkaZgloszenia` (3 testy); R (fałszywy serwer pocztowy: wysyłka i awaria) | ✅ (publiczna aplikacja: próba 10.12.2026, e-mail doszedł) |
-
 | Pływająca półka: okrągły przycisk po lewej z licznikiem otwiera półkę w okienku; po zamknięciu strona zostaje w tym samym miejscu (US_014, półka na czas sesji) | `przycisk_polki`, `okno_polki`, `wyglad.licznik_polki`, `wyglad.SKRYPT_LOTU` | R (komputer i telefon 375 px: dodanie, licznik, zdjęcie gry w okienku, pozycja strony przed i po zamknięciu) | ✅ |
 | Gra opisana bez tytułu („ta gra z Ciri”, „jaka to gra, gdzie jest Jaskier i Zoltan”): pytanie o tytuł wykrywa kod (`pytanie_o_tytul`) albo model rozpoznający (`gra_z_opisu`), tytuł wybiera większy model z listą gier z bazy (`_rozpoznaj_gre`), a kod sprawdza go w katalogu; gra z bazy → odpowiedź z danych katalogu z zastrzeżeniem „najpewniej” i karta gry; spoza bazy → tylko przypuszczenie w „ ” i droga zgłoszenia; nierozpoznana → bez zgadywania (US_006, UX-05) | `prompty/rozpoznaj_gre.md`, `prompty/nlu.md`, `odpowiedz()` (gałąź `pytanie_o_gre`), `T["gra_rozpoznana"]`, `T["opis_spoza_bazy"]`, `T["opis_nieznany"]` | A (`GraZOpisu`, 9 testów), R | ⚠️ na atrapie; z prawdziwym modelem nie mierzone (10.12 poprzednia wersja nie rozpoznała gry z Jaskrem i Zoltanem) |
 | Pytania o gry, na które nie odpowie baza (`wiedza_o_grze`, `gra_spoza_bazy`): fabuła, świat, mechaniki, porady, ceny, premiery, gry spoza bazy. Kolejno: model Groq z wyszukiwaniem w internecie, Gemini (opcjonalny klucz), model Groq z własnej wiedzy; pod odpowiedzią źródło i strony z wyszukiwania; maskowanie e-maili i telefonów; linki dodaje kod, nie model; bez « » (ADR-18, ADR-19) | `chatbot._wiedza`, `chatbot.strony_z_wyszukiwania`, `llm.czat(narzedzia=…)`, `prompty/wiedza.md`, `prompty/nlu.md` | A (`WiedzaOGrze`, 16 testów; `test_e16_poradnik`), R | ⚠️ 10.12 jedna próba z prawdziwym Groqiem na publicznej aplikacji (diamenty w Minecrafcie): odpowiedź z internetu, ze stronami; skuteczność i limit tokenów nie mierzone; zmiana zakresu do zapisania w PRD 1.3 |
 | Profil w pliku: „Zapisz profil do pliku” i „Wczytaj profil z pliku” w „Ustawieniach” (platformy, godziny tygodniowo, gatunki, lubiane, posiadane i odrzucone gry, półka); plik zostaje u użytkownika, bez danych osobowych i bez czasu i zmęczenia z dnia; tytuły tylko z katalogu, gry spoza bazy pomijane z informacją (częściowo US_014: półka i preferencje w kolejnej rozmowie) | `chatbot.profil_do_pliku`, `chatbot.wczytaj_profil`, `wczytaj_plik_profilu` w `app.py` | A (`ProfilWPliku`, 3 testy), R | ✅ |
+| Katalog 90 gier (11.12.2026): 30 nowych gier, kolejność przy remisach według głównego nastroju, numery rzymskie i inne części serii nie są mylone z grami z bazy (US_004, US_006, ADR-20) | `dane/katalog_gier.json`, `dane/obrazki.json`, `chatbot.dobierz`, `SERIE` | TA (194 testy); `testy/ocena_wieczor.py` 50/50 w trybie kodu | ⚠️ oceny nowych gier zaproponowało AI, zespół je przegląda (`docs/OCENA_NOWYCH_GIER.md`); z prawdziwym modelem niezmierzone |
+| Liczba sesji i tygodni: połówki w górę (4,5 h po 60 min to ok. 5 sesji, US_007) | `chatbot.zaokraglij` | TA `Tygodnie` | ✅ |
 
 R = sprawdzone ręcznie w aplikacji na fałszywym serwerze modelu (10.12.2026).
