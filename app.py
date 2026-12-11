@@ -480,7 +480,7 @@ def _url_gemini():
     return os.environ.get("DORADCA_GEMINI_URL", WIEDZA.get("url", ""))
 
 
-@st.dialog("Ustawienia", width="medium")
+@st.dialog("Ustawienia", width="medium", on_dismiss="rerun")  # zamknięcie krzyżykiem albo Esc też odblokowuje pole wiadomości
 def okno_ustawien():
     dostawca = DOSTAWCY[ss.ust_dostawca]
     polaczenie, rozmowa, prywatnosc = st.tabs([":material/key: Połączenie", ":material/forum: Rozmowa",

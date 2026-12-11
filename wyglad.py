@@ -225,6 +225,8 @@ def pudelko(g, nowe=False):
 # Przewijanie do nowej wiadomości rozmówcy. Stały skrypt (bez danych od użytkownika i modelu).
 # Gdy pojawi się nowy dymek rozmówcy (także „uzytkownik_nowa” w czasie, gdy chatbot pisze), strona przewija się tak,
 # żeby ten dymek był u góry, a pod nim było widać „pisze” i odpowiedź. Dymki obecne przy wczytaniu strony nie przewijają.
+# Pusta rozmowa (otwarcie strony, „Nowa rozmowa”) zostaje na górze: Streamlit „przykleja” stronę z czatem do dołu,
+# przez co na telefonie nagłówek z plakietką „asystent AI” znikał poza ekranem. Pierwszy ruch użytkownika to wyłącza.
 SKRYPT_PRZEWIJANIA = """<script>
 (() => {
   if (window.__dgPrzewijanie) return;
@@ -237,20 +239,80 @@ SKRYPT_PRZEWIJANIA = """<script>
     // Streamlit sam „przykleja” czat do dołu strony, gdy dochodzą karty i okładki. Czekamy, aż wysokość strony
     // przestanie się zmieniać (najdłużej 4 s), i dopiero wtedy przewijamy, żeby było widać początek odpowiedzi.
     const kont = document.querySelector('[data-testid="stAppScrollToBottomContainer"]') || document.scrollingElement;
-    let wys = -1, stale = 0, ile = 0;
+    // Potem przez 3 s pilnujemy miejsca: gdy Streamlit mimo to ściągnie stronę na dół, wracamy do dymka.
+    let wys = -1, poz = -1, stale = 0, ile = 0, cel = false, koniec = 70;
     clearInterval(window.__dgPrzewTimer);
     window.__dgPrzewTimer = setInterval(() => {
       ile += 1;
-      stale = kont.scrollHeight === wys ? stale + 1 : 0;
+      if (ile > koniec || !dymek.isConnected) return clearInterval(window.__dgPrzewTimer);
+      stale = kont.scrollHeight === wys && (!cel || kont.scrollTop === poz) ? stale + 1 : 0;
       wys = kont.scrollHeight;
-      if (stale >= 3 || ile >= 40) {
-        clearInterval(window.__dgPrzewTimer);
+      poz = kont.scrollTop;
+      if (!cel && (stale >= 3 || ile >= 40)) {
+        cel = true;
+        stale = 0;
+        koniec = ile + 30;
         dymek.scrollIntoView({ behavior: plynnie ? 'smooth' : 'auto', block: 'start' });
+      } else if (cel && stale >= 3) {
+        stale = 0;
+        dymek.scrollIntoView({ behavior: 'auto', block: 'start' });  // już na miejscu: nic się nie rusza
       }
     }, 100);
   };
+  const DYMKI = '[class*="st-key-uzytkownik_"]';
+  let goraTimer = 0;
+  const zostanNaGorze = () => {
+    clearInterval(goraTimer);
+    let ile = 0, stale = 0, poz = -1, wys = -1;
+    goraTimer = setInterval(() => {
+      ile += 1;
+      if (ile > 100 || document.querySelector(DYMKI)) return clearInterval(goraTimer);  // najdłużej 5 s
+      // Streamlit „odkleja” stronę od dołu dopiero po przesunięciu zrobionym, gdy jego animacja się skończy.
+      // Czekamy więc, aż strona stoi w miejscu przez 0,2 s, i przesuwamy ją raz; w trakcie animacji wróciłaby na dół.
+      const kont = document.querySelector('[data-testid="stAppScrollToBottomContainer"]') || document.scrollingElement;
+      stale = kont.scrollTop === poz && kont.scrollHeight === wys ? stale + 1 : 0;
+      poz = kont.scrollTop;
+      wys = kont.scrollHeight;
+      if (poz > 0 && stale >= 4) {
+        kont.scrollTop = 0;
+        stale = 0;
+      }
+    }, 50);
+  };
+  ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((zd) =>
+    document.addEventListener(zd, () => { clearInterval(goraTimer); clearInterval(window.__dgPrzewTimer); }, { capture: true, passive: true }));
+  // Rozwijany panel (np. „Szybki start”) ma zostać w tym samym miejscu ekranu, a nie uciec w górę razem ze stroną.
+  const panel = (ev) => ev.target.closest && ev.target.closest('[data-testid="stAppScrollToBottomContainer"] [data-testid="stExpander"] summary');
+  const strona = () => document.querySelector('[data-testid="stAppScrollToBottomContainer"]');
+  ['pointerdown', 'keydown'].forEach((zd) => document.addEventListener(zd, (ev) => {
+    const k = panel(ev) && strona();
+    if (k && k.scrollTop > 2 && k.scrollHeight - k.clientHeight - k.scrollTop < 2) k.scrollTop -= 2;  // odkleja od dołu
+  }, { capture: true, passive: true }));
+  document.addEventListener('click', (ev) => {
+    const naglowek = panel(ev), k = strona();
+    if (!naglowek || !k) return;
+    const bylo = naglowek.getBoundingClientRect().top;
+    let ile = 0, stale = 0, poz = -1, wys = -1;
+    clearInterval(goraTimer);
+    goraTimer = setInterval(() => {
+      ile += 1;
+      if (ile > 40 || !naglowek.isConnected) return clearInterval(goraTimer);  // najdłużej 2 s
+      stale = k.scrollTop === poz && k.scrollHeight === wys ? stale + 1 : 0;
+      poz = k.scrollTop;
+      wys = k.scrollHeight;
+      const roznica = naglowek.getBoundingClientRect().top - bylo;
+      if (stale >= 4 && Math.abs(roznica) > 4) {
+        k.scrollTop += roznica;
+        stale = 0;
+      }
+    }, 50);
+  }, true);
+  let pusto = false;
   const szukaj = (poczatek) => {
-    document.querySelectorAll('[class*="st-key-uzytkownik_"]').forEach((el) => {
+    const brak = !document.querySelector(DYMKI);
+    if (brak && !pusto) zostanNaGorze();
+    pusto = brak;
+    document.querySelectorAll(DYMKI).forEach((el) => {
       const k = klucz(el);
       if (k === 'st-key-uzytkownik_nowa') {  // ten sam klucz przy każdej wiadomości: liczy się nowy element
         if (el.dataset.dgWidziany) return;
