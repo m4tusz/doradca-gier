@@ -1,8 +1,8 @@
 {
  "meta": {
-  "opis": "Katalog gier dla chatbota Doradca gier (zespół Jakuby). Wersja robocza 1.",
-  "data": "2026-12-02",
-  "liczba_gier": 60,
+  "opis": "Katalog gier dla chatbota Doradca gier (zespół Jakuby). Wersja robocza 2.",
+  "data": "2026-12-11",
+  "liczba_gier": 90,
   "skala": {
    "tempo": {
     "1": "spokojne, bez presji czasu",
@@ -33,10 +33,12 @@
    ]
   },
   "uwagi": [
+   "Pierwszy nastrój na liście jest główny (decyduje przy remisie w doborze gier).",
    "Długość sprawdzona w źródle dla gier z dlugosc_sprawdzona=true; pozostałe wartości są przybliżone.",
    "Platformy podane zachowawczo: tylko te, co do których jest pewność. Mobile = Android i/lub iOS.",
    "Tempo, skupienie, sesja i nastrój to ocena według skali zespołu; każdą grę powinny ocenić dwie osoby.",
-   "Opisy i dane przygotowane z pomocą AI (Claude), do weryfikacji przez zespół."
+   "Opisy i dane przygotowane z pomocą AI (Claude), do weryfikacji przez zespół.",
+   "Gry G061–G090 dodane 11.12.2026: platformy i długości ze stron dekudeals.com, App Store i HowLongToBeat; tempo, skupienie, sesję, przyjazność dla początkujących i nastrój zaproponowało AI (Claude), zespół ma je przejrzeć (docs/OCENA_NOWYCH_GIER.md)."
   ]
  },
  "gry": [
@@ -1797,6 +1799,902 @@
     "rywalizacja"
    ],
    "opis": "Wyścigi gokartów z przedmiotami. Wyścig trwa kilka minut, dobra także dla osób, które rzadko grają.",
+   "zrodlo_dlugosci": "nie dotyczy",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G061",
+   "tytul": "World of Warcraft",
+   "rok": 2004,
+   "gatunek": "RPG, sieciowa, otwarty świat",
+   "platformy": [
+    "PC"
+   ],
+   "tryb": [
+    "single",
+    "co-op",
+    "multiplayer"
+   ],
+   "dlugosc_glowna_h": null,
+   "dlugosc_pelna_h": null,
+   "bez_konca": true,
+   "sesja_min": 60,
+   "przerwanie": false,
+   "tempo": 2,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wciagniecie"
+   ],
+   "opis": "Tworzysz postać i razem z tysiącami innych osób zwiedzasz świat Azeroth, wykonujesz zadania i chodzisz na wspólne wyprawy do lochów. Gra sieciowa, wymaga abonamentu.",
+   "zrodlo_dlugosci": "nie dotyczy",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G062",
+   "tytul": "Death Stranding Director's Cut",
+   "rok": 2021,
+   "gatunek": "przygodowa, otwarty świat",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Mobile"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 38,
+   "dlugosc_pelna_h": 60,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wciagniecie",
+    "emocje"
+   ],
+   "opis": "Jako kurier Sam przenosisz paczki przez opustoszałą Amerykę i łączysz odcięte od siebie osady. Dużo spokojnej wędrówki i planowania trasy, rzadziej walka.",
+   "zrodlo_dlugosci": "https://www.dekudeals.com/items/death-stranding-directors-cut",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G063",
+   "tytul": "Forza Horizon 5",
+   "rok": 2021,
+   "gatunek": "wyścigowa, otwarty świat",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox"
+   ],
+   "tryb": [
+    "single",
+    "co-op",
+    "multiplayer"
+   ],
+   "dlugosc_glowna_h": 21.5,
+   "dlugosc_pelna_h": 47,
+   "bez_konca": false,
+   "sesja_min": 30,
+   "przerwanie": true,
+   "tempo": 3,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "odprezenie",
+    "rywalizacja"
+   ],
+   "opis": "Jeździsz setkami samochodów po barwnym Meksyku: ścigasz się, driftujesz albo po prostu zwiedzasz. Poziom trudności i pomoc w prowadzeniu da się ustawić pod siebie.",
+   "zrodlo_dlugosci": "https://www.dekudeals.com/items/forza-horizon-5",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G064",
+   "tytul": "EA SPORTS FC 27",
+   "rok": 2026,
+   "gatunek": "sportowa, rywalizacja",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single",
+    "co-op",
+    "multiplayer"
+   ],
+   "dlugosc_glowna_h": null,
+   "dlugosc_pelna_h": null,
+   "bez_konca": true,
+   "sesja_min": 20,
+   "przerwanie": true,
+   "tempo": 3,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "rywalizacja"
+   ],
+   "opis": "Piłka nożna z prawdziwymi klubami i zawodnikami: grasz pojedyncze mecze, karierę albo spotkania z innymi przez internet. Jeden mecz to kilkanaście minut.",
+   "zrodlo_dlugosci": "nie dotyczy",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G065",
+   "tytul": "Grand Theft Auto V",
+   "rok": 2013,
+   "gatunek": "akcja, otwarty świat",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox"
+   ],
+   "tryb": [
+    "single",
+    "co-op",
+    "multiplayer"
+   ],
+   "dlugosc_glowna_h": 32,
+   "dlugosc_pelna_h": 51,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": true,
+   "tempo": 2,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wciagniecie",
+    "smiech"
+   ],
+   "opis": "Trzech przestępców planuje napady w mieście wzorowanym na Los Angeles, a Ty przełączasz się między nimi. Gra dla dorosłych, z przemocą i czarnym humorem.",
+   "zrodlo_dlugosci": "https://www.dekudeals.com/items/grand-theft-auto-v",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G066",
+   "tytul": "The Sims 4",
+   "rok": 2014,
+   "gatunek": "symulator życia",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": null,
+   "dlugosc_pelna_h": null,
+   "bez_konca": true,
+   "sesja_min": 45,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "odprezenie",
+    "smiech"
+   ],
+   "opis": "Tworzysz postacie, budujesz im domy i decydujesz o ich pracy, związkach i codziennych sprawach. Nie ma celu ani przegranej, grasz po swojemu.",
+   "zrodlo_dlugosci": "nie dotyczy",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G067",
+   "tytul": "Resident Evil 4",
+   "rok": 2023,
+   "gatunek": "horror, akcja",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 17,
+   "dlugosc_pelna_h": 22,
+   "bez_konca": false,
+   "sesja_min": 45,
+   "przerwanie": false,
+   "tempo": 3,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wyzwanie",
+    "wciagniecie"
+   ],
+   "opis": "Odświeżona wersja klasycznego horroru: agent Leon szuka porwanej córki prezydenta w wiosce opanowanej przez sektę. Dużo strzelania, napięcia i krwi.",
+   "zrodlo_dlugosci": "https://howlongto.gametimes.workers.dev/games/resident-evil-4-remake/",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G068",
+   "tytul": "Little Nightmares",
+   "rok": 2017,
+   "gatunek": "platformowa, horror, logiczna",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch",
+    "Mobile"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 3.5,
+   "dlugosc_pelna_h": 5,
+   "bez_konca": false,
+   "sesja_min": 45,
+   "przerwanie": true,
+   "tempo": 2,
+   "skupienie": 2,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "emocje",
+    "wciagniecie"
+   ],
+   "opis": "Mała dziewczynka w żółtym płaszczu ucieka z mrocznego statku pełnego olbrzymów. Krótka, straszna bez dosłownej przemocy, z prostymi zagadkami.",
+   "zrodlo_dlugosci": "https://www.dekudeals.com/items/little-nightmares",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G069",
+   "tytul": "Phasmophobia",
+   "rok": 2020,
+   "gatunek": "horror, kooperacyjna",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox"
+   ],
+   "tryb": [
+    "single",
+    "co-op",
+    "multiplayer"
+   ],
+   "dlugosc_glowna_h": null,
+   "dlugosc_pelna_h": null,
+   "bez_konca": true,
+   "sesja_min": 30,
+   "przerwanie": false,
+   "tempo": 2,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "emocje",
+    "smiech"
+   ],
+   "opis": "Razem z ekipą (do 4 osób) sprawdzasz nawiedzone domy i po śladach ustalasz, jaki duch w nich mieszka. Jedno śledztwo trwa od kilkunastu minut do pół godziny.",
+   "zrodlo_dlugosci": "nie dotyczy",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G070",
+   "tytul": "Clair Obscur: Expedition 33",
+   "rok": 2025,
+   "gatunek": "RPG, turowa, narracyjna",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 29.5,
+   "dlugosc_pelna_h": 46.5,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": false,
+   "tempo": 2,
+   "skupienie": 3,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "emocje",
+    "wciagniecie"
+   ],
+   "opis": "Wyprawa wyrusza powstrzymać istotę, która co roku wymazuje ze świata kolejny rocznik ludzi. Walka jest turowa, ale uniki i parowanie wymagają wyczucia czasu.",
+   "zrodlo_dlugosci": "https://www.dekudeals.com/items/clair-obscur-expedition-33",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G071",
+   "tytul": "Dave the Diver",
+   "rok": 2023,
+   "gatunek": "przygodowa, zarządzanie",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch",
+    "Mobile"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 25,
+   "dlugosc_pelna_h": 34,
+   "bez_konca": false,
+   "sesja_min": 30,
+   "przerwanie": false,
+   "tempo": 2,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "odprezenie",
+    "wciagniecie",
+    "smiech"
+   ],
+   "opis": "W dzień nurkujesz i łowisz ryby, a wieczorem podajesz z nich sushi we własnej restauracji. Każdy dzień to krótka, zamknięta całość z dużą dawką humoru.",
+   "zrodlo_dlugosci": "https://www.dekudeals.com/items/dave-the-diver",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G072",
+   "tytul": "Kingdom Come: Deliverance II",
+   "rok": 2025,
+   "gatunek": "RPG, otwarty świat",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 56,
+   "dlugosc_pelna_h": 101.5,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": false,
+   "tempo": 2,
+   "skupienie": 3,
+   "dla_poczatkujacych": 3,
+   "nastroj": [
+    "wciagniecie",
+    "wyzwanie"
+   ],
+   "opis": "Realistyczne RPG bez magii w średniowiecznych Czechach: jako Henryk uczysz się walczyć, rozmawiać i przetrwać. Wymaga cierpliwości, zwłaszcza na początku.",
+   "zrodlo_dlugosci": "https://www.dekudeals.com/items/kingdom-come-deliverance-ii",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G073",
+   "tytul": "The Last of Us Part I",
+   "rok": 2022,
+   "gatunek": "akcja, przygodowa, narracyjna",
+   "platformy": [
+    "PC",
+    "PlayStation"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 14.5,
+   "dlugosc_pelna_h": 18,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": true,
+   "tempo": 2,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "emocje",
+    "wciagniecie"
+   ],
+   "opis": "Joel prowadzi nastoletnią Ellie przez Stany Zjednoczone zniszczone epidemią. Mocna historia, skradanie się i walka, sporo brutalnych scen.",
+   "zrodlo_dlugosci": "https://www.dekudeals.com/items/the-last-of-us-part-i",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G074",
+   "tytul": "Marvel's Spider-Man Remastered",
+   "rok": 2020,
+   "gatunek": "akcja, otwarty świat",
+   "platformy": [
+    "PC",
+    "PlayStation"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 17,
+   "dlugosc_pelna_h": 25.5,
+   "bez_konca": false,
+   "sesja_min": 45,
+   "przerwanie": true,
+   "tempo": 3,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "wciagniecie",
+    "odprezenie"
+   ],
+   "opis": "Jako Peter Parker huśtasz się na sieci między wieżowcami Nowego Jorku i walczysz z przestępcami. Płynny ruch i czytelne zadania, łatwo wejść do gry.",
+   "zrodlo_dlugosci": "https://www.dekudeals.com/items/marvels-spider-man",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G075",
+   "tytul": "Monument Valley",
+   "rok": 2014,
+   "gatunek": "logiczna, artystyczna",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch",
+    "Mobile"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 1.5,
+   "dlugosc_pelna_h": 2.5,
+   "bez_konca": false,
+   "sesja_min": 20,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "odprezenie",
+    "emocje"
+   ],
+   "opis": "Prowadzisz księżniczkę Idę przez budowle oparte na złudzeniach optycznych: obracasz elementy, aż powstanie przejście. Bardzo krótka i spokojna.",
+   "zrodlo_dlugosci": "https://www.dekudeals.com/items/monument-valley-panoramic-edition",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G076",
+   "tytul": "Townscaper",
+   "rok": 2021,
+   "gatunek": "symulator budowy miasta, relaksująca",
+   "platformy": [
+    "PC",
+    "Xbox",
+    "Switch",
+    "Mobile"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": null,
+   "dlugosc_pelna_h": null,
+   "bez_konca": true,
+   "sesja_min": 15,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "odprezenie"
+   ],
+   "opis": "Klikasz, a z morza wyrastają kolorowe domki, schody i łuki. Bez celów, punktów i przegranej, w sam raz na kilka minut wyciszenia.",
+   "zrodlo_dlugosci": "nie dotyczy",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G077",
+   "tytul": "DREDGE",
+   "rok": 2023,
+   "gatunek": "przygodowa, eksploracja, horror",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch",
+    "Mobile"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 9.5,
+   "dlugosc_pelna_h": 13,
+   "bez_konca": false,
+   "sesja_min": 30,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "wciagniecie",
+    "odprezenie"
+   ],
+   "opis": "Łowisz ryby małym kutrem, sprzedajesz je i ulepszasz łódź, a po zmroku na wodzie dzieją się dziwne rzeczy. Spokojne łowienie z nutą grozy.",
+   "zrodlo_dlugosci": "https://www.dekudeals.com/items/dredge",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G078",
+   "tytul": "Cult of the Lamb",
+   "rok": 2022,
+   "gatunek": "roguelike, akcja, zarządzanie",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch",
+    "Mobile"
+   ],
+   "tryb": [
+    "single",
+    "co-op"
+   ],
+   "dlugosc_glowna_h": 14.5,
+   "dlugosc_pelna_h": 20.5,
+   "bez_konca": false,
+   "sesja_min": 30,
+   "przerwanie": true,
+   "tempo": 3,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wciagniecie",
+    "smiech"
+   ],
+   "opis": "Opętana owieczka zakłada sektę: w krótkich wyprawach walczysz z potworami, a potem dbasz o swoich wyznawców. Słodka grafika i czarny humor.",
+   "zrodlo_dlugosci": "https://www.dekudeals.com/items/cult-of-the-lamb-switch",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G079",
+   "tytul": "The Elder Scrolls V: Skyrim Special Edition",
+   "rok": 2016,
+   "gatunek": "RPG, otwarty świat",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 35.5,
+   "dlugosc_pelna_h": 110,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": true,
+   "tempo": 2,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wciagniecie"
+   ],
+   "opis": "W mroźnej krainie pełnej smoków idziesz, dokąd chcesz: zadania, jaskinie, gildie i magia. Główny wątek jest krótki w porównaniu z resztą świata.",
+   "zrodlo_dlugosci": "https://www.dekudeals.com/items/the-elder-scrolls-v-skyrim",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G080",
+   "tytul": "Valheim",
+   "rok": 2026,
+   "gatunek": "survival, sandbox",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox"
+   ],
+   "tryb": [
+    "single",
+    "co-op",
+    "multiplayer"
+   ],
+   "dlugosc_glowna_h": 103.5,
+   "dlugosc_pelna_h": 165,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": true,
+   "tempo": 2,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wciagniecie",
+    "wyzwanie"
+   ],
+   "opis": "Jako wiking zbierasz surowce, budujesz osadę i pokonujesz kolejnych bossów w losowo tworzonym świecie. Najlepiej smakuje w kilka osób, ale da się grać samemu.",
+   "zrodlo_dlugosci": "https://www.dekudeals.com/items/valheim",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G081",
+   "tytul": "No Man's Sky",
+   "rok": 2016,
+   "gatunek": "survival, eksploracja",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single",
+    "co-op",
+    "multiplayer"
+   ],
+   "dlugosc_glowna_h": 32.5,
+   "dlugosc_pelna_h": 77,
+   "bez_konca": false,
+   "sesja_min": 45,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "odprezenie",
+    "wciagniecie"
+   ],
+   "opis": "Latasz statkiem między niezliczonymi planetami, odkrywasz zwierzęta i rośliny, budujesz bazy. Tempo wybierasz samodzielnie, na początku trzeba poznać sporo zasad.",
+   "zrodlo_dlugosci": "https://www.dekudeals.com/items/no-mans-sky",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G082",
+   "tytul": "Split Fiction",
+   "rok": 2025,
+   "gatunek": "przygodowa, kooperacyjna",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox"
+   ],
+   "tryb": [
+    "co-op"
+   ],
+   "dlugosc_glowna_h": 13.5,
+   "dlugosc_pelna_h": 15,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": true,
+   "tempo": 3,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "smiech",
+    "emocje"
+   ],
+   "opis": "Gra tylko dla dwóch osób: dwie pisarki trafiają do wnętrza swoich opowieści science fiction i fantasy. Pomysły na zabawę zmieniają się co kilkanaście minut.",
+   "zrodlo_dlugosci": "https://www.dekudeals.com/items/split-fiction",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G083",
+   "tytul": "Super Mario Odyssey",
+   "rok": 2017,
+   "gatunek": "platformowa, zręcznościowa",
+   "platformy": [
+    "Switch"
+   ],
+   "tryb": [
+    "single",
+    "co-op"
+   ],
+   "dlugosc_glowna_h": 12.5,
+   "dlugosc_pelna_h": 27,
+   "bez_konca": false,
+   "sesja_min": 20,
+   "przerwanie": true,
+   "tempo": 2,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "smiech",
+    "odprezenie"
+   ],
+   "opis": "Mario podróżuje po barwnych krainach i rzuca czapką, żeby przejmować ciała przeciwników i przedmiotów. Księżyce zbiera się po jednym, więc łatwo grać po trochu.",
+   "zrodlo_dlugosci": "https://www.dekudeals.com/items/super-mario-odyssey",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G084",
+   "tytul": "The Legend of Zelda: Tears of the Kingdom",
+   "rok": 2023,
+   "gatunek": "przygodowa, otwarty świat",
+   "platformy": [
+    "Switch"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 59.5,
+   "dlugosc_pelna_h": 118,
+   "bez_konca": false,
+   "sesja_min": 45,
+   "przerwanie": true,
+   "tempo": 2,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wciagniecie",
+    "wyzwanie"
+   ],
+   "opis": "Link bada Hyrule, niebo nad nim i podziemia, a z dowolnych przedmiotów buduje pojazdy i maszyny. Bezpośrednia kontynuacja Breath of the Wild.",
+   "zrodlo_dlugosci": "https://www.dekudeals.com/items/the-legend-of-zelda-tears-of-the-kingdom",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G085",
+   "tytul": "Detroit: Become Human",
+   "rok": 2018,
+   "gatunek": "przygodowa, narracyjna",
+   "platformy": [
+    "PC",
+    "PlayStation"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 12,
+   "dlugosc_pelna_h": 16,
+   "bez_konca": false,
+   "sesja_min": 60,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "emocje",
+    "wciagniecie"
+   ],
+   "opis": "Interaktywny film o androidach, które zaczynają czuć: Twoje decyzje zmieniają losy trójki bohaterów i zakończenie. Porusza trudne tematy, m.in. przemoc domową.",
+   "zrodlo_dlugosci": "https://www.dekudeals.com/items/detroit-become-human",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G086",
+   "tytul": "This War of Mine",
+   "rok": 2014,
+   "gatunek": "survival, strategiczna",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch",
+    "Mobile"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 11.5,
+   "dlugosc_pelna_h": 20,
+   "bez_konca": false,
+   "sesja_min": 45,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "emocje",
+    "wyzwanie"
+   ],
+   "opis": "Prowadzisz grupę cywilów, którzy próbują przetrwać w oblężonym mieście. Gra polskiego studia, trudne wybory i przygnębiający nastrój.",
+   "zrodlo_dlugosci": "https://www.dekudeals.com/items/this-war-of-mine-complete-edition",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G087",
+   "tytul": "Coffee Talk",
+   "rok": 2020,
+   "gatunek": "narracyjna, relaksująca",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch",
+    "Mobile"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 4.5,
+   "dlugosc_pelna_h": 5.5,
+   "bez_konca": false,
+   "sesja_min": 30,
+   "przerwanie": true,
+   "tempo": 1,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "odprezenie",
+    "emocje"
+   ],
+   "opis": "Prowadzisz nocną kawiarnię, parzysz napoje i słuchasz historii gości: elfów, wilkołaków i ludzi. Głównie czytanie przy spokojnej muzyce.",
+   "zrodlo_dlugosci": "https://www.dekudeals.com/items/coffee-talk",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G088",
+   "tytul": "Plants vs. Zombies: Replanted",
+   "rok": 2025,
+   "gatunek": "strategiczna, komediowa",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single",
+    "co-op"
+   ],
+   "dlugosc_glowna_h": 5,
+   "dlugosc_pelna_h": 10.5,
+   "bez_konca": false,
+   "sesja_min": 15,
+   "przerwanie": true,
+   "tempo": 2,
+   "skupienie": 1,
+   "dla_poczatkujacych": 1,
+   "nastroj": [
+    "smiech",
+    "odprezenie"
+   ],
+   "opis": "Sadzisz rośliny, które bronią ogródka przed zabawnymi zombie. Odnowiona wersja klasyka z krótkimi poziomami i prostymi zasadami.",
+   "zrodlo_dlugosci": "https://www.dekudeals.com/items/plants-vs-zombies-replanted",
+   "dlugosc_sprawdzona": true
+  },
+  {
+   "id": "G089",
+   "tytul": "Fortnite",
+   "rok": 2017,
+   "gatunek": "akcja, rywalizacja",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch",
+    "Mobile"
+   ],
+   "tryb": [
+    "co-op",
+    "multiplayer"
+   ],
+   "dlugosc_glowna_h": null,
+   "dlugosc_pelna_h": null,
+   "bez_konca": true,
+   "sesja_min": 20,
+   "przerwanie": false,
+   "tempo": 3,
+   "skupienie": 2,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "rywalizacja",
+    "smiech"
+   ],
+   "opis": "Stu graczy ląduje na wyspie, zbiera broń i walczy, aż zostanie jedna osoba albo drużyna. Jest też tryb bez budowania i wiele mniejszych trybów.",
+   "zrodlo_dlugosci": "nie dotyczy",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G090",
+   "tytul": "League of Legends",
+   "rok": 2009,
+   "gatunek": "strategiczna, akcja, rywalizacja",
+   "platformy": [
+    "PC"
+   ],
+   "tryb": [
+    "multiplayer"
+   ],
+   "dlugosc_glowna_h": null,
+   "dlugosc_pelna_h": null,
+   "bez_konca": true,
+   "sesja_min": 40,
+   "przerwanie": false,
+   "tempo": 3,
+   "skupienie": 3,
+   "dla_poczatkujacych": 3,
+   "nastroj": [
+    "rywalizacja",
+    "wyzwanie"
+   ],
+   "opis": "Dwie pięcioosobowe drużyny bohaterów walczą o zniszczenie bazy przeciwnika. Mecz trwa zwykle 25–40 minut i nie można go przerwać, a nauka postaci zajmuje dużo czasu.",
    "zrodlo_dlugosci": "nie dotyczy",
    "dlugosc_sprawdzona": false
   }

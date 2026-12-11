@@ -43,6 +43,11 @@ Pomiary z 5.12.2026 uruchomił asystent AI (Claude) na komputerze zespołu, bez 
 | próba po wdrożeniu (PRD 10) | 5 wiadomości pod publicznym linkiem | 5/5 | **5/5** (szczegóły w `DOPUSZCZENIE.md`) | 9.12.2026 | https://doradca-gier.streamlit.app, commit 3efab3e, klucz członka zespołu |
 | testy automatyczne (9.12) | testy zaliczone | 100% | **144 / 144** w v1.0; **148 / 148** w v1.1; **152 / 152** w v1.2 (10.12) | 9.12.2026 | `python testy/test_automatyczne.py` |
 | responsywność (PRD 9.3, 9.12) | poziome przewijanie | brak | **brak przy 320 px** | 9.12.2026 | wersja pod publicznym linkiem, emulacja szerokości 320 px, `scrollWidth == innerWidth` |
+| testy automatyczne (11.12, po v1.2) | testy zaliczone | 100% | **194 / 194** | 11.12.2026 | `python testy/test_automatyczne.py`, katalog 90 gier |
+| US_028 (dobór w kodzie, 90 gier) | rozmowy „wieczór po pracy” spełniające kryteria | ≥ 45/50 (test), bez spadku > 5 pp | **50/50**. Pierwsze uruchomienie 49/50: rozmowa 35 oczekiwała, że w bazie nie ma śmiesznej gry na telefon, a po dodaniu gier już jest (oczekiwanie poprawione) | 11.12.2026 | `python testy/ocena_wieczor.py` |
+| różnorodność propozycji (dobór w kodzie) | różne gry w pierwszych trójkach w 50 rozmowach | bez progu | **38** (katalog 60 gier: 27) | 11.12.2026 | porównanie tych samych 50 rozmów przed zmianą i po niej |
+
+Uwaga (11.12.2026): po v1.2 zmieniły się katalog (60 → 90 gier), kolejność przy remisach i `prompty/nlu.md`. Wyniki z prawdziwym modelem wyżej dotyczą starszych wersji i trzeba je powtórzyć: `test_nlu_zestawy.py --powtorzenia 3`, `test_wstrzykiwanie.py`, `ocena_wieczor.py --model`.
 
 ## Nie zmierzono (do zrobienia)
 

@@ -7,7 +7,7 @@ Materiał przygotował asystent AI (Claude) na podstawie kodu; zespół powinien
 
 Aplikacja internetowa w Pythonie: okno czatu w bibliotece Streamlit (`app.py`) i rdzeń chatbota bez interfejsu (`chatbot.py`, `llm.py`, `dziennik.py`),
 który używa tylko biblioteki standardowej Pythona. Model językowy działa u zewnętrznego dostawcy (Groq, darmowy plan) przez API zgodne z OpenAI.
-Architektura jest **hybrydowa**: o tym, które gry polecić, decyduje kod (filtr i ranking na katalogu 60 gier), a model tylko rozpoznaje intencję
+Architektura jest **hybrydowa**: o tym, które gry polecić, decyduje kod (filtr i ranking na katalogu 90 gier), a model tylko rozpoznaje intencję
 i pisze tekst odpowiedzi o grach wybranych przez kod. Tytuły w odpowiedzi modelu sprawdza walidator.
 
 ### Droga jednej wiadomości
@@ -70,7 +70,7 @@ Nie ma bazy danych. Dane to pliki JSON w repozytorium (katalog) i pliki JSONL w 
 
 ### Katalog gier: `dane/katalog_gier.json` (też `.csv`)
 
-60 gier, wersja robocza z 2.12.2026. Skala i definicje są w polu `meta.skala` pliku.
+90 gier, wersja robocza 2 z 11.12.2026 (60 gier z 2.12 i 30 dodanych 11.12). Skala i definicje są w polu `meta.skala` pliku.
 
 | Pole | Typ | Znaczenie |
 |---|---|---|
@@ -79,17 +79,17 @@ Nie ma bazy danych. Dane to pliki JSON w repozytorium (katalog) i pliki JSONL w 
 | `platformy` | lista | z wartości PC, PlayStation, Xbox, Switch, Mobile |
 | `tryb` | lista | single, co-op, multiplayer |
 | `dlugosc_glowna_h`, `dlugosc_pelna_h` | liczba albo null | godziny: wątek główny i z zadaniami pobocznymi (HowLongToBeat albo przybliżenie) |
-| `bez_konca` | tak/nie | gra bez określonego końca (wtedy długość = null); 13 gier |
+| `bez_konca` | tak/nie | gra bez określonego końca (wtedy długość = null); 20 gier |
 | `sesja_min` | liczba | ile minut trwa sensowna jedna sesja |
 | `przerwanie` | tak/nie | czy da się przerwać w dowolnym momencie bez straty postępu |
 | `tempo` | 1–3 | 1 = spokojne, 3 = dynamiczne |
 | `skupienie` | 1–3 | 1 = da się grać zmęczonym, 3 = pełne skupienie |
 | `dla_poczatkujacych` | 1–3 | 1 = tak, 3 = raczej nie |
-| `nastroj` | lista | odprezenie, wciagniecie, wyzwanie, emocje, smiech, rywalizacja |
+| `nastroj` | lista | odprezenie, wciagniecie, wyzwanie, emocje, smiech, rywalizacja; pierwszy na liście jest główny i decyduje przy remisie w doborze |
 | `opis` | tekst | 1–2 zdania własnym tekstem zespołu |
-| `zrodlo_dlugosci`, `dlugosc_sprawdzona` | tekst, tak/nie | adres źródła; 17 gier sprawdzonych w HowLongToBeat, reszta przybliżona |
+| `zrodlo_dlugosci`, `dlugosc_sprawdzona` | tekst, tak/nie | adres źródła; 40 gier sprawdzonych w HowLongToBeat, 30 przybliżonych, 20 bez końca |
 
-`dane/obrazki.json`: okładki ze sklepu Steam (`steam_appid`, `nazwa_steam`, adres `header.jpg`) dla 56 z 60 gier; pozostałe mają okładkę zastępczą (gradient według nastroju).
+`dane/obrazki.json`: okładki ze sklepu Steam (`steam_appid`, `nazwa_steam`, adres `header.jpg`) dla 81 z 90 gier; pozostałe mają okładkę zastępczą (gradient według nastroju).
 
 ### Logi: `logi/*.jsonl` (jeden wpis JSON w wierszu)
 
@@ -146,7 +146,7 @@ Sprawdzenie klucza w oknie ustawień (`llm.sprawdz_klucz`), bez zużywania token
 | Usługa | Do czego | Dane wysyłane | Uwagi |
 |---|---|---|---|
 | Groq (darmowy plan) | rozpoznanie i odpowiedź modelu | treść rozmowy (ostatnie wiadomości), prompt, opisy gier; klucz użytkownika | bez płatnych usług (wymaganie projektu); serwery poza UE; klucz wpisuje użytkownik |
-| Steam (store.steampowered.com) | link „Strona gry” na karcie (56 gier); 4 pozostałe gry mają link do oficjalnej strony (Nintendo, minecraft.net) | link otwiera się w nowej karcie (`rel="noopener noreferrer"`) | adresy sprawdzone 5.12.2026 |
+| Steam (store.steampowered.com) | link „Strona gry” na karcie (81 gier); 9 pozostałych gier ma link do oficjalnej strony (np. Nintendo, minecraft.net, Blizzard) | link otwiera się w nowej karcie (`rel="noopener noreferrer"`) | adresy sprawdzone 5.12 i 11.12.2026 (fortnite.com blokuje automatyczne sprawdzenie) |
 | Steam (shared.akamai.steamstatic.com) | okładki gier na kartach i półce | przeglądarka pobiera obrazek (adres IP użytkownika trafia do Steama) | tylko obrazki `header.jpg`; brak okładki → okładka zastępcza |
 | Streamlit Community Cloud | publiczny adres https://doradca-gier.streamlit.app | cały ruch aplikacji | darmowy plan; aktualizacja po każdym pushu na `main`; usypia po ok. 12 h bez ruchu; dysk nietrwały; serwery poza UE. Publiczny link to decyzja zespołu, nie wymaganie projektu |
 | GitHub | repozytorium https://github.com/m4tusz/doradca-gier (publiczne) | kod, bez kluczy i logów | źródło dla Streamlit Cloud |

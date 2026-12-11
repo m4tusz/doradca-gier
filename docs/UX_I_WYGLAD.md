@@ -50,7 +50,7 @@ Nie zmierzono: plakietek na okładkach gier (tekst na zdjęciu, z ciemnym podkł
 | Komponent | Gdzie | Opis | Zrzut |
 |---|---|---|---|
 | Pasek przycisków | `app.py` (`st-key-pasek`) | stały, lewy górny róg: Ustawienia, Nowa rozmowa, Porozmawiaj z człowiekiem; do 960 px same ikony (napisy ukryte wizualnie, czytnik ekranu je czyta) | 01 |
-| Nagłówek | `wyglad.naglowek` | logo, „Doradca gier”, plakietka „asystent AI”, opis i 4 plakietki (60 gier, zmęczenie, bez danych osobowych, darmowy model) | 01 |
+| Nagłówek | `wyglad.naglowek` | logo, „Doradca gier”, plakietka „asystent AI”, opis i 4 plakietki (liczba gier w bazie, zmęczenie, bez danych osobowych, darmowy model) | 01 |
 | „Zacznij od klucza API” | `app.py` | wyróżniona ramka z instrukcją i przyciskiem „Wpisz klucz”, dopóki nie ma klucza | 07, 08 |
 | Szybki start (kafelki) | `app.py`, `szybki_start` | czas, energia, platforma, nastrój (opcjonalnie) → „Pokaż propozycje” składa wiadomość | 01 |
 | Dymki czatu | Streamlit `chat_message` | szkło, awatary; efekt pisania gotowej odpowiedzi (tekst jest już sprawdzony przez walidator) | 02 |

@@ -24,6 +24,7 @@ NAZWY_STEAM = {
     "Civilization VI": "Sid Meier's Civilization VI",
     "Tetris Effect: Connected": "Tetris Effect: Connected",
     "Life is Strange": "Life is Strange - Episode 1",
+    "Grand Theft Auto V": "Grand Theft Auto V Enhanced",
 }
 # gry, które w sklepie mają dopisek w nazwie (np. „Final Cut”); identyfikator jest przyjmowany tylko wtedy,
 # gdy nazwa ze sklepu (appdetails) zawiera tytuł z katalogu
@@ -33,7 +34,7 @@ OBRAZEK = "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{i
 
 
 def norm(s):
-    s = unicodedata.normalize("NFKD", s.lower())
+    s = unicodedata.normalize("NFKD", re.sub("[™®]", "", s.lower()))
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
 
@@ -80,6 +81,13 @@ def main():
                     break
                 except Exception:
                     time.sleep(2)
+            if status != 200:  # nowsze gry mają w adresie okładki dodatkowy identyfikator: podaje go appdetails
+                try:
+                    _, dane = pobierz(f"https://store.steampowered.com/api/appdetails?appids={trafienie['id']}&filters=basic")
+                    obraz = json.loads(dane)[str(trafienie["id"])]["data"]["header_image"].split("?")[0]
+                    status, _ = pobierz(obraz)
+                except Exception as e:
+                    print(f"{g['id']} {g['tytul']}: brak okładki {e}", file=sys.stderr)
             if status == 200:
                 wynik[g["id"]] = {"steam_appid": trafienie["id"], "nazwa_steam": trafienie["name"], "obrazek": obraz}
                 print(f"{g['id']} {g['tytul']}: {trafienie['id']} ({trafienie['name']})")

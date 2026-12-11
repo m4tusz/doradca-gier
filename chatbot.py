@@ -254,13 +254,54 @@ ALIASY = {
     "animal crossing": "Animal Crossing: New Horizons", "powerwash": "PowerWash Simulator", "goose game": "Untitled Goose Game",
     "tetris": "Tetris Effect: Connected", "tetris effect": "Tetris Effect: Connected", "cities skylines": "Cities: Skylines",
     "edith finch": "What Remains of Edith Finch", "obra dinn": "Return of the Obra Dinn", "stardew": "Stardew Valley",
+    "wow": "World of Warcraft", "warcraft": "World of Warcraft", "death stranding": "Death Stranding Director's Cut",
+    "forza": "Forza Horizon 5", "forza horizon": "Forza Horizon 5", "fifa": "EA SPORTS FC 27", "ea fc": "EA SPORTS FC 27",
+    "fc 27": "EA SPORTS FC 27", "ea fc 27": "EA SPORTS FC 27", "gta": "Grand Theft Auto V", "gta v": "Grand Theft Auto V",
+    "gta 5": "Grand Theft Auto V", "grand theft auto": "Grand Theft Auto V", "sims": "The Sims 4", "sims 4": "The Sims 4",
+    "the sims": "The Sims 4", "simsy": "The Sims 4", "re4": "Resident Evil 4", "resident evil": "Resident Evil 4",
+    "expedition 33": "Clair Obscur: Expedition 33", "kingdom come 2": "Kingdom Come: Deliverance II",
+    "kcd2": "Kingdom Come: Deliverance II", "kcd 2": "Kingdom Come: Deliverance II", "the last of us": "The Last of Us Part I",
+    "last of us": "The Last of Us Part I", "the last of us 1": "The Last of Us Part I", "tlou": "The Last of Us Part I",
+    "spider man": "Marvel's Spider-Man Remastered", "spiderman": "Marvel's Spider-Man Remastered",
+    "skyrim": "The Elder Scrolls V: Skyrim Special Edition", "elder scrolls": "The Elder Scrolls V: Skyrim Special Edition",
+    "mario odyssey": "Super Mario Odyssey", "totk": "The Legend of Zelda: Tears of the Kingdom",
+    "tears of the kingdom": "The Legend of Zelda: Tears of the Kingdom", "detroit": "Detroit: Become Human",
+    "pvz": "Plants vs. Zombies: Replanted", "lol": "League of Legends",
 }
+RZYMSKIE = {"ii": "2", "iii": "3", "iv": "4", "v": "5", "vi": "6", "vii": "7", "viii": "8", "ix": "9"}  # bez „i” (spójnik) i „x”
+
+
+def _numery(n):
+    """Numery części w nazwie po `norm`, także rzymskie: „gta vi” → {"6"}, żeby nie mylić jej z GTA V."""
+    return set(re.findall(r"\d+", n)) | {RZYMSKIE[s] for s in n.split() if s in RZYMSKIE}
+
+
+def _bez_numerow(n):
+    return " ".join(s for s in re.sub(r"\d+", " ", n).split() if s not in RZYMSKIE)
+
+
 _TYTULY = {norm(g["tytul"]): g for g in KATALOG}
 for _g in KATALOG:  # tytuł bez podtytułu, np. „Cities”, „Tetris Effect”
     _krotki = norm(_g["tytul"].split(":")[0])
     if len(_krotki) > 4:
         _TYTULY.setdefault(_krotki, _g)
 _ALIASY = {norm(k): _TYTULY[norm(v)] for k, v in ALIASY.items()}
+
+
+# Nazwy, pod którymi wyszło wiele gier: „Resident Evil Village” to inna gra niż «Resident Evil 4». Przy nich
+# tytuł z dopowiedzeniem uznajemy za grę z bazy tylko wtedy, gdy dopowiedzenie to zwykłe słowa („tego z 2018”).
+SERIE = ("resident evil", "elder scrolls", "the elder scrolls", "grand theft auto", "gta", "spider man", "god of war", "hollow knight",
+         "dark souls", "the last of us", "last of us", "mario kart", "animal crossing", "warcraft", "the sims", "sims", "simsy",
+         "forza", "zelda", "the legend of zelda", "little nightmares", "monument valley", "plants vs zombies", "plants vs zombies replanted",
+         "fifa", "persona", "civilization", "death stranding")
+ZWYKLE_SLOWA = set("""a i o ta ten to te tego tej tym z ze w we na do od po gra gre gry grze czesc czesci pierwsza pierwszy nowa nowy stara stary
+ostatnia ostatni wersja wersji remake remaster remastered edition special definitive complete goty enhanced ultimate marvel s
+pc ps4 ps5 xbox switch steam telefon telefonie komputer konsole the of""".split())
+
+
+def _inna_gra_z_serii(n, klucz):
+    reszta = set(n.split()) - set(klucz.split())
+    return klucz in SERIE and any(not s.isdigit() and s not in ZWYKLE_SLOWA for s in reszta)
 
 
 def znajdz_gre(nazwa):
@@ -272,10 +313,10 @@ def znajdz_gre(nazwa):
         return _TYTULY[n]
     if n in _ALIASY:
         return _ALIASY[n]
-    cyfry = set(re.findall(r"\d+", n))
+    cyfry = _numery(n)
     najlepsza, wynik = None, 0.0
     for klucz, g in list(_TYTULY.items()) + list(_ALIASY.items()):
-        if set(re.findall(r"\d+", klucz)) != cyfry:
+        if _numery(klucz) != cyfry:
             continue  # inne numery części to inna gra
         r = difflib.SequenceMatcher(None, n, klucz).ratio()
         if r > wynik:
@@ -285,22 +326,27 @@ def znajdz_gre(nazwa):
     # tytuł z dopowiedzeniem, np. „God of War tego z 2018”: wszystkie słowa tytułu są w nazwie (te same numery)
     slowa = set(n.split())
     pasujace = [(len(k), g) for k, g in list(_TYTULY.items()) + list(_ALIASY.items())
-                if len(k) >= 6 and set(k.split()) <= slowa and set(re.findall(r"\d+", k)) == cyfry]
+                if len(k) >= 6 and set(k.split()) <= slowa and _numery(k) == cyfry and not _inna_gra_z_serii(n, k)]
     return max(pasujace, key=lambda x: x[0])[1] if pasujace else None
 
 
 def podobna_gra(nazwa):
     """Dla gry spoza katalogu szuka gry z tej samej serii (np. „Wiedźmin 4” → The Witcher 3), bez patrzenia na numery."""
-    n = re.sub(r"\s+", " ", re.sub(r"\d+", " ", norm(nazwa))).strip()
+    n = _bez_numerow(norm(nazwa))
     if len(n) < 3:
         return None
     najlepsza, wynik = None, 0.0
     for klucz, g in list(_TYTULY.items()) + list(_ALIASY.items()):
-        k = re.sub(r"\s+", " ", re.sub(r"\d+", " ", klucz)).strip()
+        k = _bez_numerow(klucz)
         r = difflib.SequenceMatcher(None, n, k).ratio()
         if r > wynik:
             najlepsza, wynik = g, r
-    return najlepsza if wynik >= 0.8 else None
+    if wynik >= 0.8:
+        return najlepsza
+    # inna gra z serii, którą mamy w bazie, np. „GTA San Andreas” → Grand Theft Auto V
+    slowa = set(n.split())
+    serie = [k for k in SERIE if set(k.split()) <= slowa]
+    return znajdz_gre(max(serie, key=len)) if serie else None
 
 
 def lista_tytulow(tytuly):
@@ -440,8 +486,9 @@ def ocen(g, stan):
         pkt += 2 if g["sesja_min"] <= czas else -2
         if g["sesja_min"] > czas * 1.5:
             pkt -= 2
-        if czas >= 300 and (g["dlugosc_glowna_h"] or 0) >= 15:
-            pkt += 2
+        if czas >= 300:  # cały weekend: długa gra, im dłuższa, tym lepiej
+            h = g["dlugosc_glowna_h"] or 0
+            pkt += 3 if h >= 40 else 2 if h >= 15 else 0
         if czas <= 60 and (g["dlugosc_glowna_h"] or 0) > 40:
             pkt -= 1
     z = s["zmeczenie"]
@@ -468,8 +515,16 @@ def dobierz(stan, ile=6):
     oceny = [(ocen(g, stan), g) for g in KATALOG]
     oceny = [(p, g) for p, g in oceny if p is not None]
     czas = stan["sloty"]["czas_min"] or 60
-    # remis: najpierw gry ze sprawdzoną długością (pewniejsze dane, UX-10), potem sesja najbliższa czasowi rozmówcy
-    oceny.sort(key=lambda x: (-x[0], not x[1]["dlugosc_sprawdzona"], abs(x[1]["sesja_min"] - czas), x[1]["tytul"]))
+    chce = set(stan["sloty"]["nastroj"])
+    if not chce and stan["sloty"]["zmeczenie"] == "wysokie":
+        chce = {"odprezenie"}  # US_004: po męczącym dniu bez podanego nastroju najpierw gry na odprężenie
+
+    def remis(g):
+        """Kolejność przy równych punktach: gry, których główny (pierwszy) nastrój pasuje; przy „wyzwaniu” najpierw
+        najbardziej wymagające; potem sprawdzona długość (pewniejsze dane, UX-10) i sesja najbliższa czasowi rozmówcy."""
+        return (bool(chce) and g["nastroj"][0] not in chce, -(g["skupienie"] + g["tempo"]) if "wyzwanie" in chce else 0,
+                not g["dlugosc_sprawdzona"], abs(g["sesja_min"] - czas), g["tytul"])
+    oceny.sort(key=lambda x: (-x[0], remis(x[1])))
     czas_s = stan["sloty"]["czas_min"]
     if czas_s and sum(g["sesja_min"] <= czas_s for _, g in oceny) >= 2:
         # US_004: sesja ma się mieścić w czasie rozmówcy; dłuższe odpadają, jeśli są co najmniej dwie, które się mieszczą

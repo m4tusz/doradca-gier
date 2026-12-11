@@ -22,7 +22,7 @@ Wersja pod publicznym linkiem to bieżąca gałąź `main`. Jeśli po v1.2 zmien
 
 ## 2. Co chatbot umie (zakres)
 
-- **Dobór gry na dziś:** 2–3 gry z naszego katalogu (60 gier) dopasowane do czasu sesji, zmęczenia, nastroju, platformy (twardy filtr) i gustu.
+- **Dobór gry na dziś:** 2–3 gry z naszego katalogu (90 gier; w wersji v1.2: 60) dopasowane do czasu sesji, zmęczenia, nastroju, platformy (twardy filtr) i gustu.
   - Gry, które masz („mam Hadesa i Celeste”), poleca najpierw.
   - Gry, które lubisz („lubiłem Outer Wilds”), służą za wzór.
   - Gry, które odrzucisz („Nie dla mnie”, „już w to grałem”), nie wracają.

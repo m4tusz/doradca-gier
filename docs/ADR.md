@@ -50,7 +50,7 @@ Spisane 5.12.2026 przez asystenta AI (Claude) na podstawie kodu, historii repozy
 ## ADR-07. Okładki gier ze Steama
 
 - **Kontekst:** zespół chciał kart gier z obrazkiem.
-- **Decyzja:** adresy obrazków `header.jpg` ze sklepu Steam, zebrane skryptem `testy/obrazki_steam.py` (dokładna zgodność nazwy) do `dane/obrazki.json`: 56 z 60 gier. Brak okładki → okładka zastępcza z gradientem według nastroju.
+- **Decyzja:** adresy obrazków `header.jpg` ze sklepu Steam, zebrane skryptem `testy/obrazki_steam.py` (dokładna zgodność nazwy) do `dane/obrazki.json`: 81 z 90 gier (stan z 11.12.2026). Brak okładki → okładka zastępcza z gradientem według nastroju.
 - **Alternatywy:** obrazki w repozytorium (prawa autorskie, rozmiar); bez okładek.
 - **Konsekwencje:** przeglądarka rozmówcy łączy się ze Steamem (adres IP trafia do Steama; do opisania w informacji o prywatności). Obrazki należą do wydawców; używamy ich tylko do rozpoznania gry.
 
@@ -141,3 +141,11 @@ Spisane 5.12.2026 przez asystenta AI (Claude) na podstawie kodu, historii repozy
 - **Zabezpieczenia:** treść stron to w instrukcji dane, a nie polecenia; linki z tekstu modelu usuwamy, a dodajemy tylko adresy https z wyników wyszukiwania; e-maile i telefony w pytaniu są ukryte; propozycje gier nadal pochodzą wyłącznie z katalogu.
 - **Alternatywy:** samodzielne pobieranie wyników wyszukiwarki (niezgodne z regulaminami, zawodne); płatne API wyszukiwania (łamie zasadę darmowych usług); tylko wiedza modelu (bez źródeł).
 - **Konsekwencje:** zmiana zakresu względem PRD 1.2 (pytania testowe 12, 14, 16 i 34 mogą dostać odpowiedź z internetu zamiast „nie ma w bazie”) do zapisania w PRD 1.3. Wyszukiwanie zużywa dużo tokenów, a darmowy plan ma 8 tys. na minutę i 200 tys. na dzień dla modelu, więc część pytań może dostać odpowiedź bez internetu. Dokumentacja Groqa nie mówi wprost, czy narzędzie jest w darmowym planie; 10.12.2026 zadziałało na kluczu zespołu na publicznej aplikacji (jedna próba). Odpowiedzi mogą trwać dłużej niż 10 s (NFR-PERF-002).
+
+## ADR-20. Większy katalog (90 gier) i kolejność przy remisach
+
+- **Kontekst:** w katalogu 60 gier brakowało całych gatunków: ani jednej gry wyścigowej poza «Mario Kart 8 Deluxe», sportowej dla jednej osoby ani typowego horroru. Po prośbie o horror albo wyścigi dobór zwracał gry z innego gatunku. Po dodaniu 30 gier wiele z nich ma tyle samo punktów, a o kolejności decydował wtedy alfabet.
+- **Decyzja:** gry G061–G090 (fakty ze stron sklepów i HowLongToBeat, oceny według skali zaproponowane przez AI, lista dla zespołu: `docs/OCENA_NOWYCH_GIER.md`). Przy równych punktach najpierw gry, których główny (pierwszy) nastrój pasuje, a po męczącym dniu bez podanego nastroju gry na odprężenie; przy „wyzwaniu” najpierw najbardziej wymagające; dopiero potem sprawdzona długość i długość sesji. Na cały weekend (od 5 h) dodatkowy punkt dla gier od 40 h.
+- **Numery części i serie:** cyfry rzymskie liczą się jak zwykłe („GTA VI” to nie «Grand Theft Auto V», „Dark Souls III” to nie «Dark Souls Remastered»), a inna gra z tej samej serii („Resident Evil Village”) jest podobna, a nie ta sama (`SERIE`, `_inna_gra_z_serii`). Wcześniej chatbot brał takie gry za gry z bazy.
+- **Alternatywy:** losowa kolejność przy remisach (większa różnorodność, ale testów nie da się powtórzyć); automatyczne pobieranie danych o grach (US_026, sprint 6).
+- **Konsekwencje:** w 50 rozmowach „wieczór po pracy” (dobór w kodzie) w pierwszych trójkach jest więcej różnych gier. Opisy kandydatów są dłuższe średnio o ok. 8% (ok. 200 znaków), więc prompt A3 zostaje blisko limitu tokenów. Wyniki z prawdziwym modelem sprzed 11.12.2026 dotyczą katalogu 60 gier i trzeba je powtórzyć.

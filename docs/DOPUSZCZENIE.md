@@ -106,4 +106,4 @@ Nie podawaj danych osobowych w rozmowie. Jedyny wyjątek: opcjonalny adres e-mai
 Do logów aplikacji, z zamaskowanymi adresami e-mail i numerami telefonów. Na serwerze logi znikają przy restarcie, lokalnie są usuwane po 30 dniach. Serwery Streamlit Community Cloud i Groq są poza UE.
 
 **Chatbot nie zna mojej gry.**
-Katalog ma 60 gier. Chatbot powie, że gry nie ma, wskaże podobną, jeśli jest, i zaproponuje zgłoszenie brakującej gry zespołowi.
+Katalog ma 90 gier (w v1.2: 60). Chatbot powie, że gry nie ma, wskaże podobną, jeśli jest, i zaproponuje zgłoszenie brakującej gry zespołowi.

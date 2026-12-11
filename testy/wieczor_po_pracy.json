@@ -880,10 +880,9 @@
     "max_skupienie": 3,
     "nastroj_jeden_z": [
      "smiech"
-    ],
-    "brak_w_bazie": true
+    ]
    },
-   "uwaga": "W katalogu nie ma gry na telefon z nastrojem „śmiech” dla jednej osoby (Among Us wymaga grupy): chatbot ma to powiedzieć wprost."
+   "uwaga": "Do 10.12.2026 w katalogu nie było gry na telefon z nastrojem „śmiech” dla jednej osoby (oczekiwane: chatbot mówi to wprost). Od 11.12.2026 są dwie: Dave the Diver i Cult of the Lamb."
   },
   {
    "nr": 36,

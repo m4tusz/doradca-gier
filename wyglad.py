@@ -62,7 +62,7 @@ def styl(tryb):
 
 def naglowek(maly=False):
     chipy = "" if maly else (
-        '<div class="dg-chipy"><span class="dg-chip"><b>60</b> gier w bazie</span>'
+        f'<div class="dg-chipy"><span class="dg-chip"><b>{len(chatbot.KATALOG)}</b> gier w bazie</span>'
         '<span class="dg-chip">Dopasowanie do zmęczenia</span><span class="dg-chip">Bez danych osobowych</span>'
         '<span class="dg-chip">Darmowy model AI</span></div>')
     pod = "" if maly else ('<p class="dg-pod">Powiedz, ile masz czasu, ile sił i na czym grasz. '
@@ -78,6 +78,12 @@ STRONY_SPOZA_STEAM = {
     "G039": ("https://www.minecraft.net/", "minecraft.net"),
     "G052": ("https://zelda.nintendo.com/breath-of-the-wild/", "Nintendo"),
     "G060": ("https://mariokart8.nintendo.com/", "Nintendo"),
+    # dodane 11.12.2026
+    "G061": ("https://worldofwarcraft.blizzard.com/pl-pl/", "Blizzard"),
+    "G083": ("https://www.nintendo.com/us/store/products/super-mario-odyssey-switch/", "Nintendo"),
+    "G084": ("https://www.nintendo.com/us/store/products/the-legend-of-zelda-tears-of-the-kingdom-switch/", "Nintendo"),
+    "G089": ("https://www.fortnite.com/", "fortnite.com"),
+    "G090": ("https://www.leagueoflegends.com/pl-pl/", "Riot Games"),
 }
 
 
@@ -129,7 +135,8 @@ def karta(g, k, platformy_uzytkownika):
     if k.get("posiadana"):
         plakietki.insert(0, '<span class="dg-plakietka dg-masz">masz już tę grę</span>')
     fakty = [("Sesja", f"ok. {g['sesja_min']} min"),
-             ("Przerwa", "w każdej chwili" if g["przerwanie"] else "w punktach zapisu"),
+             ("Przerwa", "w każdej chwili" if g["przerwanie"] else
+              "po skończonej rozgrywce" if g["bez_konca"] and "multiplayer" in g["tryb"] else "w punktach zapisu"),
              ("Długość", _dlugosc(g))]
     if k.get("tygodnie"):
         fakty.append(("U Ciebie", f"ok. {k['tygodnie']} tyg. przy {_liczba(k['tygodniowo_h'])} h/tydz."))

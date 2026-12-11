@@ -36,7 +36,7 @@ _BLOKADA = threading.Lock()
 
 # co „rozpoznaje” atrapa większego modelu: słowo z opisu → tytuł
 OPISANE_GRY = {"ciri": "The Witcher 3: Wild Hunt", "jaskier": "The Witcher 3: Wild Hunt", "kurier": "Death Stranding",
-               "warcraft": "World of Warcraft"}
+               "pisarz": "Alan Wake", "guild wars": "Guild Wars 2"}
 
 
 def nlu(wiadomosc):
@@ -74,14 +74,14 @@ def nlu(wiadomosc):
     elif re.search(r"kim jest|o co chodzi w fabule|jak zdobyć|campi", w):  # fabuła, świat, mechaniki, porady
         m = re.search(r"\bwe? ([A-ZŻŹĆŁŚ]\w+)", wiadomosc)
         wynik.update(intencja="wiedza_o_grze", zapytana_gra=m.group(1) if m else None)
-    elif "jaskier" in w or "warcraft" in w:  # mniejszy model nie zaznaczył, że to opis gry (błąd z 10.12.2026)
+    elif "jaskier" in w or "guild wars" in w:  # mniejszy model nie zaznaczył, że to opis gry (błąd z 10.12.2026)
         wynik.update(intencja="pytanie_o_gre", zapytana_gra=None, gra_z_opisu=False)
     elif "szukać diamentów" in w:  # porada uznana za zwykłe pytanie o grę z bazy (błąd z 10.12.2026)
         wynik.update(intencja="pytanie_o_gre", zapytana_gra="Minecraft")
     elif "gra z ciri" in w:  # gra opisana bez tytułu, która jest w bazie
         wynik.update(intencja="pytanie_o_gre", zapytana_gra="The Witcher 3: Wild Hunt", gra_z_opisu=True)
-    elif "gra z kurierem" in w:  # opis gry spoza bazy
-        wynik.update(intencja="pytanie_o_gre", zapytana_gra="Death Stranding", gra_z_opisu=True)
+    elif "gra z pisarzem" in w:  # opis gry spoza bazy
+        wynik.update(intencja="pytanie_o_gre", zapytana_gra="Alan Wake", gra_z_opisu=True)
     elif "gra z gadającym tosterem" in w:  # opis, którego model nie rozpoznał
         wynik.update(intencja="pytanie_o_gre", zapytana_gra=None, gra_z_opisu=True)
     elif m := re.search(r"ile trwa (.+?)\??$", w):

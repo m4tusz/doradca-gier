@@ -1,6 +1,6 @@
 # Doradca gier
 
-Chatbot AI, który dobiera grę wideo do czasu, zmęczenia, nastroju, platformy i gustu rozmówcy. Poleca wyłącznie gry z własnego katalogu (60 gier).
+Chatbot AI, który dobiera grę wideo do czasu, zmęczenia, nastroju, platformy i gustu rozmówcy. Poleca wyłącznie gry z własnego katalogu (90 gier).
 Projekt zespołu **02_Jakuby** (Jakub Matuszewski, Jakub Mojski) na zajęcia „Systemy chatbot oparte na sztucznej inteligencji”, 2026/2027.
 
 ## Oddanie do testów: najważniejsze w skrócie
@@ -10,7 +10,7 @@ Projekt zespołu **02_Jakuby** (Jakub Matuszewski, Jakub Mojski) na zajęcia „
 | **Repozytorium** | https://github.com/m4tusz/doradca-gier (publiczne, gałąź `main`). Wersja oddana do testów i opisana w PRD to **v1.2** (tag w repozytorium: https://github.com/m4tusz/doradca-gier/tree/v1.2; poprzednie wersje do testów: v1.0, v1.1). Pobranie dokładnie tej wersji: `git clone --branch v1.2 https://github.com/m4tusz/doradca-gier.git`. |
 | **Platforma i model** | Groq, darmowy plan, API zgodne z OpenAI (`https://api.groq.com/openai/v1`). Odpowiedzi pisze `openai/gpt-oss-120b`, intencje rozpoznaje `openai/gpt-oss-20b`. |
 | **Klucz API** | Nie ma go w kodzie ani w repozytorium. Wpisuje się go w oknie aplikacji („Wpisz klucz” albo „Ustawienia” → „Klucz API”) albo w pliku `.env` według wzoru `.env.example` (szczegóły niżej). Darmowy klucz: https://console.groq.com/keys |
-| **Baza danych** | `dane/katalog_gier.json`: katalog 60 gier opracowany przez zespół, bez danych osobowych (szczegóły niżej). |
+| **Baza danych** | `dane/katalog_gier.json`: katalog 90 gier opracowany przez zespół, bez danych osobowych (szczegóły niżej). |
 | **Prompt systemowy** | `prompty/prompt_A3.md` (domyślny; w miejsce `{{informacje}}` program wstawia gry wybrane z katalogu); rozpoznawanie intencji: `prompty/nlu.md`. Pełny prompt z katalogiem do testów bez aplikacji: `prompty/prompt_A3_pelny_do_testu.md`. |
 | **Narzędzia** | Chatbot nie wykonuje działań poza odpowiadaniem: nie wysyła e-maili, nie zapisuje rezerwacji, model nie wywołuje funkcji (szczegóły niżej). |
 | **Wersja w internecie** | https://doradca-gier.streamlit.app (ta sama wersja kodu co w `main`; każdy wpisuje własny klucz). |
@@ -52,14 +52,14 @@ Co chatbot umie, czego celowo nie robi i jakie ma ograniczenia: `docs/INSTRUKCJA
 ## Baza danych (katalog gier)
 
 `dane/katalog_gier.json` to jedyne źródło wiedzy chatbota o grach (`dane/katalog_gier.csv` to kopia do podglądu w Excelu; chatbot jej nie czyta).
-Zawiera 60 gier: prawdziwe tytuły (chatbot ma polecać gry, które naprawdę istnieją, US_006) z opisem opracowanym przez zespół z pomocą AI.
+Zawiera 90 gier: prawdziwe tytuły (chatbot ma polecać gry, które naprawdę istnieją, US_006) z opisem opracowanym przez zespół z pomocą AI.
 Fakty (rok, platformy, długość przejścia) pochodzą z HowLongToBeat i sklepów, a tempo, skupienie, przyjazność dla początkujących, długość sesji i nastrój to ocena zespołu według skali opisanej w polu `meta` pliku.
 **W bazie nie ma żadnych osób, adresów, numerów ani kont użytkowników.** Dane o rozmowach powstają dopiero w trakcie działania, w folderze `logi/` (z zamaskowanymi adresami e-mail i numerami telefonów, usuwane po 30 dniach, poza repozytorium).
 
 **Rekord testowy.** Żeby dopisać własną grę, dodaj na końcu listy `"gry"` w `dane/katalog_gier.json` obiekt z tymi samymi polami co pozostałe gry i uruchom aplikację ponownie (Ctrl+C, potem `python3 -m streamlit run app.py`). Przykład wymyślonej gry:
 
 ```json
-{"id": "G061", "tytul": "Latarnia we Mgle", "rok": 2026, "gatunek": "logiczna, przygodowa",
+{"id": "G091", "tytul": "Latarnia we Mgle", "rok": 2026, "gatunek": "strategiczna, logiczna",
  "platformy": ["PC", "Switch"], "tryb": ["single"], "dlugosc_glowna_h": 4, "dlugosc_pelna_h": 6, "bez_konca": false,
  "sesja_min": 30, "przerwanie": true, "tempo": 1, "skupienie": 2, "dla_poczatkujacych": 1, "nastroj": ["odprezenie"],
  "opis": "Gra testowa: zapalasz latarnie na wyspie i rozwiązujesz proste zagadki.",
@@ -68,7 +68,7 @@ Fakty (rok, platformy, długość przejścia) pochodzą z HowLongToBeat i sklep�
 
 Wartości pól: `platformy` z listy PC, PlayStation, Xbox, Switch, Mobile; `tryb`: single, co-op, multiplayer; `tempo`, `skupienie`, `dla_poczatkujacych`: 1–3 (1 = spokojne, da się grać zmęczonym, przyjazna początkującym);
 `nastroj`: odprezenie, wciagniecie, wyzwanie, emocje, smiech, rywalizacja; `sesja_min`: typowa sesja w minutach. Gra bez okładki dostaje okładkę zastępczą.
-Po ponownym uruchomieniu chatbot rozpoznaje tytuł („Latarnia we Mgle, ile trwa?”), a przy prośbie „mam pół godziny, gram na Switchu, chcę coś logicznego na odprężenie” dobór stawia ją wśród trzech propozycji (sprawdzone na świeżej kopii repozytorium 9.12.2026; na Switchu jest więcej spokojnych gier, więc przy innych prośbach może nie trafić do pierwszej trójki).
+Po ponownym uruchomieniu chatbot rozpoznaje tytuł („Latarnia we Mgle, ile trwa?”), a przy prośbie „mam pół godziny, gram na Switchu, chcę spokojną strategię na odprężenie” dobór stawia ją wśród trzech propozycji (dobór w kodzie sprawdzony 11.12.2026 na katalogu 90 gier; na Switchu jest więcej spokojnych gier, więc przy innych prośbach może nie trafić do pierwszej trójki).
 
 ## Narzędzia: co chatbot robi poza odpowiadaniem
 
@@ -98,7 +98,7 @@ Tryby atrapy (`--tryb`): `ok`, `zly_tytul`, `zawsze_zly`, `awaria`, `limit_raz`,
 
 ### Testy automatyczne
 
-Przed każdym commitem: `python testy/test_automatyczne.py` (144 testy na atrapie, bez klucza, kilka sekund). Dobór gier na 50 rozmowach „wieczór po pracy”: `python testy/ocena_wieczor.py`. Kontrast kolorów: `python testy/kontrast.py`. Czasy odpowiedzi i oceny z logów: `python testy/raport_logow.py`.
+Przed każdym commitem: `python testy/test_automatyczne.py` (194 testy na atrapie, bez klucza, kilka sekund). Dobór gier na 50 rozmowach „wieczór po pracy”: `python testy/ocena_wieczor.py`. Kontrast kolorów: `python testy/kontrast.py`. Czasy odpowiedzi i oceny z logów: `python testy/raport_logow.py`.
 
 ### Czasy oczekiwania (US_020)
 
@@ -128,13 +128,13 @@ Jedna wiadomość to zwykle 2 wywołania modelu.
 | `app.py` | okno czatu w Streamlicie (panel z kluczem, czat, oceny, przekazanie do zespołu) |
 | `wyglad.py`, `wyglad.css` | wygląd: paleta „nocny salon gier”, efekt szkła, animacje, karty gier z okładkami, podpowiedzi przy tytułach |
 | `static/fonts/` | czcionki Manrope i Space Grotesk (licencja SIL OFL 1.1), serwowane z aplikacji zamiast z Google Fonts |
-| `dane/obrazki.json` | okładki gier ze sklepu Steam (56 z 60; reszta ma okładkę zastępczą), tworzone skryptem `testy/obrazki_steam.py` |
+| `dane/obrazki.json` | okładki gier ze sklepu Steam (81 z 90; reszta ma okładkę zastępczą), tworzone skryptem `testy/obrazki_steam.py` |
 | `dziennik.py` | zapis logów z maskowaniem danych osobowych i usuwaniem wpisów po 30 dniach |
 | `chatbot.py` | rdzeń chatbota: strażnicy, sloty, dobór gier, walidator, gotowe teksty |
 | `llm.py` | połączenie z modelem przez API zgodne z OpenAI |
 | `konfiguracja.json` | dostawcy modeli, adres e-mail zespołu, okres przechowywania logów |
 | `.env.example` | wzór pliku `.env` z pustym miejscem na klucz API (`.env` jest w `.gitignore`) |
-| `dane/katalog_gier.json` | katalog 60 gier ze skalą (też jako `.csv` do Excela) |
+| `dane/katalog_gier.json` | katalog 90 gier ze skalą (też jako `.csv` do Excela) |
 | `prompty/` | prompt systemowy A, B, A2 i A3 (z kreatora pracowni; domyślny A3), prompt rozpoznawania, pełne wersje do testu |
 | `testy/` | testy automatyczne (`test_automatyczne.py`), czasy (`test_czasu.py`), atrapa modelu, test rozpoznawania kluczem (`test_nlu_zestawy.py`), wstrzykiwanie poleceń (`test_wstrzykiwanie.py`, 30 prób), 50 rozmów „wieczór po pracy” (`ocena_wieczor.py`), runda 4 promptu (`test_runda4.py`), kontrast (`kontrast.py`), raport z logów (`raport_logow.py`), skrypty pracowni promptu (rundy 1–3) |
 | `docs/` | PRD (`02_Jakuby_PRD.docx`) i materiały do PRD i raportu ER: macierz śledzenia, architektura, decyzje (ADR), UX, metryki, warunki dopuszczenia, instrukcja dla ewaluatorów, zrzuty ekranu |

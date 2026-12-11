@@ -252,6 +252,39 @@ class Gry(unittest.TestCase):
         for nazwa in ("Wiedźmin 4", "hades 2", "Dark Souls 3", "Celeste 2"):
             self.assertIsNone(G(nazwa), nazwa)
 
+    def test_numery_rzymskie_i_inne_gry_z_serii(self):
+        """„GTA VI” to nie GTA V, a „Resident Evil Village” to nie «Resident Evil 4»: to gry podobne, spoza bazy."""
+        for nazwa, podobna in {"GTA VI": "Grand Theft Auto V", "GTA 6": "Grand Theft Auto V", "GTA San Andreas": "Grand Theft Auto V",
+                               "Dark Souls III": "Dark Souls Remastered", "Civilization VII": "Civilization VI",
+                               "The Last of Us Part II": "The Last of Us Part I", "Resident Evil Village": "Resident Evil 4",
+                               "God of War Ragnarok": "God of War (2018)", "Hollow Knight: Silksong": "Hollow Knight",
+                               "FIFA 23": "EA SPORTS FC 27", "Mario Kart World": "Mario Kart 8 Deluxe"}.items():
+            self.assertIsNone(G(nazwa), nazwa)
+            self.assertEqual(chatbot.podobna_gra(nazwa)["tytul"], podobna, nazwa)
+
+    def test_aliasy_nowych_gier(self):
+        for nazwa, tytul in {"WoW": "World of Warcraft", "death stranding": "Death Stranding Director's Cut", "gta 5": "Grand Theft Auto V",
+                             "GTA V": "Grand Theft Auto V", "simsy": "The Sims 4", "Skyrima": "The Elder Scrolls V: Skyrim Special Edition",
+                             "expedition 33": "Clair Obscur: Expedition 33", "KCD2": "Kingdom Come: Deliverance II", "LoL": "League of Legends",
+                             "zelda tears of the kingdom": "The Legend of Zelda: Tears of the Kingdom", "fc 27": "EA SPORTS FC 27"}.items():
+            self.assertIsNotNone(G(nazwa), nazwa)
+            self.assertEqual(G(nazwa)["tytul"], tytul, nazwa)
+
+    def test_przerwa_w_grze_sieciowej(self):
+        import wyglad
+        self.assertIn("po skończonej rozgrywce", wyglad.karta(G("League of Legends"), {}, ["PC"]))
+        self.assertIn("w punktach zapisu", wyglad.karta(G("Hollow Knight"), {}, ["PC"]))
+
+    def test_kazda_gra_ma_strone_i_csv_jest_zgodny(self):  # US_006
+        import csv
+        import wyglad
+        for g in chatbot.KATALOG:
+            self.assertTrue((wyglad.strona_gry(g) or ("",))[0].startswith("https://"), g["tytul"])
+        with (chatbot.KATALOG_DIR / "dane" / "katalog_gier.csv").open(encoding="utf-8-sig", newline="") as f:
+            wiersze = list(csv.DictReader(f, delimiter=";"))
+        self.assertEqual([(w["id"], w["tytul"], w["platformy"], w["nastroj"]) for w in wiersze],
+                         [(g["id"], g["tytul"], "|".join(g["platformy"]), "|".join(g["nastroj"])) for g in chatbot.KATALOG])
+
     def test_podobna_gra_z_tej_samej_serii(self):
         self.assertEqual(chatbot.podobna_gra("Wiedźmin 4")["tytul"], "The Witcher 3: Wild Hunt")  # R1-3, pytanie 11
         self.assertEqual(chatbot.podobna_gra("hades 2")["tytul"], "Hades")  # pytanie 13
@@ -260,8 +293,11 @@ class Gry(unittest.TestCase):
         for nazwa in ("mam godzinę", "szachy", "", None):
             self.assertIsNone(G(nazwa), nazwa)
 
-    def test_katalog_ma_60_gier_i_poprawne_skale(self):
-        self.assertEqual(len(chatbot.KATALOG), 60)
+    def test_katalog_ma_90_gier_i_poprawne_skale(self):
+        meta = json.loads((chatbot.KATALOG_DIR / "dane" / "katalog_gier.json").read_text(encoding="utf-8"))["meta"]
+        self.assertEqual((len(chatbot.KATALOG), meta["liczba_gier"]), (90, 90))
+        self.assertEqual([g["id"] for g in chatbot.KATALOG], [f"G{n:03d}" for n in range(1, 91)])
+        self.assertEqual(len({g["tytul"] for g in chatbot.KATALOG}), 90)
         for g in chatbot.KATALOG:
             for pole in ("tempo", "skupienie", "dla_poczatkujacych"):
                 self.assertIn(g[pole], (1, 2, 3), g["tytul"])
@@ -340,6 +376,17 @@ class Ranking(unittest.TestCase):
         r = chatbot.dobierz(stan_z(platformy=["PC"], nastroj=["wyzwanie"], zmeczenie="niskie"))
         self.assertTrue(all("wyzwanie" in g["nastroj"] for g in r[:3]), tytuly(r))
         self.assertTrue({"Celeste", "Cuphead"} & set(tytuly(r[:3])), tytuly(r))
+
+    def test_remis_glowny_nastroj_decyduje(self):
+        """Przy równych punktach: po męczącym dniu gry na odprężenie, przy podanym nastroju gry, których to główny nastrój."""
+        r = chatbot.dobierz(stan_z(platformy=["PC"], czas_min=60, zmeczenie="wysokie"))
+        self.assertEqual({g["nastroj"][0] for g in r[:3]}, {"odprezenie"}, tytuly(r))
+        r = chatbot.dobierz(stan_z(platformy=["PC"], czas_min=600, nastroj=["wciagniecie"]))
+        self.assertTrue(all(g["nastroj"][0] == "wciagniecie" and g["dlugosc_glowna_h"] >= 40 for g in r[:3]), tytuly(r))
+
+    def test_gatunki_ktorych_brakowalo(self):  # gry dodane 11.12.2026
+        for gatunek, tytul in (("horror", "Resident Evil 4"), ("wyscigowa", "Forza Horizon 5"), ("sportowa", "EA SPORTS FC 27")):
+            self.assertIn(tytul, tytuly(chatbot.dobierz(stan_z(platformy=["PC"], czas_min=60, gatunki=[gatunek]))[:3]), gatunek)
 
     def test_odrzucone_polka_i_lubiane_wykluczone(self):  # US_011, półka
         s = stan_z(odrzucone=["Inside"], polka=["Celeste"], lubiane=["Hades"], platformy=["PC"])
@@ -799,8 +846,8 @@ class Poprawki(ZSerwerem):
         self.assertNotEqual(w["intencja"], "ktora_odrzucic")
 
     def test_brak_nastroju_w_odpowiedzi(self):
-        w = self.z_nlu("45 minut, telefon, chcę się pośmiać", nlu_wynik(czas_min=45, nastroj=["smiech"], platformy=["Mobile"]))
-        self.assertTrue(w["tekst"].startswith("Nie mamy w bazie gry, która pasuje do nastroju „śmiech”"))
+        w = self.z_nlu("45 minut, telefon, chcę z kimś porywalizować", nlu_wynik(czas_min=45, nastroj=["rywalizacja"], platformy=["Mobile"]))
+        self.assertTrue(w["tekst"].startswith("Nie mamy w bazie gry, która pasuje do nastroju „rywalizacja”"))
         self.assertTrue(w["propozycje"])
 
     def test_us011_przycisk_z_gra_spoza_ostatnich_idzie_do_nlu(self):
@@ -1026,8 +1073,8 @@ class Wieczor(unittest.TestCase):
         for t in kand:
             self.assertLessEqual(G(t)["sesja_min"], 15, t)
 
-    def test_brak_nastroju_mowi_wprost(self):  # rozmowa 35: telefon, śmiech, jedna osoba
-        s = stan_z(czas_min=45, zmeczenie="srednie", nastroj=["smiech"], platformy=["Mobile"])
+    def test_brak_nastroju_mowi_wprost(self):  # telefon, rywalizacja, jedna osoba
+        s = stan_z(czas_min=45, zmeczenie="srednie", nastroj=["rywalizacja"], platformy=["Mobile"])
         self.assertTrue(chatbot.brak_nastroju(s, chatbot.dobierz(s)))
         s2 = stan_z(czas_min=60, nastroj=["odprezenie"], platformy=["PC"])
         self.assertFalse(chatbot.brak_nastroju(s2, chatbot.dobierz(s2)))
@@ -1309,8 +1356,8 @@ class GraZOpisu(ZSerwerem):
             self.assertIn("«The Witcher 3: Wild Hunt»", w["tekst"], zla)
 
     def test_tytul_podany_wprost_to_nie_opis(self):
-        w = self.napisz("co to za gra World of Warcraft?")
-        self.assertTrue(w["tekst"].startswith("Nie mamy gry „World of Warcraft”"), w["tekst"])
+        w = self.napisz("co to za gra Guild Wars 2?")
+        self.assertTrue(w["tekst"].startswith("Nie mamy gry „Guild Wars 2”"), w["tekst"])
         w = self.z_nlu("co to za gra Hades?", nlu_wynik("pytanie_o_gre", zapytana_gra="Hades"))
         self.assertEqual(w["gry_z_pytania"], ["Hades"])
         self.assertNotIn("najpewniej", w["tekst"])
@@ -1330,10 +1377,10 @@ class GraZOpisu(ZSerwerem):
             self.assertFalse(chatbot.pytanie_o_tytul(t), t)
 
     def test_gra_spoza_bazy_tylko_jako_przypuszczenie(self):
-        w = self.napisz("jaka to była gra z kurierem w pustej Ameryce?")
+        w = self.napisz("jaka to była gra z pisarzem i latarką?")
         self.assertEqual(w["intencja"], "gra_z_opisu")
-        self.assertIn("może chodzić o „Death Stranding”", w["tekst"])
-        self.assertNotIn("«Death Stranding»", w["tekst"])  # « » tylko dla gier z katalogu
+        self.assertIn("może chodzić o „Alan Wake”", w["tekst"])
+        self.assertNotIn("«Alan Wake»", w["tekst"])  # « » tylko dla gier z katalogu
         self.assertIn("Porozmawiaj z człowiekiem", w["tekst"])
         self.assertTrue(w.get("czlowiek"))
 
@@ -1408,7 +1455,7 @@ class WiedzaOGrze(ZSerwerem):
         self.assertNotIn("tools", falszywy_serwer.TRYB["wiedza"][0])
 
     def test_gra_spoza_bazy_z_internetu(self):
-        for pytanie in ("jaka to była gra z kurierem w pustej Ameryce?", "ile trwa Tibia?",
+        for pytanie in ("jaka to była gra z pisarzem i latarką?", "ile trwa Tibia?",
                         "była taka gra z gadającym tosterem, co to było?"):
             self.stan = chatbot.nowy_stan()
             w = self.zapytaj(pytanie)
