@@ -191,7 +191,7 @@ def dane_kart(propozycje, informacja=False):
         tyg = ss.stan["sloty"]["tygodniowo_h"]
         karty.append({"id": g["id"], "powody": chatbot.powody(g, ss.stan), "sesje": chatbot.ile_sesji(g, ss.stan),
                       "czas_min": ss.stan["sloty"]["czas_min"], "posiadana": g["id"] in ss.stan["posiadane"],
-                      "tygodnie": max(1, round(g["dlugosc_glowna_h"] / tyg)) if tyg and g["dlugosc_glowna_h"] else None,
+                      "tygodnie": chatbot.zaokraglij(g["dlugosc_glowna_h"] / tyg) if tyg and g["dlugosc_glowna_h"] else None,
                       "tygodniowo_h": tyg, "informacja": informacja})
     return karty
 

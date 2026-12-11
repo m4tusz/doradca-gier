@@ -2260,6 +2260,514 @@
      "powody": []
     }
    ]
+  },
+  {
+   "data": "2026-12-11 17:27",
+   "tryb": "kod",
+   "wersja_kodu": "2aa6e8c+zmiany",
+   "odsetek": 100.0,
+   "wynik": "50/50",
+   "rozmowy": [
+    {
+     "nr": 1,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Coffee Talk",
+      "Monument Valley"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 2,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Coffee Talk",
+      "Monument Valley"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 3,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Coffee Talk",
+      "Monument Valley"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 4,
+     "ok": true,
+     "propozycje": [
+      "Coffee Talk",
+      "Monument Valley",
+      "Unpacking"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 5,
+     "ok": true,
+     "propozycje": [
+      "Assassin's Creed IV: Black Flag",
+      "Death Stranding Director's Cut",
+      "God of War (2018)"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 6,
+     "ok": true,
+     "propozycje": [
+      "Monument Valley",
+      "PowerWash Simulator",
+      "Unpacking"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 7,
+     "ok": true,
+     "propozycje": [
+      "Plants vs. Zombies: Replanted",
+      "Overcooked! 2",
+      "Untitled Goose Game"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 8,
+     "ok": true,
+     "propozycje": [
+      "Hollow Knight",
+      "Celeste",
+      "Cuphead"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 9,
+     "ok": true,
+     "propozycje": [
+      "Coffee Talk",
+      "Monument Valley",
+      "Unpacking"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 10,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Coffee Talk",
+      "Monument Valley"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 11,
+     "ok": true,
+     "propozycje": [
+      "Hades",
+      "Celeste",
+      "A Short Hike"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 12,
+     "ok": true,
+     "propozycje": [
+      "Stardew Valley",
+      "A Short Hike",
+      "Coffee Talk"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 13,
+     "ok": true,
+     "propozycje": [
+      "Plants vs. Zombies: Replanted",
+      "Tetris Effect: Connected",
+      "Mini Metro"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 14,
+     "ok": true,
+     "propozycje": [
+      "Death Stranding Director's Cut",
+      "Detroit: Become Human",
+      "God of War (2018)"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 15,
+     "ok": true,
+     "propozycje": [
+      "What Remains of Edith Finch",
+      "Little Nightmares",
+      "This War of Mine"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 16,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Coffee Talk",
+      "Monument Valley"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 17,
+     "ok": true,
+     "propozycje": [
+      "Coffee Talk",
+      "Cult of the Lamb",
+      "DREDGE"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 18,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Unpacking",
+      "Coffee Talk"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 19,
+     "ok": true,
+     "propozycje": [
+      "Assassin's Creed IV: Black Flag",
+      "Death Stranding Director's Cut",
+      "God of War (2018)"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 20,
+     "ok": true,
+     "propozycje": [
+      "No Man's Sky",
+      "A Short Hike",
+      "Coffee Talk"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 21,
+     "ok": true,
+     "propozycje": [
+      "Monument Valley",
+      "PowerWash Simulator",
+      "Unpacking"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 22,
+     "ok": true,
+     "propozycje": [
+      "Assassin's Creed IV: Black Flag",
+      "The Elder Scrolls V: Skyrim Special Edition",
+      "The Witcher 3: Wild Hunt"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 23,
+     "ok": true,
+     "propozycje": [
+      "Assassin's Creed IV: Black Flag",
+      "Detroit: Become Human",
+      "Life is Strange"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 24,
+     "ok": true,
+     "propozycje": [
+      "Plants vs. Zombies: Replanted",
+      "Overcooked! 2",
+      "Untitled Goose Game"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 25,
+     "ok": true,
+     "propozycje": [
+      "Hades",
+      "Dead Cells",
+      "Mini Metro"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 26,
+     "ok": true,
+     "propozycje": [
+      "Coffee Talk",
+      "Monument Valley",
+      "Unpacking"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 27,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Coffee Talk",
+      "Monument Valley"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 28,
+     "ok": true,
+     "propozycje": [
+      "Assassin's Creed IV: Black Flag",
+      "Death Stranding Director's Cut",
+      "Grand Theft Auto V"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 29,
+     "ok": true,
+     "propozycje": [
+      "Townscaper",
+      "Plants vs. Zombies: Replanted",
+      "Mario Kart 8 Deluxe"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 30,
+     "ok": true,
+     "propozycje": [
+      "Detroit: Become Human",
+      "Life is Strange",
+      "The Last of Us Part I"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 31,
+     "ok": true,
+     "propozycje": [
+      "The Witcher 3: Wild Hunt",
+      "Assassin's Creed IV: Black Flag",
+      "Death Stranding Director's Cut"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 32,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Coffee Talk",
+      "Monument Valley"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 33,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Coffee Talk",
+      "Monument Valley"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 34,
+     "ok": true,
+     "propozycje": [
+      "Assassin's Creed IV: Black Flag",
+      "Detroit: Become Human",
+      "Life is Strange"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 35,
+     "ok": true,
+     "propozycje": [
+      "Cult of the Lamb",
+      "Dave the Diver"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 36,
+     "ok": true,
+     "propozycje": [
+      "Inside",
+      "Portal 2",
+      "Assassin's Creed IV: Black Flag"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 37,
+     "ok": true,
+     "propozycje": [
+      "Coffee Talk",
+      "Monument Valley",
+      "PowerWash Simulator"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 38,
+     "ok": true,
+     "propozycje": [
+      "Hollow Knight",
+      "Celeste",
+      "Elden Ring"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 39,
+     "ok": true,
+     "propozycje": [
+      "Monument Valley",
+      "PowerWash Simulator",
+      "Unpacking"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 40,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Coffee Talk",
+      "Monument Valley"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 41,
+     "ok": true,
+     "propozycje": [
+      "Cult of the Lamb",
+      "DREDGE",
+      "Balatro"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 42,
+     "ok": true,
+     "propozycje": [
+      "Detroit: Become Human",
+      "Life is Strange",
+      "The Last of Us Part I"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 43,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Coffee Talk",
+      "Monument Valley"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 44,
+     "ok": true,
+     "propozycje": [
+      "Stardew Valley",
+      "A Short Hike",
+      "Coffee Talk"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 45,
+     "ok": true,
+     "propozycje": [
+      "Assassin's Creed IV: Black Flag",
+      "Death Stranding Director's Cut",
+      "God of War (2018)"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 46,
+     "ok": true,
+     "propozycje": [
+      "Coffee Talk",
+      "Monument Valley",
+      "PowerWash Simulator"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 47,
+     "ok": true,
+     "propozycje": [
+      "Hollow Knight",
+      "Celeste",
+      "Cuphead"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 48,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Coffee Talk",
+      "Monument Valley"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 49,
+     "ok": true,
+     "propozycje": [
+      "Celeste",
+      "Monument Valley",
+      "PowerWash Simulator"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 50,
+     "ok": true,
+     "propozycje": [
+      "Detroit: Become Human",
+      "Life is Strange",
+      "The Last of Us Part I"
+     ],
+     "powody": []
+    }
+   ]
   }
  ]
 }

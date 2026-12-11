@@ -553,7 +553,7 @@ def opis_gry(g, stan):
     tygodnie = ""
     tyg = stan["sloty"]["tygodniowo_h"]
     if tyg and g["dlugosc_glowna_h"]:
-        tygodnie = f" | przy {tyg} h tygodniowo główny wątek to ok. {max(1, round(g['dlugosc_glowna_h'] / tyg))} tyg."
+        tygodnie = f" | przy {tyg} h tygodniowo główny wątek to ok. {zaokraglij(g['dlugosc_glowna_h'] / tyg)} tyg."
     masz = " [MASZ JUŻ]" if g["id"] in stan["posiadane"] else ""
     return (f"«{g['tytul']}»{masz} | platformy: {', '.join(g['platformy'])} | gatunek: {g['gatunek']} | "
             f"tryb: {', '.join(g['tryb'])} | jedna sesja: ok. {g['sesja_min']} min, przerwanie w dowolnym momencie: "
@@ -595,12 +595,17 @@ def powody(g, stan):
     return wynik
 
 
+def zaokraglij(x):
+    """Zaokrąglenie „szkolne”: 4,5 → 5 (wbudowane round daje 4). Co najmniej 1."""
+    return max(1, int(x + 0.5))
+
+
 def ile_sesji(g, stan):
     """Ile sesji (przy czasie rozmówcy) zajmie główny wątek, np. 53 h przy 60 min to ok. 53 sesje. None, gdy nie da się policzyć."""
     czas = stan["sloty"]["czas_min"]
     if not czas or not g["dlugosc_glowna_h"] or g["bez_konca"]:
         return None
-    return max(1, round(g["dlugosc_glowna_h"] * 60 / czas))
+    return zaokraglij(g["dlugosc_glowna_h"] * 60 / czas)
 
 
 def opis_profilu(stan):

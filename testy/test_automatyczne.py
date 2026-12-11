@@ -434,6 +434,7 @@ class Tygodnie(unittest.TestCase):
         self.assertIsNone(chatbot.ile_sesji(G("Balatro"), stan_z(czas_min=60)))
         self.assertIsNone(chatbot.ile_sesji(G("Hades"), stan_z()))
         self.assertIsNotNone(chatbot.ile_sesji(G("The Witcher 3: Wild Hunt"), stan_z(czas_min=60)))
+        self.assertEqual(chatbot.ile_sesji(G("Coffee Talk"), stan_z(czas_min=60)), 5)  # 4,5 h: połówka w górę, nie 4
 
 
 class Walidator(ZSerwerem):
