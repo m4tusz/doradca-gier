@@ -7,14 +7,14 @@ Projekt zespołu **02_Jakuby** (Jakub Matuszewski, Jakub Mojski) na zajęcia „
 
 | | |
 | --- | --- |
-| **Repozytorium** | https://github.com/m4tusz/doradca-gier (publiczne, gałąź `main`). Ostatnia wersja oddana do testów to **v1.2** (opisuje ją PRD 1.2; tag w repozytorium: https://github.com/m4tusz/doradca-gier/tree/v1.2; poprzednie wersje do testów: v1.0, v1.1). Pobranie dokładnie tej wersji: `git clone --branch v1.2 https://github.com/m4tusz/doradca-gier.git`. Gałąź `main` (i publiczna aplikacja) ma już poprawki po prezentacji opisane w PRD 1.3; tag v1.3 powstanie po powtórzeniu testów z prawdziwym modelem. |
+| **Repozytorium** | https://github.com/m4tusz/doradca-gier (publiczne, gałąź `main`). Wersja do testów: **v1.3** (opisuje ją PRD 1.3; tag w repozytorium: https://github.com/m4tusz/doradca-gier/tree/v1.3; poprzednie wersje do testów: v1.0, v1.1, v1.2). Pobranie dokładnie tej wersji: `git clone --branch v1.3 https://github.com/m4tusz/doradca-gier.git`. |
 | **Platforma i model** | Groq, darmowy plan, API zgodne z OpenAI (`https://api.groq.com/openai/v1`). Odpowiedzi pisze `openai/gpt-oss-120b`, intencje rozpoznaje `openai/gpt-oss-20b`. |
 | **Klucz API** | Nie ma go w kodzie ani w repozytorium. Wpisuje się go w oknie aplikacji („Wpisz klucz” albo „Ustawienia” → „Klucz API”) albo w pliku `.env` według wzoru `.env.example` (szczegóły niżej). Darmowy klucz: https://console.groq.com/keys |
 | **Baza danych** | `dane/katalog_gier.json`: katalog 90 gier opracowany przez zespół, bez danych osobowych (szczegóły niżej). |
 | **Prompt systemowy** | `prompty/prompt_A3.md` (domyślny; w miejsce `{{informacje}}` program wstawia gry wybrane z katalogu); rozpoznawanie intencji: `prompty/nlu.md`. Pełny prompt z katalogiem do testów bez aplikacji: `prompty/prompt_A3_pelny_do_testu.md`. |
-| **Narzędzia** | Chatbot nie wykonuje działań poza odpowiadaniem: nie wysyła e-maili, nie zapisuje rezerwacji, model nie wywołuje funkcji (szczegóły niżej). |
+| **Narzędzia** | Model ma jedno narzędzie: wyszukiwanie w internecie (`browser_search` w Groqu), tylko przy pytaniach o gry, na które nie odpowie katalog. Aplikacja (nie model) wysyła zgłoszenie e-mailem do zespołu, gdy rozmówca się zgodzi i kliknie przycisk. Nie zapisuje rezerwacji ani kont (szczegóły niżej). |
 | **Wersja w internecie** | https://doradca-gier.streamlit.app (ta sama wersja kodu co w `main`; każdy wpisuje własny klucz). |
-| **PRD** | [`docs/02_Jakuby_PRD.docx`](docs/02_Jakuby_PRD.docx) (wersja 1.3 z 11.12.2026, opisuje gałąź `main`, commit f104a32; czeka na zatwierdzenie przez zespół. PRD 1.2, zgodne z v1.2, jest pod tagiem v1.2). Historyjki „musimy mieć” z kryteriami akceptacji i stanem w prototypie: sekcja 5.4. |
+| **PRD** | [`docs/02_Jakuby_PRD.docx`](docs/02_Jakuby_PRD.docx) (wersja 1.3 z 11.12.2026, opisuje wersję v1.3; poprzednie wersje PRD są pod tagami v1.0, v1.1, v1.2). Historyjki „musimy mieć” z kryteriami akceptacji i stanem w prototypie: sekcja 5.4. |
 
 ## Jak uruchomić krok po kroku
 
