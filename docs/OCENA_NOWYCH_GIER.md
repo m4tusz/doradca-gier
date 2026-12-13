@@ -1,6 +1,6 @@
-# Nowe gry (G061–G090): oceny do przejrzenia przez zespół
+# Nowe gry (G061–G094): oceny do przejrzenia przez zespół
 
-**Oceny w tabeli zaproponowało AI (Claude) 11.12.2026. Zespół jeszcze ich nie przejrzał.**
+**Oceny w tabeli zaproponowało AI (Claude): G061–G090 11.12.2026, G091–G094 13.12.2026. Zespół jeszcze ich nie przejrzał.**
 Według zasady katalogu każdą grę oceniają dwie osoby, a różnicę większą niż 1 punkt rozstrzygają wspólnie.
 
 Jak to zrobić (ok. 20 minut):
@@ -44,6 +44,10 @@ Skala (1–3): **tempo** 1 = spokojne, 3 = dynamiczne; **skupienie** 1 = da się
 | G088 | Plants vs. Zombies: Replanted | 2 | 1 | 1 | 15 | tak | śmiech, odprężenie |  |  |
 | G089 | Fortnite | 3 | 2 | 2 | 20 | nie | rywalizacja, śmiech |  |  |
 | G090 | League of Legends | 3 | 3 | 3 | 40 | nie | rywalizacja, wyzwanie |  |  |
+| G091 | Apex Legends | 3 | 3 | 3 | 20 | nie | rywalizacja, wyzwanie |  |  |
+| G092 | PUBG: BATTLEGROUNDS | 2 | 3 | 3 | 30 | nie | rywalizacja, wyzwanie |  |  |
+| G093 | Call of Duty: Warzone | 3 | 3 | 2 | 25 | nie | rywalizacja, wyzwanie |  |  |
+| G094 | DOOM Eternal | 3 | 3 | 2 | 45 | nie | wyzwanie, wciągnięcie |  |  |
 
 ## Skąd są fakty
 
@@ -52,3 +56,4 @@ Skala (1–3): **tempo** 1 = spokojne, 3 = dynamiczne; **skupienie** 1 = da się
 - **Przybliżenia, o których warto wiedzieć:** «Marvel's Spider-Man Remastered» ma długość gry oryginalnej z 2018 r., «Monument Valley» wydania Panoramic Edition, a «Little Nightmares» gry bez dodatków. «The Elder Scrolls V: Skyrim Special Edition» ma długość wersji podstawowej (na stronie samej Special Edition: 26 h zamiast 35,5 h).
 - **Nie sprawdzono w sklepie:** World of Warcraft, League of Legends i Fortnite (rok wydania, tryby) oraz opisy wszystkich 30 gier przygotowało AI z ogólnej wiedzy.
 - EA SPORTS FC zmienia się co roku: jesienią 2027 trzeba będzie podmienić część.
+- **G091–G094 (13.12.2026):** Steam potwierdza, że «Apex Legends» i «PUBG: BATTLEGROUNDS» są darmowe; strona Steam «Call of Duty: Warzone» to wspólna strona serii („Call of Duty®”). Długość «DOOM Eternal» (14,5 h, z zadaniami pobocznymi 20,5 h) i jego platformy to dane HowLongToBeat na dekudeals.com. Platformy konsolowe pozostałych trzech gier i opisy przygotowało AI z ogólnej wiedzy (do sprawdzenia w sklepach). Wersji na telefon nie wpisano: PUBG Mobile to osobna gra, a wersje mobilne Apex Legends i Warzone wyłączono.

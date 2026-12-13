@@ -50,7 +50,7 @@ Spisane 5.12.2026 przez asystenta AI (Claude) na podstawie kodu, historii repozy
 ## ADR-07. Okładki gier ze Steama
 
 - **Kontekst:** zespół chciał kart gier z obrazkiem.
-- **Decyzja:** adresy obrazków `header.jpg` ze sklepu Steam, zebrane skryptem `testy/obrazki_steam.py` (dokładna zgodność nazwy) do `dane/obrazki.json`: 81 z 90 gier (stan z 11.12.2026). Brak okładki → okładka zastępcza z gradientem według nastroju.
+- **Decyzja:** adresy obrazków `header.jpg` ze sklepu Steam, zebrane skryptem `testy/obrazki_steam.py` (dokładna zgodność nazwy) do `dane/obrazki.json`: 85 z 94 gier (stan z 13.12.2026). Brak okładki → okładka zastępcza z gradientem według nastroju.
 - **Alternatywy:** obrazki w repozytorium (prawa autorskie, rozmiar); bez okładek.
 - **Konsekwencje:** przeglądarka rozmówcy łączy się ze Steamem (adres IP trafia do Steama; do opisania w informacji o prywatności). Obrazki należą do wydawców; używamy ich tylko do rozpoznania gry.
 
@@ -149,3 +149,10 @@ Spisane 5.12.2026 przez asystenta AI (Claude) na podstawie kodu, historii repozy
 - **Numery części i serie:** cyfry rzymskie liczą się jak zwykłe („GTA VI” to nie «Grand Theft Auto V», „Dark Souls III” to nie «Dark Souls Remastered»), a inna gra z tej samej serii („Resident Evil Village”) jest podobna, a nie ta sama (`SERIE`, `_inna_gra_z_serii`). Wcześniej chatbot brał takie gry za gry z bazy.
 - **Alternatywy:** losowa kolejność przy remisach (większa różnorodność, ale testów nie da się powtórzyć); automatyczne pobieranie danych o grach (US_026, sprint 6).
 - **Konsekwencje:** w 50 rozmowach „wieczór po pracy” (dobór w kodzie) w pierwszych trójkach jest więcej różnych gier. Opisy kandydatów są dłuższe średnio o ok. 8% (ok. 200 znaków), więc prompt A3 zostaje blisko limitu tokenów. Wyniki z prawdziwym modelem sprzed 11.12.2026 dotyczą katalogu 60 gier i trzeba je powtórzyć.
+
+## ADR-21. Rodzaj gry w szybkim starcie i strzelanki w katalogu (13.12.2026)
+
+- **Kontekst:** w szybkim starcie dało się wybrać czas, energię, platformę i nastrój, ale nie rodzaj gry, a rozmówcy pytają wprost o przygodówki, strzelanki albo battle royale. W katalogu była jedna gra battle royale («Fortnite», opisana jako „akcja”) i nie było etykiety „strzelanka”. Gry tylko sieciowe (bez trybu dla jednej osoby) odpadały zawsze, gdy rozmówca nie napisał, że gra z kimś, więc prośba o battle royale nie mogła dać żadnej propozycji.
+- **Decyzja:** kafelki „Jaki rodzaj gry? (opcjonalnie)” z 14 rodzajami ustawiają slot `gatunki` bez modelu (jak pozostałe kafelki). Nowe wartości slotu: `akcja`, `strzelanka`, `battle_royale` (`chatbot.GATUNKI`, `prompty/nlu.md`). Rodzaj podany wprost działa jak nastrój: gry innego rodzaju odpadają, jeśli pasują co najmniej dwie; gdy nie pasuje żadna, chatbot mówi to wprost (`T["brak_gatunku"]`). Gra sieciowa przechodzi filtr „gram sam” tylko wtedy, gdy rozmówca prosi o jej rodzaj; gry tylko we dwoje („It Takes Two”) dalej odpadają. Do katalogu doszły G091–G094: «Apex Legends», «PUBG: BATTLEGROUNDS», «Call of Duty: Warzone» (battle royale) i «DOOM Eternal» (strzelanka dla jednej osoby); etykietę „strzelanka” dostały też «Counter-Strike 2», «Cyberpunk 2077», «Resident Evil 4» i «Fortnite» (również „battle royale”). Energia jest w kafelkach opcjonalna: wystarczą czas i platforma.
+- **Alternatywy:** rodzaj tylko jako dodatkowe punkty w rankingu (tak było; przy zmęczeniu albo krótkim czasie wygrywały gry innego rodzaju); osobny filtr „tylko gry sieciowe” (dodatkowy kafelek, którego rozmówca nie potrzebuje, skoro sam wybiera rodzaj).
+- **Konsekwencje:** prośba „30 min, PC, battle royale” daje dwie gry battle royale bez pytania o energię (próba na atrapie 13.12.2026). Oceny nowych gier zaproponowało AI; zespół ma je przejrzeć (`docs/OCENA_NOWYCH_GIER.md`). Wyniki z prawdziwym modelem dotyczą starszego katalogu.

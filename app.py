@@ -81,7 +81,7 @@ def nowa_rozmowa():
     st.session_state.sesja = hashlib.sha256(sid.encode()).hexdigest()[:10]  # anonimowy identyfikator do logów
     st.session_state.wiadomosci = [wiadomosc_bota(chatbot.T["powitanie"], przyciski=chatbot.PRZYCISKI_CZAS)]
     st.session_state.oczekujaca = None
-    for k in ("k_czas", "k_energia", "k_platformy", "k_nastroj"):
+    for k in ("k_czas", "k_energia", "k_platformy", "k_rodzaj", "k_nastroj"):
         st.session_state.pop(k, None)
 
 
@@ -149,6 +149,13 @@ PLATFORMY_KAFELKI = {"PC": ("PC", "PC"), "PlayStation": ("PlayStation", "PlaySta
 NASTROJ_KAFELKI = {"Odprężenie": ("odprezenie", "odprężenie"), "Wciągnięcie": ("wciagniecie", "coś wciągającego"),
                    "Wyzwanie": ("wyzwanie", "wyzwanie"), "Śmiech": ("smiech", "coś zabawnego"),
                    "Emocje": ("emocje", "emocje"), "Rywalizacja": ("rywalizacja", "rywalizację")}
+# rodzaj gry: wartość slotu „gatunki” i nazwa w wiadomości
+RODZAJ_KAFELKI = {"Przygodowa": ("przygodowa", "przygodowa"), "Fabularna": ("fabularna", "z fabułą"), "RPG": ("rpg", "RPG"),
+                  "Akcja": ("akcja", "akcja"), "Strzelanka": ("strzelanka", "strzelanka"),
+                  "Battle royale": ("battle_royale", "battle royale"), "Strategia": ("strategiczna", "strategia"),
+                  "Logiczna": ("logiczna", "logiczna"), "Horror": ("horror", "horror"), "Wyścigi": ("wyscigowa", "wyścigi"),
+                  "Sport": ("sportowa", "sportowa"), "Symulator": ("symulator", "symulator"),
+                  "Survival": ("survival", "survival"), "Otwarty świat": ("otwarty_swiat", "otwarty świat")}
 
 
 def _lacz(slowa, spojnik):
@@ -158,7 +165,7 @@ def _lacz(slowa, spojnik):
 def szybki_start():
     """Kafelki wypełniają sloty od razu (bez zgadywania przez model) i wysyłają wiadomość złożoną z wyborów."""
     czas, energia = ss.get("k_czas"), ss.get("k_energia")
-    platformy, nastroje = ss.get("k_platformy") or [], ss.get("k_nastroj") or []
+    platformy, nastroje, rodzaje = ss.get("k_platformy") or [], ss.get("k_nastroj") or [], ss.get("k_rodzaj") or []
     if not czas or not platformy:
         return
     sloty = ss.stan["sloty"]
@@ -168,10 +175,14 @@ def szybki_start():
         sloty["zmeczenie"] = ENERGIA_KAFELKI[energia][0]
     if nastroje:
         sloty["nastroj"] = [NASTROJ_KAFELKI[n][0] for n in nastroje]
+    if rodzaje:
+        sloty["gatunki"] = [RODZAJ_KAFELKI[r][0] for r in rodzaje]
     zdanie = f"Mam {CZAS_KAFELKI[czas][1]}"
     if energia:
         zdanie += f" i {ENERGIA_KAFELKI[energia][1]}"
     zdanie += ", gram na " + _lacz([PLATFORMY_KAFELKI[p][1] for p in platformy], "i")
+    if rodzaje:
+        zdanie += ". Rodzaj gry: " + _lacz([RODZAJ_KAFELKI[r][1] for r in rodzaje], "albo")
     if nastroje:
         zdanie += ". Mam ochotę na " + _lacz([NASTROJ_KAFELKI[n][1] for n in nastroje], "albo")
     ss.oczekujaca = zdanie + "."
@@ -659,12 +670,13 @@ for i, w in enumerate(ss.wiadomosci):
 if start_widoczny and not ss.stan.get("zakonczona"):
     with st.container(key="szybki_start"), \
             st.expander("Pierwszy raz tutaj? Szybki start: wybierz kafelki zamiast pisać", icon=":material/bolt:"):
-        st.caption("Dla osób, które są tu pierwszy raz albo nie wiedzą, co napisać: zaznacz czas, energię i platformę, "
-                   "a dobierzemy gry. Możesz też od razu napisać własnymi słowami w polu na dole. "
+        st.caption("Dla osób, które są tu pierwszy raz albo nie wiedzą, co napisać: wystarczy czas i platforma, "
+                   "a rodzaj gry, energię i nastrój dodaj, jeśli chcesz. Możesz też od razu napisać własnymi słowami w polu na dole. "
                    "Masz zapisany profil? Wczytaj go w „Ustawieniach”, w zakładce „Rozmowa”.")
         st.segmented_control("Ile masz czasu?", list(CZAS_KAFELKI), key="k_czas")
-        st.segmented_control("Ile masz dziś energii?", list(ENERGIA_KAFELKI), key="k_energia")
         st.pills("Na czym grasz?", list(PLATFORMY_KAFELKI), selection_mode="multi", key="k_platformy")
+        st.pills("Jaki rodzaj gry? (opcjonalnie)", list(RODZAJ_KAFELKI), selection_mode="multi", key="k_rodzaj")
+        st.segmented_control("Ile masz dziś energii? (opcjonalnie)", list(ENERGIA_KAFELKI), key="k_energia")
         st.pills("Na co masz ochotę? (opcjonalnie)", list(NASTROJ_KAFELKI), selection_mode="multi", key="k_nastroj")
         brakuje = [n for n, v in (("czas", ss.get("k_czas")), ("platformę", ss.get("k_platformy"))) if not v]
         st.button("Pokaż propozycje", type="primary", icon=":material/arrow_forward:", on_click=szybki_start,

@@ -1,8 +1,8 @@
 {
  "meta": {
   "opis": "Katalog gier dla chatbota Doradca gier (zespół Jakuby). Wersja robocza 2.",
-  "data": "2026-12-11",
-  "liczba_gier": 90,
+  "data": "2026-12-13",
+  "liczba_gier": 94,
   "skala": {
    "tempo": {
     "1": "spokojne, bez presji czasu",
@@ -38,7 +38,8 @@
    "Platformy podane zachowawczo: tylko te, co do których jest pewność. Mobile = Android i/lub iOS.",
    "Tempo, skupienie, sesja i nastrój to ocena według skali zespołu; każdą grę powinny ocenić dwie osoby.",
    "Opisy i dane przygotowane z pomocą AI (Claude), do weryfikacji przez zespół.",
-   "Gry G061–G090 dodane 11.12.2026: platformy i długości ze stron dekudeals.com, App Store i HowLongToBeat; tempo, skupienie, sesję, przyjazność dla początkujących i nastrój zaproponowało AI (Claude), zespół ma je przejrzeć (docs/OCENA_NOWYCH_GIER.md)."
+   "Gry G061–G090 dodane 11.12.2026: platformy i długości ze stron dekudeals.com, App Store i HowLongToBeat; tempo, skupienie, sesję, przyjazność dla początkujących i nastrój zaproponowało AI (Claude), zespół ma je przejrzeć (docs/OCENA_NOWYCH_GIER.md).",
+   "Gry G091–G094 dodane 13.12.2026 (strzelanki i battle royale): platformy i darmowy dostęp ze stron Steam, długość DOOM Eternal z danych HowLongToBeat na dekudeals.com; tempo, skupienie, sesję, przyjazność dla początkujących i nastrój zaproponowało AI (Claude), zespół ma je przejrzeć (docs/OCENA_NOWYCH_GIER.md). Tego dnia gatunek „strzelanka” dopisano też grom G040, G054, G067 i G089 (Fortnite: „battle royale”)."
   ]
  },
  "gry": [
@@ -1197,7 +1198,7 @@
    "id": "G040",
    "tytul": "Counter-Strike 2",
    "rok": 2023,
-   "gatunek": "FPS, rywalizacja",
+   "gatunek": "strzelanka FPS, rywalizacja",
    "platformy": [
     "PC"
    ],
@@ -1605,7 +1606,7 @@
    "id": "G054",
    "tytul": "Cyberpunk 2077",
    "rok": 2020,
-   "gatunek": "RPG akcji, FPP, otwarty świat",
+   "gatunek": "RPG akcji, strzelanka FPP, otwarty świat",
    "platformy": [
     "PC",
     "PlayStation",
@@ -1986,7 +1987,7 @@
    "id": "G067",
    "tytul": "Resident Evil 4",
    "rok": 2023,
-   "gatunek": "horror, akcja",
+   "gatunek": "horror, akcja, strzelanka",
    "platformy": [
     "PC",
     "PlayStation",
@@ -2643,7 +2644,7 @@
    "id": "G089",
    "tytul": "Fortnite",
    "rok": 2017,
-   "gatunek": "akcja, rywalizacja",
+   "gatunek": "battle royale, strzelanka, rywalizacja",
    "platformy": [
     "PC",
     "PlayStation",
@@ -2697,6 +2698,127 @@
    "opis": "Dwie pięcioosobowe drużyny bohaterów walczą o zniszczenie bazy przeciwnika. Mecz trwa zwykle 25–40 minut i nie można go przerwać, a nauka postaci zajmuje dużo czasu.",
    "zrodlo_dlugosci": "nie dotyczy",
    "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G091",
+   "tytul": "Apex Legends",
+   "rok": 2019,
+   "gatunek": "battle royale, strzelanka FPS, rywalizacja",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "co-op",
+    "multiplayer"
+   ],
+   "dlugosc_glowna_h": null,
+   "dlugosc_pelna_h": null,
+   "bez_konca": true,
+   "sesja_min": 20,
+   "przerwanie": false,
+   "tempo": 3,
+   "skupienie": 3,
+   "dla_poczatkujacych": 3,
+   "nastroj": [
+    "rywalizacja",
+    "wyzwanie"
+   ],
+   "opis": "Darmowa strzelanka battle royale: trzyosobowe drużyny postaci z różnymi umiejętnościami walczą na kurczącej się mapie. Mecz trwa około 20 minut i nie da się go przerwać.",
+   "zrodlo_dlugosci": "nie dotyczy",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G092",
+   "tytul": "PUBG: BATTLEGROUNDS",
+   "rok": 2017,
+   "gatunek": "battle royale, strzelanka, rywalizacja",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox"
+   ],
+   "tryb": [
+    "co-op",
+    "multiplayer"
+   ],
+   "dlugosc_glowna_h": null,
+   "dlugosc_pelna_h": null,
+   "bez_konca": true,
+   "sesja_min": 30,
+   "przerwanie": false,
+   "tempo": 2,
+   "skupienie": 3,
+   "dla_poczatkujacych": 3,
+   "nastroj": [
+    "rywalizacja",
+    "wyzwanie"
+   ],
+   "opis": "Darmowa strzelanka battle royale: sto osób ląduje na wyspie, zbiera broń i walczy, aż zostanie jedna osoba albo drużyna. Mecz trwa do około 30 minut; wersja na telefon to osobna gra.",
+   "zrodlo_dlugosci": "nie dotyczy",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G093",
+   "tytul": "Call of Duty: Warzone",
+   "rok": 2020,
+   "gatunek": "battle royale, strzelanka FPS, rywalizacja",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox"
+   ],
+   "tryb": [
+    "co-op",
+    "multiplayer"
+   ],
+   "dlugosc_glowna_h": null,
+   "dlugosc_pelna_h": null,
+   "bez_konca": true,
+   "sesja_min": 25,
+   "przerwanie": false,
+   "tempo": 3,
+   "skupienie": 3,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "rywalizacja",
+    "wyzwanie"
+   ],
+   "opis": "Darmowa strzelanka battle royale z serii Call of Duty: duże mecze na rozległej mapie, a po pierwszej śmierci można jeszcze wrócić do gry. Mecz trwa około 20–30 minut.",
+   "zrodlo_dlugosci": "nie dotyczy",
+   "dlugosc_sprawdzona": false
+  },
+  {
+   "id": "G094",
+   "tytul": "DOOM Eternal",
+   "rok": 2020,
+   "gatunek": "strzelanka FPS, akcja",
+   "platformy": [
+    "PC",
+    "PlayStation",
+    "Xbox",
+    "Switch"
+   ],
+   "tryb": [
+    "single"
+   ],
+   "dlugosc_glowna_h": 14.5,
+   "dlugosc_pelna_h": 20.5,
+   "bez_konca": false,
+   "sesja_min": 45,
+   "przerwanie": false,
+   "tempo": 3,
+   "skupienie": 3,
+   "dla_poczatkujacych": 2,
+   "nastroj": [
+    "wyzwanie",
+    "wciagniecie"
+   ],
+   "opis": "Bardzo szybka strzelanka dla jednej osoby: walczysz z hordami demonów w krótkich, intensywnych starciach. Wymaga refleksu, ale ma kilka poziomów trudności.",
+   "zrodlo_dlugosci": "https://www.dekudeals.com/items/doom-eternal",
+   "dlugosc_sprawdzona": true
   }
  ]
 }

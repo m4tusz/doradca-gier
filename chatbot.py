@@ -55,11 +55,14 @@ GATUNKI = {
     "survival": ("survival", "sandbox"),
     "otwarty_swiat": ("otwarty świat",),
     "eksploracja": ("eksploracja",),
+    "akcja": ("akcja", "rpg akcji"),
+    "strzelanka": ("strzelanka", "fps", "battle royale"),
+    "battle_royale": ("battle royale",),
 }
 GATUNEK_PL = {"fabularna": "fabularna", "zrecznosciowa": "zręcznościowa", "logiczna": "logiczna", "strategiczna": "strategiczna",
               "symulator": "symulator", "roguelike": "roguelike", "rpg": "RPG", "przygodowa": "przygodowa", "horror": "horror",
               "wyscigowa": "wyścigowa", "sportowa": "sportowa", "survival": "survival", "otwarty_swiat": "otwarty świat",
-              "eksploracja": "eksploracja"}
+              "eksploracja": "eksploracja", "akcja": "akcja", "strzelanka": "strzelanka", "battle_royale": "battle royale"}
 NASTROJE = {"odprezenie", "wciagniecie", "wyzwanie", "emocje", "smiech", "rywalizacja"}
 PLATFORMY = ["PC", "PlayStation", "Xbox", "Switch", "Mobile"]
 NASTROJ_PL = {"odprezenie": "odprężenie", "wciagniecie": "wciągnięcie", "wyzwanie": "wyzwanie", "emocje": "emocje",
@@ -108,6 +111,7 @@ T = {
     "nieznane_w_prosbie": "{gry} nie mamy w naszej bazie, więc dobieramy na podstawie pozostałych informacji. " + ZGLOS_GRE,
     "nieznane_tylko": "{gry} nie mamy w naszej bazie, więc nie wiemy, co Ci się w niej podoba. Napisz, co lubisz w tej grze (na przykład fabułę, eksplorację albo spokojne tempo), albo podaj inną grę. " + ZGLOS_GRE,
     "brak_nastroju": "Nie mamy w bazie gry, która pasuje do nastroju „{nastroj}” i pozostałych warunków, więc pokazujemy najbliższe propozycje.",
+    "brak_gatunku": "Nie mamy w bazie gry rodzaju „{gatunki}”, która pasuje do pozostałych warunków, więc pokazujemy najbliższe propozycje.",
     # US_029, negatywny: żadna z posiadanych gier nie pasuje na dziś
     "posiadane_nie_pasuja": "Żadna z gier, które już masz, nie pasuje dziś do Twojego czasu i nastroju, więc polecamy coś nowego.",
     # US_011, negatywny: „nie to” przy kilku propozycjach
@@ -267,6 +271,8 @@ ALIASY = {
     "mario odyssey": "Super Mario Odyssey", "totk": "The Legend of Zelda: Tears of the Kingdom",
     "tears of the kingdom": "The Legend of Zelda: Tears of the Kingdom", "detroit": "Detroit: Become Human",
     "pvz": "Plants vs. Zombies: Replanted", "lol": "League of Legends",
+    "apex": "Apex Legends", "pubg": "PUBG: BATTLEGROUNDS", "warzone": "Call of Duty: Warzone", "cod warzone": "Call of Duty: Warzone",
+    "doom": "DOOM Eternal",
 }
 RZYMSKIE = {"ii": "2", "iii": "3", "iv": "4", "v": "5", "vi": "6", "vii": "7", "viii": "8", "ix": "9"}  # bez „i” (spójnik) i „x”
 
@@ -470,8 +476,11 @@ def ocen(g, stan):
         return None
     if g["id"] in stan["odrzucone"] or g["id"] in wzorce(stan):
         return None  # odrzucona, już znana rozmówcy albo już na jego półce
-    if not s["z_kims"] and "single" not in g["tryb"]:
-        return None  # gra tylko dla kilku osób, a rozmówca gra sam
+    if not s["z_kims"] and "single" not in g["tryb"] and not (
+            "multiplayer" in g["tryb"] and pasujace_gatunki(g, s.get("gatunki") or [])):
+        # gra tylko dla kilku osób, a rozmówca gra sam; wyjątek: gra sieciowa (mecze z innymi graczami, np. battle royale),
+        # o której rodzaj rozmówca sam prosi; gry tylko w kooperacji („It Takes Two”) dalej odpadają
+        return None
     pkt = 0.0
     for pole, lim in stan.get("limity", {}).items():  # US_012: spokojniejsza / krótsza niż poprzednie propozycje
         w = wartosc_pola(g, pole)
@@ -525,6 +534,11 @@ def dobierz(stan, ile=6):
         return (bool(chce) and g["nastroj"][0] not in chce, -(g["skupienie"] + g["tempo"]) if "wyzwanie" in chce else 0,
                 not g["dlugosc_sprawdzona"], abs(g["sesja_min"] - czas), g["tytul"])
     oceny.sort(key=lambda x: (-x[0], remis(x[1])))
+    gatunki = stan["sloty"].get("gatunki") or []
+    if gatunki and sum(bool(pasujace_gatunki(g, gatunki)) for _, g in oceny) >= 2:
+        # rodzaj gry podany wprost (kafelek albo wiadomość): gry innego rodzaju odpadają, jeśli są co najmniej dwie pasujące,
+        # nawet gdy zmęczenie albo czas sesji przemawiają za inną grą (zgłoszenie z 13.12.2026)
+        oceny = [(p, g) for p, g in oceny if pasujace_gatunki(g, gatunki)]
     czas_s = stan["sloty"]["czas_min"]
     if czas_s and sum(g["sesja_min"] <= czas_s for _, g in oceny) >= 2:
         # US_004: sesja ma się mieścić w czasie rozmówcy; dłuższe odpadają, jeśli są co najmniej dwie, które się mieszczą
@@ -545,6 +559,12 @@ def brak_nastroju(stan, kandydaci):
     """Rozmówca podał nastrój, a żadna z pierwszych trzech propozycji go nie ma."""
     nastroj = set(stan["sloty"]["nastroj"])
     return bool(nastroj and kandydaci) and not any(nastroj & set(g["nastroj"]) for g in kandydaci[:3])
+
+
+def brak_gatunku(stan, kandydaci):
+    """Rozmówca podał rodzaj gry, a żadna z pierwszych trzech propozycji go nie ma."""
+    gatunki = stan["sloty"].get("gatunki") or []
+    return bool(gatunki and kandydaci) and not any(pasujace_gatunki(g, gatunki) for g in kandydaci[:3])
 
 
 def opis_gry(g, stan):
@@ -1320,6 +1340,8 @@ def odpowiedz(stan, wiadomosc, ust):
         # brak gry w podanym nastroju (np. „do śmiechu” na telefon dla jednej osoby) → mówimy to wprost (zasada 8 promptu)
         if brak_nastroju(stan, kandydaci):
             wstep = f"{wstep} {T['brak_nastroju'].format(nastroj=', '.join(NASTROJ_PL[n] for n in s['nastroj']))}".strip()
+        if brak_gatunku(stan, kandydaci):
+            wstep = f"{wstep} {T['brak_gatunku'].format(gatunki=', '.join(GATUNEK_PL[k] for k in s['gatunki']))}".strip()
         # US_029, negatywny: rozmówca podał swoje gry, ale żadna nie pasuje → mówimy to przed nową propozycją
         moje = [i for i in stan["posiadane"] if i not in stan["odrzucone"]]
         if moje and not any(g["id"] in moje for g in kandydaci) and stan.get("posiadane_powiedziano") != moje:

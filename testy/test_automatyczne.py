@@ -7,6 +7,7 @@ Uruchamiaj przed każdym commitem. Fałszywy serwer startuje w tym samym procesi
 Odpowiedzi atrapy nie są odpowiedziami modelu: testy sprawdzają kod (reguły, szablony, dobór, walidator),
 a nie jakość odpowiedzi prawdziwego modelu.
 """
+import ast
 import copy
 import json
 import re
@@ -293,11 +294,11 @@ class Gry(unittest.TestCase):
         for nazwa in ("mam godzinę", "szachy", "", None):
             self.assertIsNone(G(nazwa), nazwa)
 
-    def test_katalog_ma_90_gier_i_poprawne_skale(self):
+    def test_katalog_ma_94_gry_i_poprawne_skale(self):
         meta = json.loads((chatbot.KATALOG_DIR / "dane" / "katalog_gier.json").read_text(encoding="utf-8"))["meta"]
-        self.assertEqual((len(chatbot.KATALOG), meta["liczba_gier"]), (90, 90))
-        self.assertEqual([g["id"] for g in chatbot.KATALOG], [f"G{n:03d}" for n in range(1, 91)])
-        self.assertEqual(len({g["tytul"] for g in chatbot.KATALOG}), 90)
+        self.assertEqual((len(chatbot.KATALOG), meta["liczba_gier"]), (94, 94))
+        self.assertEqual([g["id"] for g in chatbot.KATALOG], [f"G{n:03d}" for n in range(1, 95)])
+        self.assertEqual(len({g["tytul"] for g in chatbot.KATALOG}), 94)
         for g in chatbot.KATALOG:
             for pole in ("tempo", "skupienie", "dla_poczatkujacych"):
                 self.assertIn(g[pole], (1, 2, 3), g["tytul"])
@@ -1644,6 +1645,53 @@ class KartaZPolozenia(ZSerwerem):
         w = self.z_nlu("tej po prawej nie chcę", nlu_wynik("popraw_propozycje"))
         self.assertIn(G("Stardew Valley")["id"], self.stan["odrzucone"])
         self.assertNotIn("Stardew Valley", w["propozycje"])
+
+
+class RodzajGry(ZSerwerem):
+    """Rodzaj gry (slot „gatunki”) z kafelków i z wiadomości: strzelanki, battle royale itd. (zgłoszenie z 13.12.2026)."""
+
+    def dobor(self, **sloty):
+        return tytuly(chatbot.dobierz(stan_z(**sloty), 4))
+
+    def test_kafelki_rodzaju_sa_w_slownikach(self):
+        zrodlo = (chatbot.KATALOG_DIR / "app.py").read_text(encoding="utf-8")
+        kafelki = ast.literal_eval(re.search(r"RODZAJ_KAFELKI = (\{.*?\})\n", zrodlo, re.S).group(1))
+        nlu = (chatbot.KATALOG_DIR / "prompty" / "nlu.md").read_text(encoding="utf-8")
+        for nazwa, (wartosc, _) in kafelki.items():
+            with self.subTest(nazwa):
+                self.assertIn(wartosc, chatbot.GATUNKI)
+                self.assertIn(f'"{wartosc}"', nlu)
+                self.assertGreaterEqual(sum(bool(chatbot.pasujace_gatunki(g, [wartosc])) for g in chatbot.KATALOG), 2)
+
+    def test_battle_royale(self):
+        br = {"Fortnite", "Apex Legends", "PUBG: BATTLEGROUNDS", "Call of Duty: Warzone"}
+        self.assertEqual(set(self.dobor(czas_min=30, platformy=["PC"], gatunki=["battle_royale"])), br)
+        # sesja dłuższa niż czas rozmówcy nie wypycha wybranego rodzaju
+        self.assertEqual(set(self.dobor(czas_min=15, platformy=["PC"], gatunki=["battle_royale"])), br)
+        self.assertEqual(set(self.dobor(czas_min=30, platformy=["Switch"], gatunki=["battle_royale"])[:2]),
+                         {"Fortnite", "Apex Legends"})
+
+    def test_strzelanka_mimo_zmeczenia(self):
+        for t in self.dobor(czas_min=60, platformy=["PlayStation"], gatunki=["strzelanka"], zmeczenie="wysokie"):
+            self.assertTrue(chatbot.pasujace_gatunki(G(t), ["strzelanka"]), t)
+
+    def test_gry_sieciowe_tylko_na_wyrazna_prosbe(self):
+        bez = self.dobor(czas_min=60, platformy=["PC"], nastroj=["rywalizacja"])
+        self.assertFalse({"Counter-Strike 2", "Apex Legends", "League of Legends"} & set(bez))
+        self.assertIn("Counter-Strike 2", self.dobor(czas_min=60, platformy=["PC"], gatunki=["strzelanka"],
+                                                     nastroj=["rywalizacja"]))
+        # gra tylko we dwoje nadal odpada, gdy rozmówca gra sam
+        self.assertIsNone(chatbot.ocen(G("It Takes Two"), stan_z(gatunki=["przygodowa"])))
+
+    def test_brak_rodzaju_mowiony_wprost(self):
+        w = self.z_nlu("mam pół godziny, gram na telefonie, coś sportowego",
+                       nlu_wynik(czas_min=30, platformy=["Mobile"], gatunki=["sportowa"]))
+        self.assertIn("Nie mamy w bazie gry rodzaju „sportowa”", w["tekst"])
+
+    def test_aliasy_nowych_gier(self):
+        for alias, tytul in (("apex", "Apex Legends"), ("pubg", "PUBG: BATTLEGROUNDS"), ("warzone", "Call of Duty: Warzone"),
+                             ("doom", "DOOM Eternal")):
+            self.assertEqual(G(alias)["tytul"], tytul)
 
 
 if __name__ == "__main__":
