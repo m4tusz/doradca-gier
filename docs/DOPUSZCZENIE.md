@@ -9,7 +9,7 @@ Bez spełnienia tych warunków nie pokazujemy aplikacji (pokaz 16/17.12.2026, re
 | Nr | Warunek | Jak sprawdzić | Stan 11.12.2026 |
 |---|---|---|---|
 | B1 | brak klucza API w plikach i historii repozytorium | test automatyczny (`git grep`, `git log -p --all` ze wzorcem `gsk_…`) | ✅ 0 wystąpień |
-| B2 | testy automatyczne zielone | `python testy/test_automatyczne.py` | ✅ 206/206 (gałąź `main`, 13.12.2026); v1.3: 194/194; v1.2: 152/152 |
+| B2 | testy automatyczne zielone | `python testy/test_automatyczne.py` | ✅ 211/211 (gałąź `main`, 13.12.2026); v1.3: 194/194; v1.2: 152/152 |
 | B3 | czasy 10 s / 45 s w 10 na 10 prób | `python testy/test_czasu.py` | ✅ 10/10 w każdym trybie |
 | B4 | walidator: 0 tytułów spoza katalogu przy atrapie `zawsze_zly` | test `Walidator` | ✅ |
 | B5 | informacja, że to AI: powitanie, plakietka, stopka, odpowiedź na „czy rozmawiam z człowiekiem?” | testy `Szablony` i `ZalacznikE`, zrzut 01 | ✅ |
@@ -106,4 +106,4 @@ Nie podawaj danych osobowych w rozmowie. Jedyny wyjątek: opcjonalny adres e-mai
 Do logów aplikacji, z zamaskowanymi adresami e-mail i numerami telefonów. Na serwerze logi znikają przy restarcie, lokalnie są usuwane po 30 dniach. Serwery Streamlit Community Cloud i Groq są poza UE.
 
 **Chatbot nie zna mojej gry.**
-Katalog ma 94 gry (w v1.3: 90, w v1.2: 60). Chatbot powie, że gry nie ma, wskaże podobną, jeśli jest, i zaproponuje zgłoszenie brakującej gry zespołowi.
+Katalog ma 150 gier (w v1.3: 90, w v1.2: 60). Chatbot powie, że gry nie ma, wskaże podobną, jeśli jest, i zaproponuje zgłoszenie brakującej gry zespołowi.

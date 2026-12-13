@@ -42,7 +42,7 @@ INTENCJE = {"powitanie", "polec_gre", "popraw_propozycje", "pytanie_o_gre", "wyj
 # slot „gatunki” (encja gatunek z Pracowni czarnoksiężnika): wartość z NLU → początki nazw gatunków w katalogu
 GATUNKI = {
     "fabularna": ("narracyjna", "rpg", "jrpg", "przygodowa", "detektywistyczna"),
-    "zrecznosciowa": ("zręcznościowa", "platformowa", "akcja", "metroidvania", "walki z bossami", "rytmiczna"),
+    "zrecznosciowa": ("zręcznościowa", "platformowa", "metroidvania", "walki z bossami", "rytmiczna"),  # gry akcji: „akcja”
     "logiczna": ("logiczna", "detektywistyczna"),
     "strategiczna": ("strategiczna", "turowa", "symulator budowy"),
     "symulator": ("symulator",),
@@ -58,11 +58,13 @@ GATUNKI = {
     "akcja": ("akcja", "rpg akcji"),
     "strzelanka": ("strzelanka", "fps", "battle royale"),
     "battle_royale": ("battle royale",),
+    "bijatyka": ("bijatyka",),
 }
 GATUNEK_PL = {"fabularna": "fabularna", "zrecznosciowa": "zręcznościowa", "logiczna": "logiczna", "strategiczna": "strategiczna",
               "symulator": "symulator", "roguelike": "roguelike", "rpg": "RPG", "przygodowa": "przygodowa", "horror": "horror",
               "wyscigowa": "wyścigowa", "sportowa": "sportowa", "survival": "survival", "otwarty_swiat": "otwarty świat",
-              "eksploracja": "eksploracja", "akcja": "akcja", "strzelanka": "strzelanka", "battle_royale": "battle royale"}
+              "eksploracja": "eksploracja", "akcja": "akcja", "strzelanka": "strzelanka", "battle_royale": "battle royale",
+              "bijatyka": "bijatyka"}
 NASTROJE = {"odprezenie", "wciagniecie", "wyzwanie", "emocje", "smiech", "rywalizacja"}
 PLATFORMY = ["PC", "PlayStation", "Xbox", "Switch", "Mobile"]
 NASTROJ_PL = {"odprezenie": "odprężenie", "wciagniecie": "wciągnięcie", "wyzwanie": "wyzwanie", "emocje": "emocje",
@@ -112,6 +114,7 @@ T = {
     "nieznane_tylko": "{gry} nie mamy w naszej bazie, więc nie wiemy, co Ci się w niej podoba. Napisz, co lubisz w tej grze (na przykład fabułę, eksplorację albo spokojne tempo), albo podaj inną grę. " + ZGLOS_GRE,
     "brak_nastroju": "Nie mamy w bazie gry, która pasuje do nastroju „{nastroj}” i pozostałych warunków, więc pokazujemy najbliższe propozycje.",
     "brak_gatunku": "Nie mamy w bazie gry rodzaju „{gatunki}”, która pasuje do pozostałych warunków, więc pokazujemy najbliższe propozycje.",
+    "jeden_gatunek": "Rodzaju „{gatunki}” mamy w bazie przy tych warunkach tylko «{tytul}»; pozostałe propozycje są innego rodzaju.",
     # US_029, negatywny: żadna z posiadanych gier nie pasuje na dziś
     "posiadane_nie_pasuja": "Żadna z gier, które już masz, nie pasuje dziś do Twojego czasu i nastroju, więc polecamy coś nowego.",
     # US_011, negatywny: „nie to” przy kilku propozycjach
@@ -273,6 +276,22 @@ ALIASY = {
     "pvz": "Plants vs. Zombies: Replanted", "lol": "League of Legends",
     "apex": "Apex Legends", "pubg": "PUBG: BATTLEGROUNDS", "warzone": "Call of Duty: Warzone", "cod warzone": "Call of Duty: Warzone",
     "doom": "DOOM Eternal",
+    # dodane 13.12.2026 (G095–G150)
+    "switch sports": "Nintendo Switch Sports", "tony hawk": "Tony Hawk's Pro Skater 1 + 2", "thps": "Tony Hawk's Pro Skater 1 + 2",
+    "gt7": "Gran Turismo 7", "gran turismo": "Gran Turismo 7", "nfs unbound": "Need for Speed Unbound",
+    "need for speed": "Need for Speed Unbound", "nfs": "Need for Speed Unbound", "fnaf": "Five Nights at Freddy's",
+    "ror2": "Risk of Rain 2", "risk of rain": "Risk of Rain 2", "fs25": "Farming Simulator 25", "aoe2": "Age of Empires II: Definitive Edition",
+    "aoe 2": "Age of Empires II: Definitive Edition", "age of empires": "Age of Empires II: Definitive Edition", "xcom": "XCOM 2",
+    "smash": "Super Smash Bros. Ultimate", "smash bros": "Super Smash Bros. Ultimate", "drg": "Deep Rock Galactic",
+    "helldivers": "Helldivers 2", "sf6": "Street Fighter 6", "street fighter": "Street Fighter 6", "tekken": "Tekken 8",
+    "valo": "Valorant", "overwatch 2": "Overwatch", "ow2": "Overwatch", "hogwarts": "Hogwarts Legacy",
+    "mass effect": "Mass Effect Legendary Edition", "horizon zero dawn": "Horizon Zero Dawn Remastered", "hzd": "Horizon Zero Dawn Remastered",
+    "wukong": "Black Myth: Wukong", "ff7 remake": "Final Fantasy VII Remake Intergrade", "ff7r": "Final Fantasy VII Remake Intergrade",
+    "final fantasy 7 remake": "Final Fantasy VII Remake Intergrade", "final fantasy": "Final Fantasy VII Remake Intergrade", "final fantasy vii remake": "Final Fantasy VII Remake Intergrade",
+    "octopath": "Octopath Traveler II", "genshin": "Genshin Impact", "arkham knight": "Batman: Arkham Knight",
+    "ori": "Ori and the Will of the Wisps", "kirby": "Kirby and the Forgotten Land", "mario wonder": "Super Mario Bros. Wonder",
+    "plague tale": "A Plague Tale: Innocence", "uncharted 4": "Uncharted: Legacy of Thieves Collection",
+    "human fall flat": "Human: Fall Flat", "alto": "Alto's Odyssey",
 }
 RZYMSKIE = {"ii": "2", "iii": "3", "iv": "4", "v": "5", "vi": "6", "vii": "7", "viii": "8", "ix": "9"}  # bez „i” (spójnik) i „x”
 
@@ -299,7 +318,11 @@ _ALIASY = {norm(k): _TYTULY[norm(v)] for k, v in ALIASY.items()}
 SERIE = ("resident evil", "elder scrolls", "the elder scrolls", "grand theft auto", "gta", "spider man", "god of war", "hollow knight",
          "dark souls", "the last of us", "last of us", "mario kart", "animal crossing", "warcraft", "the sims", "sims", "simsy",
          "forza", "zelda", "the legend of zelda", "little nightmares", "monument valley", "plants vs zombies", "plants vs zombies replanted",
-         "fifa", "persona", "civilization", "death stranding")
+         "fifa", "persona", "civilization", "death stranding",
+         # dodane 13.12.2026: inne gry z tych serii nie są grami z bazy („The Room Three”, „Dying Light: The Beast”)
+         "batman", "uncharted", "a plague tale", "plague tale", "dying light", "the room", "trackmania", "need for speed", "nfs",
+         "five nights at freddy s", "fnaf", "mass effect", "kirby", "street fighter", "gran turismo", "tony hawk", "xcom", "octopath",
+         "risk of rain", "dead space", "silent hill", "final fantasy", "age of empires", "helldivers", "smash", "ori", "alto")
 ZWYKLE_SLOWA = set("""a i o ta ten to te tego tej tym z ze w we na do od po gra gre gry grze czesc czesci pierwsza pierwszy nowa nowy stara stary
 ostatnia ostatni wersja wersji remake remaster remastered edition special definitive complete goty enhanced ultimate marvel s
 pc ps4 ps5 xbox switch steam telefon telefonie komputer konsole the of""".split())
@@ -429,6 +452,9 @@ def _dodaj(lista, wartosc):
         lista.append(wartosc)
 
 
+GLOWKOWANIE = r"pog[łl][óo]wk|pomy[śs]le[ćc]|ruszy[ćc] g[łl]ow|na my[śs]leni|[łl]amig[łl][óo]wk"
+
+
 def scal_sloty(stan, nlu, intencja):
     s, n = stan["sloty"], nlu.get("sloty") or {}
     for k in ("czas_min", "tygodniowo_h"):
@@ -530,9 +556,11 @@ def dobierz(stan, ile=6):
 
     def remis(g):
         """Kolejność przy równych punktach: gry, których główny (pierwszy) nastrój pasuje; przy „wyzwaniu” najpierw
-        najbardziej wymagające; potem sprawdzona długość (pewniejsze dane, UX-10) i sesja najbliższa czasowi rozmówcy."""
+        najbardziej wymagające; potem sprawdzona długość (pewniejsze dane, UX-10), przy „wciągnięciu” dłuższe gry
+        (zamiast kolejności alfabetycznej) i sesja najbliższa czasowi rozmówcy."""
         return (bool(chce) and g["nastroj"][0] not in chce, -(g["skupienie"] + g["tempo"]) if "wyzwanie" in chce else 0,
-                not g["dlugosc_sprawdzona"], abs(g["sesja_min"] - czas), g["tytul"])
+                not g["dlugosc_sprawdzona"], -(g["dlugosc_glowna_h"] or 0) if "wciagniecie" in chce else 0,
+                abs(g["sesja_min"] - czas), g["tytul"])
     oceny.sort(key=lambda x: (-x[0], remis(x[1])))
     gatunki = stan["sloty"].get("gatunki") or []
     if gatunki and sum(bool(pasujace_gatunki(g, gatunki)) for _, g in oceny) >= 2:
@@ -1199,6 +1227,10 @@ def odpowiedz(stan, wiadomosc, ust):
                           przyciski=[f"Nie chcę «{PO_ID[i]['tytul']}»" for i in stan["ostatnie"]] + [PRZYCISK_ZADNA])
         ile_nieznanych = len(stan["nieznane_gry"])
         scal_sloty(stan, nlu, intencja)
+        if (intencja in ("polec_gre", "popraw_propozycje") and not (nlu.get("sloty") or {}).get("gatunki")
+                and re.search(GLOWKOWANIE, wiadomosc.lower())):
+            # R1-1: „pogłówkować” to gra, przy której się myśli (logiczna), a nie każda wymagająca, np. na refleks
+            stan["sloty"]["gatunki"] = ["logiczna"]
         nowe_nieznane = stan["nieznane_gry"][ile_nieznanych:]
 
         if intencja == "poza_zakresem":
@@ -1342,6 +1374,8 @@ def odpowiedz(stan, wiadomosc, ust):
             wstep = f"{wstep} {T['brak_nastroju'].format(nastroj=', '.join(NASTROJ_PL[n] for n in s['nastroj']))}".strip()
         if brak_gatunku(stan, kandydaci):
             wstep = f"{wstep} {T['brak_gatunku'].format(gatunki=', '.join(GATUNEK_PL[k] for k in s['gatunki']))}".strip()
+        elif s.get("gatunki") and len(kandydaci) > 1 and len(pasuja := [g for g in kandydaci if pasujace_gatunki(g, s["gatunki"])]) == 1:
+            wstep = f"{wstep} {T['jeden_gatunek'].format(gatunki=', '.join(GATUNEK_PL[k] for k in s['gatunki']), tytul=pasuja[0]['tytul'])}".strip()
         # US_029, negatywny: rozmówca podał swoje gry, ale żadna nie pasuje → mówimy to przed nową propozycją
         moje = [i for i in stan["posiadane"] if i not in stan["odrzucone"]]
         if moje and not any(g["id"] in moje for g in kandydaci) and stan.get("posiadane_powiedziano") != moje:

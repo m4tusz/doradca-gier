@@ -84,6 +84,18 @@ STRONY_SPOZA_STEAM = {
     "G084": ("https://www.nintendo.com/us/store/products/the-legend-of-zelda-tears-of-the-kingdom-switch/", "Nintendo"),
     "G089": ("https://www.fortnite.com/", "fortnite.com"),
     "G090": ("https://www.leagueoflegends.com/pl-pl/", "Riot Games"),
+    # dodane 13.12.2026
+    "G095": ("https://www.nintendo.com/us/store/products/nintendo-switch-sports-switch/", "Nintendo"),
+    "G099": ("https://www.gran-turismo.com/", "gran-turismo.com"),
+    "G102": ("https://www.alanwake.com/", "alanwake.com"),
+    "G122": ("https://www.fallguys.com/", "fallguys.com"),
+    "G124": ("https://www.nintendo.com/us/store/products/super-smash-bros-ultimate-switch/", "Nintendo"),
+    "G130": ("https://playvalorant.com/", "Riot Games"),
+    "G140": ("https://genshin.hoyoverse.com/", "HoYoverse"),
+    "G144": ("https://www.nintendo.com/us/store/products/kirby-and-the-forgotten-land-switch/", "Nintendo"),
+    "G145": ("https://www.nintendo.com/us/store/products/super-mario-bros-wonder-switch/", "Nintendo"),
+    "G149": ("https://supercell.com/en/games/clashroyale/", "Supercell"),
+    "G150": ("https://www.altosodyssey.com/", "altosodyssey.com"),
 }
 
 

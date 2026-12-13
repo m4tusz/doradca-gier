@@ -152,7 +152,8 @@ NASTROJ_KAFELKI = {"Odprężenie": ("odprezenie", "odprężenie"), "Wciągnięci
 # rodzaj gry: wartość slotu „gatunki” i nazwa w wiadomości
 RODZAJ_KAFELKI = {"Przygodowa": ("przygodowa", "przygodowa"), "Fabularna": ("fabularna", "z fabułą"), "RPG": ("rpg", "RPG"),
                   "Akcja": ("akcja", "akcja"), "Strzelanka": ("strzelanka", "strzelanka"),
-                  "Battle royale": ("battle_royale", "battle royale"), "Strategia": ("strategiczna", "strategia"),
+                  "Battle royale": ("battle_royale", "battle royale"), "Bijatyka": ("bijatyka", "bijatyka"),
+                  "Strategia": ("strategiczna", "strategia"),
                   "Logiczna": ("logiczna", "logiczna"), "Horror": ("horror", "horror"), "Wyścigi": ("wyscigowa", "wyścigi"),
                   "Sport": ("sportowa", "sportowa"), "Symulator": ("symulator", "symulator"),
                   "Survival": ("survival", "survival"), "Otwarty świat": ("otwarty_swiat", "otwarty świat")}

@@ -7,7 +7,7 @@ Materiał przygotował asystent AI (Claude) na podstawie kodu; zespół powinien
 
 Aplikacja internetowa w Pythonie: okno czatu w bibliotece Streamlit (`app.py`) i rdzeń chatbota bez interfejsu (`chatbot.py`, `llm.py`, `dziennik.py`),
 który używa tylko biblioteki standardowej Pythona. Model językowy działa u zewnętrznego dostawcy (Groq, darmowy plan) przez API zgodne z OpenAI.
-Architektura jest **hybrydowa**: o tym, które gry polecić, decyduje kod (filtr i ranking na katalogu 94 gier), a model tylko rozpoznaje intencję
+Architektura jest **hybrydowa**: o tym, które gry polecić, decyduje kod (filtr i ranking na katalogu 150 gier), a model tylko rozpoznaje intencję
 i pisze tekst odpowiedzi o grach wybranych przez kod. Tytuły w odpowiedzi modelu sprawdza walidator.
 
 ### Droga jednej wiadomości
@@ -70,7 +70,7 @@ Nie ma bazy danych. Dane to pliki JSON w repozytorium (katalog) i pliki JSONL w 
 
 ### Katalog gier: `dane/katalog_gier.json` (też `.csv`)
 
-94 gry, wersja robocza 2 z 13.12.2026 (60 gier z 2.12, 30 dodanych 11.12 i 4 strzelanki dodane 13.12). Skala i definicje są w polu `meta.skala` pliku.
+150 gier, wersja robocza 2 z 13.12.2026 (60 gier z 2.12, 30 dodanych 11.12, 4 strzelanki i 56 kolejnych gier dodanych 13.12). Skala i definicje są w polu `meta.skala` pliku.
 
 | Pole | Typ | Znaczenie |
 |---|---|---|
@@ -89,7 +89,7 @@ Nie ma bazy danych. Dane to pliki JSON w repozytorium (katalog) i pliki JSONL w 
 | `opis` | tekst | 1–2 zdania własnym tekstem zespołu |
 | `zrodlo_dlugosci`, `dlugosc_sprawdzona` | tekst, tak/nie | adres źródła; 40 gier sprawdzonych w HowLongToBeat, 30 przybliżonych, 20 bez końca |
 
-`dane/obrazki.json`: okładki ze sklepu Steam (`steam_appid`, `nazwa_steam`, adres `header.jpg`) dla 85 z 94 gier; pozostałe mają okładkę zastępczą (gradient według nastroju).
+`dane/obrazki.json`: okładki ze sklepu Steam (`steam_appid`, `nazwa_steam`, adres `header.jpg`) dla 130 ze 150 gier; pozostałe mają okładkę zastępczą (gradient według nastroju).
 
 ### Logi: `logi/*.jsonl` (jeden wpis JSON w wierszu)
 

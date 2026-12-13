@@ -294,11 +294,11 @@ class Gry(unittest.TestCase):
         for nazwa in ("mam godzinę", "szachy", "", None):
             self.assertIsNone(G(nazwa), nazwa)
 
-    def test_katalog_ma_94_gry_i_poprawne_skale(self):
+    def test_katalog_ma_150_gier_i_poprawne_skale(self):
         meta = json.loads((chatbot.KATALOG_DIR / "dane" / "katalog_gier.json").read_text(encoding="utf-8"))["meta"]
-        self.assertEqual((len(chatbot.KATALOG), meta["liczba_gier"]), (94, 94))
-        self.assertEqual([g["id"] for g in chatbot.KATALOG], [f"G{n:03d}" for n in range(1, 95)])
-        self.assertEqual(len({g["tytul"] for g in chatbot.KATALOG}), 94)
+        self.assertEqual((len(chatbot.KATALOG), meta["liczba_gier"]), (150, 150))
+        self.assertEqual([g["id"] for g in chatbot.KATALOG], [f"G{n:03d}" for n in range(1, 151)])
+        self.assertEqual(len({g["tytul"] for g in chatbot.KATALOG}), 150)
         for g in chatbot.KATALOG:
             for pole in ("tempo", "skupienie", "dla_poczatkujacych"):
                 self.assertIn(g[pole], (1, 2, 3), g["tytul"])
@@ -342,10 +342,10 @@ class Ranking(unittest.TestCase):
                 self.assertLessEqual(g["sesja_min"], 60, g["tytul"])
 
     def test_krotka_sesja(self):  # pytania 9 i 27 (R1-1: przy 15 min i „pogłówkować” Mini Metro)
-        r = chatbot.dobierz(stan_z(czas_min=15, platformy=["PlayStation"]))
-        self.assertTrue(all(g["sesja_min"] <= 15 for g in r[:2]), tytuly(r))
-        self.assertIn("Mini Metro", tytuly(r[:3]))
-        r = chatbot.dobierz(stan_z(czas_min=15, platformy=["PC"], nastroj=["wyzwanie"]))
+        r = chatbot.dobierz(stan_z(czas_min=15, platformy=["PlayStation"]))  # pytanie 9: krótkie, do przerwania
+        self.assertTrue(all(g["sesja_min"] <= 15 and g["przerwanie"] for g in r[:3]), tytuly(r))
+        # pytanie 27: „pogłówkować” to gra logiczna (kod ustawia ją sam, test_e27), a nie każda wymagająca
+        r = chatbot.dobierz(stan_z(czas_min=15, platformy=["PC"], nastroj=["wyzwanie"], gatunki=["logiczna"]))
         self.assertIn("Mini Metro", tytuly(r[:2]))
 
     def test_lubiane_daja_podobne_i_same_nie_wracaja(self):  # US_008, pytanie 2
@@ -376,7 +376,7 @@ class Ranking(unittest.TestCase):
     def test_wymagajaca_gra(self):  # pytanie 35
         r = chatbot.dobierz(stan_z(platformy=["PC"], nastroj=["wyzwanie"], zmeczenie="niskie"))
         self.assertTrue(all("wyzwanie" in g["nastroj"] for g in r[:3]), tytuly(r))
-        self.assertTrue({"Celeste", "Cuphead"} & set(tytuly(r[:3])), tytuly(r))
+        self.assertTrue(all(g["skupienie"] == 3 for g in r[:3]), tytuly(r))  # Celeste i Cuphead: test_e35
 
     def test_remis_glowny_nastroj_decyduje(self):
         """Przy równych punktach: po męczącym dniu gry na odprężenie, przy podanym nastroju gry, których to główny nastrój."""
@@ -386,8 +386,11 @@ class Ranking(unittest.TestCase):
         self.assertTrue(all(g["nastroj"][0] == "wciagniecie" and g["dlugosc_glowna_h"] >= 40 for g in r[:3]), tytuly(r))
 
     def test_gatunki_ktorych_brakowalo(self):  # gry dodane 11.12.2026
-        for gatunek, tytul in (("horror", "Resident Evil 4"), ("wyscigowa", "Forza Horizon 5"), ("sportowa", "EA SPORTS FC 27")):
-            self.assertIn(tytul, tytuly(chatbot.dobierz(stan_z(platformy=["PC"], czas_min=60, gatunki=[gatunek]))[:3]), gatunek)
+        for gatunek in ("horror", "wyscigowa", "sportowa", "bijatyka"):  # od 13.12.2026 po kilka gier w każdym
+            kand = chatbot.dobierz(stan_z(platformy=["PC"], czas_min=60, gatunki=[gatunek]))[:3]
+            self.assertGreaterEqual(len(kand), 2, gatunek)  # bijatyki na PC: dwie (Smash Bros. jest tylko na Switchu)
+            for g in kand[:2]:
+                self.assertTrue(chatbot.pasujace_gatunki(g, [gatunek]), (gatunek, g["tytul"]))
 
     def test_odrzucone_polka_i_lubiane_wykluczone(self):  # US_011, półka
         s = stan_z(odrzucone=["Inside"], polka=["Celeste"], lubiane=["Hades"], platformy=["PC"])
@@ -962,7 +965,7 @@ class Gatunek(ZSerwerem):
         self.assertIn("To gatunek, którego szukasz: fabularna.", chatbot.powody(G("Life is Strange"), self.stan))
 
     def test_nieznana_wartosc_pomijana(self):
-        self.z_nlu("coś", nlu_wynik(gatunki=["bijatyka"], platformy=["PC"], czas_min=60))
+        self.z_nlu("coś", nlu_wynik(gatunki=["kulinarna"], platformy=["PC"], czas_min=60))
         self.assertEqual(self.stan["sloty"]["gatunki"], [])
 
     def test_gatunek_wystarczy_bez_dopytania_o_czas(self):  # z platformą: od razu gry (UX-08), bez samego pytania
@@ -1664,12 +1667,13 @@ class RodzajGry(ZSerwerem):
                 self.assertGreaterEqual(sum(bool(chatbot.pasujace_gatunki(g, [wartosc])) for g in chatbot.KATALOG), 2)
 
     def test_battle_royale(self):
-        br = {"Fortnite", "Apex Legends", "PUBG: BATTLEGROUNDS", "Call of Duty: Warzone"}
-        self.assertEqual(set(self.dobor(czas_min=30, platformy=["PC"], gatunki=["battle_royale"])), br)
-        # sesja dłuższa niż czas rozmówcy nie wypycha wybranego rodzaju
-        self.assertEqual(set(self.dobor(czas_min=15, platformy=["PC"], gatunki=["battle_royale"])), br)
-        self.assertEqual(set(self.dobor(czas_min=30, platformy=["Switch"], gatunki=["battle_royale"])[:2]),
-                         {"Fortnite", "Apex Legends"})
+        br = {"Fortnite", "Apex Legends", "PUBG: BATTLEGROUNDS", "Call of Duty: Warzone", "Fall Guys"}
+        for czas in (30, 15):  # sesja dłuższa niż czas rozmówcy nie wypycha wybranego rodzaju
+            kand = self.dobor(czas_min=czas, platformy=["PC"], gatunki=["battle_royale"])
+            self.assertEqual(len(kand), 4)
+            self.assertLessEqual(set(kand), br)
+        self.assertEqual(set(self.dobor(czas_min=30, platformy=["Switch"], gatunki=["battle_royale"])[:3]),
+                         {"Fortnite", "Apex Legends", "Fall Guys"})
 
     def test_strzelanka_mimo_zmeczenia(self):
         for t in self.dobor(czas_min=60, platformy=["PlayStation"], gatunki=["strzelanka"], zmeczenie="wysokie"):
@@ -1688,10 +1692,48 @@ class RodzajGry(ZSerwerem):
                        nlu_wynik(czas_min=30, platformy=["Mobile"], gatunki=["sportowa"]))
         self.assertIn("Nie mamy w bazie gry rodzaju „sportowa”", w["tekst"])
 
+    def test_jedna_gra_danego_rodzaju_mowiona_wprost(self):  # bijatyka na Switchu: tylko Smash Bros.
+        w = self.z_nlu("pół godziny, Switch, jakaś bijatyka", nlu_wynik(czas_min=30, platformy=["Switch"], gatunki=["bijatyka"]))
+        self.assertEqual(w["propozycje"][0], "Super Smash Bros. Ultimate")
+        self.assertIn("Rodzaju „bijatyka” mamy w bazie przy tych warunkach tylko «Super Smash Bros. Ultimate»", w["tekst"])
+
     def test_aliasy_nowych_gier(self):
         for alias, tytul in (("apex", "Apex Legends"), ("pubg", "PUBG: BATTLEGROUNDS"), ("warzone", "Call of Duty: Warzone"),
                              ("doom", "DOOM Eternal")):
             self.assertEqual(G(alias)["tytul"], tytul)
+
+
+class Katalog150(ZSerwerem):
+    """Gry G095–G150 (13.12.2026): aliasy, inne części serii, „pogłówkować” (R1-1) i gry tylko na telefon."""
+
+    def test_aliasy(self):
+        for alias, tytul in (("overwatch 2", "Overwatch"), ("fnaf", "Five Nights at Freddy's"), ("aoe2", "Age of Empires II: Definitive Edition"),
+                             ("smash", "Super Smash Bros. Ultimate"), ("genshin", "Genshin Impact"), ("ff7 remake", "Final Fantasy VII Remake Intergrade"),
+                             ("tony hawk", "Tony Hawk's Pro Skater 1 + 2"), ("Human Fall Flat", "Human: Fall Flat"), ("Hogwarts", "Hogwarts Legacy")):
+            self.assertEqual(G(alias)["tytul"], tytul, alias)
+
+    def test_inne_czesci_serii_to_inne_gry(self):
+        for nazwa, podobna in {"The Room Three": "The Room", "Dying Light: The Beast": "Dying Light", "Dying Light 2": "Dying Light",
+                               "Need for Speed Heat": "Need for Speed Unbound", "Mass Effect Andromeda": "Mass Effect Legendary Edition",
+                               "Batman: Arkham City": "Batman: Arkham Knight", "Alan Wake": "Alan Wake 2", "Tekken 7": "Tekken 8",
+                               "House Flipper 2": "House Flipper", "Octopath Traveler": "Octopath Traveler II"}.items():
+            self.assertIsNone(G(nazwa), nazwa)
+            self.assertEqual(chatbot.podobna_gra(nazwa)["tytul"], podobna, nazwa)
+
+    def test_poglowkowac_to_gra_logiczna(self):  # R1-1, pytanie 27
+        w = self.z_nlu("mam 15 minut na PC i chcę trochę pogłówkować", nlu_wynik(czas_min=15, platformy=["PC"], nastroj=["wyzwanie"]))
+        self.assertEqual(self.stan["sloty"]["gatunki"], ["logiczna"])
+        self.assertIn("Mini Metro", w["propozycje"])
+        for t in w["propozycje"]:
+            self.assertTrue(chatbot.pasujace_gatunki(G(t), ["logiczna"]), t)
+
+    def test_gry_tylko_na_telefon(self):
+        self.assertIn("Alto's Odyssey", tytuly(chatbot.dobierz(stan_z(platformy=["Mobile"], czas_min=15, nastroj=["odprezenie"]))))
+        self.assertIn("Clash Royale", tytuly(chatbot.dobierz(stan_z(platformy=["Mobile"], czas_min=15, nastroj=["rywalizacja"],
+                                                                   gatunki=["strategiczna"], z_kims=True))))
+        for g in chatbot.KATALOG:  # gry tylko na telefon nie trafiają do propozycji na PC
+            if g["platformy"] == ["Mobile"]:
+                self.assertNotIn(g["tytul"], tytuly(chatbot.dobierz(stan_z(platformy=["PC"]), ile=150)))
 
 
 if __name__ == "__main__":
