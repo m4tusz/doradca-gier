@@ -98,7 +98,7 @@ Tryby atrapy (`--tryb`): `ok`, `zly_tytul`, `zawsze_zly`, `awaria`, `limit_raz`,
 
 ### Testy automatyczne
 
-Przed każdym commitem: `python testy/test_automatyczne.py` (194 testy na atrapie, bez klucza, kilka sekund). Dobór gier na 50 rozmowach „wieczór po pracy”: `python testy/ocena_wieczor.py`. Kontrast kolorów: `python testy/kontrast.py`. Czasy odpowiedzi i oceny z logów: `python testy/raport_logow.py`.
+Przed każdym commitem: `python testy/test_automatyczne.py` (200 testów na atrapie, bez klucza, kilka sekund). Dobór gier na 50 rozmowach „wieczór po pracy”: `python testy/ocena_wieczor.py`. Kontrast kolorów: `python testy/kontrast.py`. Czasy odpowiedzi i oceny z logów: `python testy/raport_logow.py`.
 
 ### Czasy oczekiwania (US_020)
 

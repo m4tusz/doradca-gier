@@ -128,3 +128,9 @@ Zmiany z uwag zespołu po pokazie prototypu. Opisuje je PRD 1.3 (FR_027–FR_030
 | Zamknięcie okna „Ustawienia” krzyżykiem albo klawiszem Esc po wpisaniu klucza od razu odblokowuje pole wiadomości (US_002, FR_024) | `okno_ustawien` (`on_dismiss`) | R 11.12 | ✅ |
 
 R = sprawdzone ręcznie w aplikacji na fałszywym serwerze modelu (10.12.2026).
+
+## Po v1.3 (13.12.2026, gałąź main)
+
+| Zmiana | Gdzie | Test | Stan |
+|---|---|---|---|
+| Odwołanie do karty z ostatnich propozycji położeniem albo numerem („opowiedz o tej po prawej”, „ta druga”, „ostatnia”, „ta na dole”, „gra numer 2”): kod bierze grę z kolejności kart (na komputerze od lewej, na telefonie od góry), a nie z domysłu modelu; „tej po prawej nie chcę” odrzuca tę grę (US_011); liczebniki z godzinami („do trzeciej w nocy”) i części serii nie są kartą | `gra_z_karty`, `POZYCJE_KARTY` w `chatbot.py` | TA `KartaZPolozenia` (6 testów); R (atrapa, 13.12.2026: karta po prawej «Coffee Talk» → odpowiedź o «Coffee Talk») | ✅ |

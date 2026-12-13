@@ -785,6 +785,42 @@ def _rozpoznaj_gre(stan, wiadomosc, ust):
     return tytul or None, dane.get("skad")
 
 
+# Odwołanie do karty z ostatnich propozycji („opowiedz o tej po prawej”, „ta druga”, „ostatnia”). Karty stoją
+# w kolejności stan["ostatnie"]: na komputerze od lewej do prawej, na telefonie od góry do dołu. Liczebniki tylko
+# z „ta/tej/o…” albo z „gra/propozycja…”, żeby „pierwsza część” serii albo „do trzeciej w nocy” nie były kartą.
+_PRZED = r"\b(?:ta|tej|te|tego|ten|o|ze|z|tamta|tamtej|tamte|ta tu) "
+_PO = r"(?! w nocy| rano| po poludniu| wieczorem| godzin| czesc| czesci| sezon)"
+_RZECZ = r" (?:gr(?:a|e|y|ze)|propozycj\w*|kart\w*|opcj\w*|pozycj\w*|tytul\w*)\b"
+_LICZ = r"(?:nr|numer|numerem) ?"
+POZYCJE_KARTY = (
+    ("pierwsza", re.compile(rf"\b(?:po|z|na) lewej\b|\bna lewo\b|\blew(?:a|ej|e)\b|\bgorn\w*|\bna gorze\b|\bu gory\b"
+                            rf"|{_PRZED}pierwsz\w*\b{_PO}|\bpierwsz\w*{_RZECZ}|\b{_LICZ}1\b")),
+    ("srodkowa", re.compile(r"\bsrodkow\w*|\bw srodku\b|\bpo ?srodku\b")),
+    ("druga", re.compile(rf"{_PRZED}drug\w*\b{_PO}|\bdrug\w*{_RZECZ}|\b{_LICZ}2\b")),
+    ("trzecia", re.compile(rf"{_PRZED}trzeci\w*\b{_PO}|\btrzeci\w*{_RZECZ}|\b{_LICZ}3\b")),
+    ("ostatnia", re.compile(rf"\b(?:po|z|na) prawej\b|\bna prawo\b|\bpraw(?:a|ej|e)\b|\bdoln\w*|\bna dole\b"
+                            rf"|{_PRZED}ostatni(?:a|ej|e|ego|m)?\b{_PO}|\bostatni(?:a|ej|e|ego|m|ch)?{_RZECZ}")),
+)
+O_INFORMACJE = re.compile(r"\b(opowiedz|powiedz|opisz|wiecej|szczegol\w*|o czym|co to|czym jest|jaka jest|jaki jest"
+                          r"|ile trwa|jak dlug\w*|na czym|platform\w*|trudn\w*|dla poczatkuj\w*)\b")
+NIE_INFORMACJE = re.compile(r"\b(podobn\w*|w stylu|cos jak|zamiast|inn\w*|nie chce|odrzuc\w*|juz gral\w*)\b")
+
+
+def gra_z_karty(stan, wiadomosc):
+    """Gra z ostatnich propozycji, do której rozmówca odwołuje się położeniem karty; None, gdy brak albo niejasne."""
+    karty, n = stan.get("ostatnie") or [], norm(wiadomosc)
+    if not karty:
+        return None
+    if len(n.split()) <= 2:  # sama odpowiedź „pierwszą”, „tę drugą” na pytanie, o którą grę chodzi
+        n = "ta " + n
+    nr = {"pierwsza": 0, "srodkowa": 1 if len(karty) == 3 else None, "druga": 1, "trzecia": 2, "ostatnia": len(karty) - 1}
+    trafione = {nr[nazwa] for nazwa, wz in POZYCJE_KARTY if wz.search(n)}
+    if len(trafione) != 1:  # „porównaj pierwszą i ostatnią” albo brak odwołania: zostawiamy zwykłemu rozpoznaniu
+        return None
+    i = trafione.pop()
+    return PO_ID[karty[i]] if i is not None and 0 <= i < len(karty) else None
+
+
 def tekst_gry_rozpoznanej(g):
     """Odpowiedź na „jaka to gra?” tylko z danych katalogu, bez modelu."""
     dl = f", a cała gra około {g['dlugosc_glowna_h']:g} h" if g.get("dlugosc_glowna_h") and not g.get("bez_konca") else ""
@@ -1099,6 +1135,20 @@ def odpowiedz(stan, wiadomosc, ust):
         if o_tytul and (nlu is None or nlu["intencja"] in ("pytanie_o_gre", "wyjasnij_pojecie", "wiedza_o_grze",
                                                           "poza_zakresem", "polec_gre")):
             nlu = dict(nlu or {"sloty": {}, "zapytana_gra": None}, intencja="pytanie_o_gre", pewnosc=1.0, druga_intencja=None)
+        # „opowiedz o tej po prawej”: gra z położenia karty, a nie z domysłu modelu (zgłoszenie z 13.12.2026)
+        karta = gra_z_karty(stan, wiadomosc)
+        if karta:
+            n_int, n_gra = (nlu or {}).get("intencja"), (nlu or {}).get("zapytana_gra")
+            jawny_tytul = bool(n_gra) and norm(n_gra) in norm(wiadomosc)
+            pyta = bool(O_INFORMACJE.search(norm(wiadomosc))) and not NIE_INFORMACJE.search(norm(wiadomosc))
+            if n_int in ("popraw_propozycje", "zaprzeczenie") and not (nlu.get("sloty") or {}).get("odrzucone_gry"):
+                nlu["sloty"] = dict(nlu.get("sloty") or {}, odrzucone_gry=[karta["tytul"]])
+                nlu["intencja"] = "popraw_propozycje"
+            elif not jawny_tytul and (n_int in ("pytanie_o_gre", "wyjasnij_pojecie", "wiedza_o_grze")
+                                      or (pyta and n_int in (None, "poza_zakresem", "polec_gre", "potwierdzenie"))):
+                nlu = dict(nlu or {"sloty": {}}, intencja="wiedza_o_grze" if n_int == "wiedza_o_grze" else "pytanie_o_gre",
+                           zapytana_gra=karta["tytul"], gra_z_opisu=False, pewnosc=1.0, druga_intencja=None)
+                o_tytul = False
         if nlu is None:
             return nie_zrozumiano()
         intencja = nlu["intencja"]

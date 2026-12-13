@@ -1593,5 +1593,58 @@ class WysylkaZgloszenia(unittest.TestCase):
         self.assertNotIn("test", str(kontekst.exception))  # bez danych logowania w komunikacie
 
 
+class KartaZPolozenia(ZSerwerem):
+    """„Opowiedz o tej po prawej”: gra z położenia karty w ostatnich propozycjach (zgłoszenie z 13.12.2026)."""
+
+    KARTY = ("Unpacking", "A Short Hike", "Stardew Valley")
+
+    def setUp(self):
+        super().setUp()
+        self.stan["ostatnie"] = [G(t)["id"] for t in self.KARTY]
+        self.stan["sloty"].update(czas_min=60, platformy=["Switch"])
+
+    def test_polozenie_karty(self):
+        s = {"ostatnie": self.stan["ostatnie"]}
+        for wiadomosc, tytul in (("opowiedz mi więcej o tej po prawej", "Stardew Valley"), ("a ta po lewej?", "Unpacking"),
+                                 ("co to jest ta środkowa", "A Short Hike"), ("opowiedz o drugiej", "A Short Hike"),
+                                 ("ta ostatnia ile trwa?", "Stardew Valley"), ("ta na dole", "Stardew Valley"),
+                                 ("ta górna", "Unpacking"), ("gra numer 2", "A Short Hike"), ("pierwszą", "Unpacking"),
+                                 ("o trzeciej grze opowiedz", "Stardew Valley")):
+            with self.subTest(wiadomosc):
+                self.assertEqual(chatbot.gra_z_karty(s, wiadomosc)["tytul"], tytul)
+
+    def test_bez_odwolania_do_karty(self):
+        s = {"ostatnie": self.stan["ostatnie"]}
+        for wiadomosc in ("gram do trzeciej w nocy", "o pierwszej w nocy kończę", "pierwsza część wiedźmina",
+                          "ostatnio grałem w hadesa", "mam 2 godziny", "porównaj pierwszą i ostatnią", "prawda?"):
+            with self.subTest(wiadomosc):
+                self.assertIsNone(chatbot.gra_z_karty(s, wiadomosc))
+        self.assertIsNone(chatbot.gra_z_karty({"ostatnie": []}, "opowiedz o tej po prawej"))
+        self.assertIsNone(chatbot.gra_z_karty({"ostatnie": s["ostatnie"][:2]}, "ta środkowa"))  # przy dwóch kartach niejasne
+
+    def test_opowiedz_o_tej_po_prawej(self):
+        # model rozpoznający może nie wiedzieć, o którą grę chodzi, albo zgadnąć złą: decyduje położenie karty
+        for nlu in (nlu_wynik("pytanie_o_gre"), nlu_wynik("pytanie_o_gre", zapytana_gra="Unpacking"),
+                    nlu_wynik("poza_zakresem"), None):
+            with self.subTest(nlu=nlu and nlu["intencja"]):
+                with mock.patch.object(chatbot, "_nlu", return_value=copy.deepcopy(nlu)):
+                    w = self.napisz("opowiedz mi więcej o tej po prawej")
+                self.assertEqual(w["intencja"], "pytanie_o_gre")
+                self.assertEqual(w["gry_z_pytania"], ["Stardew Valley"])
+
+    def test_tytul_podany_wprost_wygrywa(self):
+        w = self.z_nlu("ile trwa Hades w porównaniu z tą po lewej?", nlu_wynik("pytanie_o_gre", zapytana_gra="Hades"))
+        self.assertEqual(w["gry_z_pytania"], ["Hades"])
+
+    def test_prosba_o_podobna_to_dobor(self):
+        w = self.z_nlu("daj coś podobnego do tej po prawej", nlu_wynik("polec_gre"))
+        self.assertNotEqual(w["intencja"], "pytanie_o_gre")
+
+    def test_odrzucenie_karty(self):
+        w = self.z_nlu("tej po prawej nie chcę", nlu_wynik("popraw_propozycje"))
+        self.assertIn(G("Stardew Valley")["id"], self.stan["odrzucone"])
+        self.assertNotIn("Stardew Valley", w["propozycje"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
