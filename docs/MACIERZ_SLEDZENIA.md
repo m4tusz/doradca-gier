@@ -129,7 +129,7 @@ Zmiany z uwag zespołu po pokazie prototypu. Opisuje je PRD 1.3 (FR_027–FR_030
 
 R = sprawdzone ręcznie w aplikacji na fałszywym serwerze modelu (10.12.2026).
 
-## Po v1.3 (13.12.2026, gałąź main)
+## Wersja v1.4 (13.12.2026; FR_031 rodzaj gry, FR_032 odwołanie do karty w PRD 1.4)
 
 | Zmiana | Gdzie | Test | Stan |
 |---|---|---|---|
