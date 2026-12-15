@@ -307,6 +307,31 @@ SKRYPT_PRZEWIJANIA = """<script>
   // Rozwijany panel (np. „Szybki start”) ma zostać w tym samym miejscu ekranu, a nie uciec w górę razem ze stroną.
   const panel = (ev) => ev.target.closest && ev.target.closest('[data-testid="stAppScrollToBottomContainer"] [data-testid="stExpander"] summary');
   const strona = () => document.querySelector('[data-testid="stAppScrollToBottomContainer"]');
+  // Streamlit trzyma stronę przy dole, gdy jest na dole albo gdy cała mieści się w oknie (sprawdza to co 17 ms), i puszcza
+  // dół dopiero po przewinięciu bez zmiany wysokości strony. Na dużym ekranie pusta rozmowa mieści się w oknie, więc po
+  // rozwinięciu „Szybkiego startu” strona zjeżdżała na dół, a skrypt niżej cofał ją do góry (skakanie). Dlatego przy pustej
+  // rozmowie, która mieści się w oknie, pusty element pod treścią (Streamlit rozciąga go do wysokości okna) dostaje 3 px
+  // więcej: Streamlit zjeżdża o te 3 px, my wracamy na górę i od tej chwili Streamlit nie ciągnie strony w dół.
+  // Dodatek znika, gdy treść sama przerośnie okno albo pojawi się pierwsza wiadomość.
+  let odstep = null, odstepPoz = -1, odstepStale = 0;
+  setInterval(() => {
+    const k = strona(), tresc = k && k.firstElementChild, pusty = tresc && tresc.nextElementSibling;
+    if (!pusty || pusty.dataset.testid) return;
+    const reszta = [...k.children].reduce((s, el) => s + (el === pusty ? 0 : el.offsetHeight), 0);
+    if (document.querySelector(DYMKI) || reszta > k.clientHeight + 3) {
+      if (odstep) { odstep.style.minHeight = ''; odstep = null; }
+      return;
+    }
+    if (!odstep && k.scrollHeight <= k.clientHeight + 1) {
+      odstep = pusty;
+      pusty.style.minHeight = (k.clientHeight - reszta + 3) + 'px';
+    } else if (odstep) {
+      pusty.style.minHeight = (k.clientHeight - reszta + 3) + 'px';  // nadąża za zmianą okna i treści
+    }
+    odstepStale = k.scrollTop === odstepPoz ? odstepStale + 1 : 0;
+    odstepPoz = k.scrollTop;
+    if (odstep && k.scrollTop > 0 && odstepStale >= 3) k.scrollTop = 0;
+  }, 100);
   ['pointerdown', 'keydown'].forEach((zd) => document.addEventListener(zd, (ev) => {
     const k = panel(ev) && strona();
     if (k && k.scrollTop > 2 && k.scrollHeight - k.clientHeight - k.scrollTop < 2) k.scrollTop -= 2;  // odkleja od dołu
