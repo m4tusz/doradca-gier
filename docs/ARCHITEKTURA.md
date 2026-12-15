@@ -139,7 +139,7 @@ Sprawdzenie klucza w oknie ustawień (`llm.sprawdz_klucz`), bez zużywania token
 
 ### Limity darmowego planu Groq (osobno dla każdego modelu)
 
-30 zapytań i 8 tys. tokenów na minutę; 1 tys. zapytań i 200 tys. tokenów na dzień. Każdy użytkownik używa własnego klucza, więc limity nie są wspólne.
+30 zapytań i 8 tys. tokenów na minutę; 1 tys. zapytań i 200 tys. tokenów na dzień (według zestawienia z października 2026;komunikat Groq z 15.12.2026 podał dla `openai/gpt-oss-20b` limit 100 zapytań na dzień (nie 1000), więc dzienne limity bywają niższe niż w zestawieniu). Każdy użytkownik używa własnego klucza, więc limity nie są wspólne.
 
 ## 8.4 Integracje zewnętrzne
 

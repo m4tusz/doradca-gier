@@ -85,7 +85,7 @@ Wyniki „niezmierzone” to miejsca, w których Wasz pomiar będzie pierwszym. 
 ## 5. Znane ograniczenia
 
 - **Limity darmowego planu Groq:**
-  - ok. 30 zapytań i 8 tys. tokenów na minutę na model, 1000 zapytań i 200 tys. tokenów na dzień (każdy z Was ma własny limit, bo używa własnego klucza);
+  - ok. 30 zapytań i 8 tys. tokenów na minutę na model, 200 tys. tokenów na dzień, a dla `openai/gpt-oss-20b` (rozpoznawanie wiadomości) 100 zapytań na dzień (według komunikatu Groq z 15.12.2026; każdy z Was ma własny limit, bo używa własnego klucza);
   - jedna wiadomość to zwykle 2 zapytania (rozpoznanie w `gpt-oss-20b`, odpowiedź w `gpt-oss-120b`), każde po ok. 3–4 tys. tokenów razem z odpowiedzią (szacunek z długości zapytań, 15.12.2026; pytania z wyszukiwaniem w internecie zużywają więcej);
   - w praktyce to **najwyżej ok. 2 wiadomości na minutę i ok. 50 wiadomości dziennie na jeden klucz**. Przy dłuższych testach piszcie mniej więcej 1 wiadomość na minutę, a większe zestawy (np. 50 rozmów) rozłóżcie na kilka kluczy (każda osoba ma własny) albo na 2 dni. Komunikat o limicie to zachowanie zgodne z NFR-SCALE-002, a nie awaria;
   - przy krótkim limicie aplikacja sama czeka (najwyżej 45 s łącznie, po 10 s „Jeszcze chwilę…”), przy dłuższym od razu mówi, ile odczekać.

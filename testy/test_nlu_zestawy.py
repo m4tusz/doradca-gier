@@ -33,13 +33,19 @@ from wersja import wersja_kodu  # noqa: E402
 PRZERWA_S = 20
 
 
+class DziennyLimit(Exception):
+    pass
+
+
 def rozpoznaj(wiadomosc, ust):
     for proba in range(5):
         try:
             return chatbot._nlu(chatbot.nowy_stan(), wiadomosc, ust)
         except LLMError as e:
-            if e.rodzaj != "limit" or proba == 4:
+            if e.rodzaj != "limit":
                 raise
+            if proba == 4 or "per day" in str(e) or (e.czekaj or 0) >= 300:
+                raise DziennyLimit(f"ok. {round(e.czekaj / 60)} min" if e.czekaj else "później") from None
             czekaj = min(max(e.czekaj or 30, 5), 120)
             print(f"   limit zapytań, czekam {czekaj:.0f} s…", flush=True)
             time.sleep(czekaj + 1)
@@ -102,7 +108,13 @@ def main():
                 if not pierwsze:
                     time.sleep(a.przerwa)
                 pierwsze = False
-                nlu = rozpoznaj(w, ust)
+                try:
+                    nlu = rozpoznaj(w, ust)
+                except DziennyLimit as e:
+                    print(f"\nDzienny limit zapytań Groq dla modelu {konf['model_nlu']} się wyczerpał (spróbuj za {e}). "
+                          f"Ten przebieg ({i - 1} z {len(z['wiadomosci'])} wiadomości) nie jest zapisany; "
+                          "wcześniejsze pełne przebiegi są w testy/wyniki_nlu_zestawy.json.")
+                    sys.exit(1)
                 intencja = nlu["intencja"] if nlu else None
                 ok = intencja in z["akceptowane"]
                 trafione += ok

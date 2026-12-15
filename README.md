@@ -160,7 +160,7 @@ Jedna wiadomość to zwykle 2 wywołania modelu.
 
 ## Limity darmowego planu Groq
 
-Według zestawienia z października 2026: 30 zapytań na minutę, 1000 na dzień i 8 tys. tokenów na minutę dla `openai/gpt-oss-120b`. Limity są liczone osobno dla każdego modelu, dlatego rozpoznawanie wiadomości idzie do mniejszego `openai/gpt-oss-20b` (`model_nlu` w `konfiguracja.json`), a odpowiedzi pisze `openai/gpt-oss-120b`. Przy krótkim limicie (do 25 s, jeśli mieści się w 45 s na odpowiedź) program sam czeka i ponawia zapytanie. Przy dłuższym od razu pokazuje komunikat, ile trzeba odczekać. Aktualne limity są w konsoli Groq (zakładka Limits).
+Według zestawienia z października 2026: 30 zapytań na minutę, 1000 na dzień i 8 tys. tokenów na minutę dla `openai/gpt-oss-120b`. Limity są liczone osobno dla każdego modelu, dlatego rozpoznawanie wiadomości idzie do mniejszego `openai/gpt-oss-20b` (`model_nlu` w `konfiguracja.json`), a odpowiedzi pisze `openai/gpt-oss-120b`. Przy krótkim limicie (do 25 s, jeśli mieści się w 45 s na odpowiedź) program sam czeka i ponawia zapytanie. Przy dłuższym od razu pokazuje komunikat, ile trzeba odczekać. Aktualne limity są w konsoli Groq (zakładka Limits). Komunikat Groq z 15.12.2026 podał dla `openai/gpt-oss-20b` limit 100 zapytań na dzień (nie 1000), więc dzienne limity bywają niższe niż w zestawieniu.
 
 ## Klucz API i logi
 
