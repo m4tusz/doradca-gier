@@ -87,7 +87,7 @@ Nie ma bazy danych. Dane to pliki JSON w repozytorium (katalog) i pliki JSONL w 
 | `dla_poczatkujacych` | 1–3 | 1 = tak, 3 = raczej nie |
 | `nastroj` | lista | odprezenie, wciagniecie, wyzwanie, emocje, smiech, rywalizacja; pierwszy na liście jest główny i decyduje przy remisie w doborze |
 | `opis` | tekst | 1–2 zdania własnym tekstem zespołu |
-| `zrodlo_dlugosci`, `dlugosc_sprawdzona` | tekst, tak/nie | adres źródła; 40 gier sprawdzonych w HowLongToBeat, 30 przybliżonych, 20 bez końca |
+| `zrodlo_dlugosci`, `dlugosc_sprawdzona` | tekst, tak/nie | adres źródła; 86 gier sprawdzonych w HowLongToBeat (3 w innym wydaniu), 30 przybliżonych, 34 bez końca |
 
 `dane/obrazki.json`: okładki ze sklepu Steam (`steam_appid`, `nazwa_steam`, adres `header.jpg`) dla 130 ze 150 gier; pozostałe mają okładkę zastępczą (gradient według nastroju).
 

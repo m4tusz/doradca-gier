@@ -90,9 +90,9 @@ Wyniki „niezmierzone” to miejsca, w których Wasz pomiar będzie pierwszym. 
   - przy krótkim limicie aplikacja sama czeka (najwyżej 45 s łącznie, po 10 s „Jeszcze chwilę…”), przy dłuższym od razu mówi, ile odczekać.
 - **Niedeterminizm:** odpowiedzi modelu różnią się między uruchomieniami. Dobór kandydatów robi kod, więc te same dane dają te same gry do wyboru. Model może jednak wybrać inne 2–3 z nich i inaczej je opisać.
 - **Długości gier:**
-  - 40 gier sprawdzonych w HowLongToBeat (w v1.2: 17);
+  - 86 gier sprawdzonych w HowLongToBeat, w tym 3 w innym wydaniu (w v1.3: 40, w v1.2: 17);
   - 30 ma wartości przybliżone („ok.”);
-  - 20 nie ma końca (w v1.2: 13).
+  - 34 nie ma końca (w v1.3: 20, w v1.2: 13).
 - **Przekazanie sprawy:** od 10.12.2026 (po v1.2) zgłoszenie wysyła aplikacja po zgodzie i kliknięciu „Wyślij wiadomość do zespołu”. Gdy wysyłka się nie uda, a także w v1.2, zostaje program pocztowy użytkownika (`mailto:`); wtedy aplikacja nie wie, czy e-mail wysłano.
 - **Prywatność:** serwery Streamlit Community Cloud i Groq są poza UE. Logi na serwerze są tymczasowe (znikają przy restarcie). Okładki ładują się ze Steama.
 - **Interfejs:** tylko po polsku, z najlepszym widokiem na komputerze; na telefonie (od 320 px) działa bez poziomego przewijania.
