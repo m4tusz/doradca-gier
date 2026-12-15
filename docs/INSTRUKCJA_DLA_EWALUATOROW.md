@@ -86,14 +86,15 @@ Wyniki „niezmierzone” to miejsca, w których Wasz pomiar będzie pierwszym. 
 
 - **Limity darmowego planu Groq:**
   - ok. 30 zapytań i 8 tys. tokenów na minutę na model, 1000 zapytań i 200 tys. tokenów na dzień (każdy z Was ma własny limit, bo używa własnego klucza);
-  - jedna wiadomość to zwykle 2 zapytania;
+  - jedna wiadomość to zwykle 2 zapytania (rozpoznanie w `gpt-oss-20b`, odpowiedź w `gpt-oss-120b`), każde po ok. 3–4 tys. tokenów razem z odpowiedzią (szacunek z długości zapytań, 15.12.2026; pytania z wyszukiwaniem w internecie zużywają więcej);
+  - w praktyce to **najwyżej ok. 2 wiadomości na minutę i ok. 50 wiadomości dziennie na jeden klucz**. Przy dłuższych testach piszcie mniej więcej 1 wiadomość na minutę, a większe zestawy (np. 50 rozmów) rozłóżcie na kilka kluczy (każda osoba ma własny) albo na 2 dni. Komunikat o limicie to zachowanie zgodne z NFR-SCALE-002, a nie awaria;
   - przy krótkim limicie aplikacja sama czeka (najwyżej 45 s łącznie, po 10 s „Jeszcze chwilę…”), przy dłuższym od razu mówi, ile odczekać.
 - **Niedeterminizm:** odpowiedzi modelu różnią się między uruchomieniami. Dobór kandydatów robi kod, więc te same dane dają te same gry do wyboru. Model może jednak wybrać inne 2–3 z nich i inaczej je opisać.
 - **Długości gier:**
   - 86 gier sprawdzonych w HowLongToBeat, w tym 3 w innym wydaniu (w v1.3: 40, w v1.2: 17);
   - 30 ma wartości przybliżone („ok.”);
   - 34 nie ma końca (w v1.3: 20, w v1.2: 13).
-- **Przekazanie sprawy:** od 10.12.2026 (po v1.2) zgłoszenie wysyła aplikacja po zgodzie i kliknięciu „Wyślij wiadomość do zespołu”. Gdy wysyłka się nie uda, a także w v1.2, zostaje program pocztowy użytkownika (`mailto:`); wtedy aplikacja nie wie, czy e-mail wysłano.
+- **Przekazanie sprawy:** od 10.12.2026 (po v1.2) zgłoszenie wysyła aplikacja po zgodzie i kliknięciu „Wyślij wiadomość do zespołu”. Gdy wysyłka się nie uda, a także w v1.2, zostaje program pocztowy użytkownika (`mailto:`); wtedy aplikacja nie wie, czy e-mail wysłano. Od 15.12.2026 wysyłka z aplikacji ma limit: najwyżej 3 wiadomości z jednej rozmowy, co najmniej 60 s odstępu i 20 wiadomości na godzinę z całej aplikacji (ochrona skrzynki zespołu); po przekroczeniu aplikacja podaje adres zespołu.
 - **Prywatność:** serwery Streamlit Community Cloud i Groq są poza UE. Logi na serwerze są tymczasowe (znikają przy restarcie). Okładki ładują się ze Steama.
 - **Interfejs:** tylko po polsku, z najlepszym widokiem na komputerze; na telefonie (od 320 px) działa bez poziomego przewijania.
 

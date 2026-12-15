@@ -441,6 +441,54 @@ class Tygodnie(unittest.TestCase):
         self.assertEqual(chatbot.ile_sesji(G("Coffee Talk"), stan_z(czas_min=60)), 5)  # 4,5 h: połówka w górę, nie 4
 
 
+class ZmyslonyCzasWTygodniu(unittest.TestCase):
+    """UX-10: model (prompt A3) dopisywał przeliczenie na tygodnie, choć rozmówca nie podał czasu w tygodniu
+    (pomiar 9.12.2026: 15 z 49 rozmów). Kod usuwa takie wtrącenia. Odpowiedzi poniżej to prawdziwe odpowiedzi
+    modelu openai/gpt-oss-120b z tamtego pomiaru (testy/wyniki_wieczor.json)."""
+
+    @classmethod
+    def setUpClass(cls):
+        dane = json.loads((KATALOG / "wyniki_wieczor.json").read_text(encoding="utf-8"))["uruchomienia"]
+        model = [u for u in dane if u["tryb"] != "kod"][-1]
+        cls.odpowiedzi = [r["odpowiedz"] for r in model["rozmowy"] if chatbot.TYGODNIE.search(r.get("odpowiedz") or "")]
+
+    def test_prawdziwe_odpowiedzi_bez_tygodni_i_z_tymi_samymi_tytulami(self):
+        self.assertGreaterEqual(len(self.odpowiedzi), 10)
+        for o in self.odpowiedzi:
+            w = chatbot.usun_zmyslone_tygodnie(o, stan_z())
+            self.assertIsNone(chatbot.TYGODNIE.search(w), w)
+            self.assertEqual(re.findall(r"«([^»]+)»", o), re.findall(r"«([^»]+)»", w))
+            self.assertTrue(w.rstrip().endswith("?"), w)  # pytanie na końcu zostaje
+
+    def test_przyklady_wtracen(self):
+        s = stan_z()
+        u = chatbot.usun_zmyslone_tygodnie
+        self.assertEqual(u("Polecamy «Hades»: cała gra to ok. 22 h, czyli przy jednej godzinie gry w tygodniu około 22 tygodni.", s),
+                         "Polecamy «Hades»: cała gra to ok. 22 h.")
+        self.assertEqual(u("«Gris» trwa ok. 4 h (≈ 4 tygodnie przy 1 h tygodniowo), a sesja ok. 45 min.", s),
+                         "«Gris» trwa ok. 4 h, a sesja ok. 45 min.")
+        self.assertEqual(u("«Hollow Knight» zajmuje około 27 h, co przy Twoim czasie daje ok. 9 tygodni wyzwania. Czy pasuje?", s),
+                         "«Hollow Knight» zajmuje około 27 h. Czy pasuje?")
+
+    def test_bez_zmian_gdy_rozmowca_podal_czas_w_tygodniu(self):
+        tekst = "Polecamy «The Witcher 3: Wild Hunt»: ok. 52 h, czyli przy 5 h tygodniowo ok. 10 tygodni."
+        self.assertEqual(chatbot.usun_zmyslone_tygodnie(tekst, stan_z(tygodniowo_h=5)), tekst)
+
+    def test_bez_zmian_bez_tygodni(self):
+        tekst = "Polecamy «Overcooked! 2»: sesja ok. 20 min – w godzinę zmieścisz kilka rund. Czy pasuje?"
+        self.assertEqual(chatbot.usun_zmyslone_tygodnie(tekst, stan_z()), tekst)
+
+    def test_odpowiedz_modelu_przechodzi_przez_poprawke(self):
+        s = stan_z(czas_min=60, platformy=["PC"])
+        kandydaci = [G("Hades"), G("Celeste")]
+        tekst = "Polecamy «Hades»: ok. 22 h, czyli przy 1 h tygodniowo ok. 22 tygodni. Druga opcja to «Celeste». Czy pasuje?"
+        ust = {"url": "http://127.0.0.1:1", "klucz": "test", "model": "m", "wersja": "A3"}
+        with mock.patch.object(chatbot, "czat", return_value=tekst):
+            wynik, walidacja = chatbot._model(s, "mam godzinę", ust, "", kandydaci, True)
+        self.assertEqual(walidacja, "ok")
+        self.assertEqual(wynik, "Polecamy «Hades»: ok. 22 h. Druga opcja to «Celeste». Czy pasuje?")
+
+
 class Walidator(ZSerwerem):
     """US_006 i NFR-REL-002: tytuł spoza katalogu → poprawka → odpowiedź awaryjna; 0 takich tytułów u rozmówcy."""
 
@@ -1595,6 +1643,59 @@ class WysylkaZgloszenia(unittest.TestCase):
             with self.assertRaises(wysylka.BladWysylki) as kontekst:
                 wysylka.wyslij(self.SMTP, "zespol@example.com", "t", "tresc")
         self.assertNotIn("test", str(kontekst.exception))  # bez danych logowania w komunikacie
+
+
+class LimitZgloszen(unittest.TestCase):
+    """Formularz do zespołu: najwyżej 3 wysyłki z rozmowy, 60 s odstępu, 20 na godzinę z całej aplikacji.
+    Funkcje limitu są wyjęte z app.py (bez uruchamiania Streamlita)."""
+
+    @classmethod
+    def setUpClass(cls):
+        zrodlo = (chatbot.KATALOG_DIR / "app.py").read_text(encoding="utf-8")
+        drzewo = ast.parse(zrodlo)
+        nazwy = {"LIMIT_ZGLOSZEN_ROZMOWA", "ODSTEP_ZGLOSZEN_S", "LIMIT_ZGLOSZEN_GODZINA",
+                 "wysylki_aplikacji", "limit_zgloszen", "zapisz_wysylke"}
+        wezly = [w for w in drzewo.body if (isinstance(w, ast.FunctionDef) and w.name in nazwy)
+                 or (isinstance(w, ast.Assign) and {getattr(c, "id", "") for c in w.targets} & nazwy)]
+        cls.kod = compile(ast.Module(body=wezly, type_ignores=[]), "app.py", "exec")
+        cls.wywolanie = "if wysylamy and (blokada := limit_zgloszen()):" in zrodlo and "zapisz_wysylke()" in zrodlo
+
+    def aplikacja(self):
+        import functools
+        import types
+        st = types.SimpleNamespace(cache_resource=functools.lru_cache(maxsize=None))
+        ns = {"st": st, "time": self.zegar, "EMAIL": "zespol@example.com", "ss": {}}
+        exec(self.kod, ns)
+        return ns
+
+    def setUp(self):
+        self.teraz = 1_000_000.0
+        self.zegar = mock.Mock(time=lambda: self.teraz)
+
+    def test_formularz_uzywa_limitu(self):
+        self.assertTrue(self.wywolanie)
+
+    def test_limit_rozmowy_i_odstep(self):
+        ns = self.aplikacja()
+        for nr in range(3):
+            self.assertIsNone(ns["limit_zgloszen"]())
+            ns["zapisz_wysylke"]()
+            if nr < 2:
+                self.assertIn("możesz wysłać za", ns["limit_zgloszen"]() or "")  # od razu: odstęp 60 s
+            self.teraz += 61
+        self.assertIn("najwyżej 3", ns["limit_zgloszen"]())
+        self.assertIn("zespol@example.com", ns["limit_zgloszen"]())
+
+    def test_limit_calej_aplikacji(self):
+        ns = self.aplikacja()
+        for _ in range(20):  # 20 różnych rozmów po jednej wiadomości
+            ns["ss"] = {}
+            self.assertIsNone(ns["limit_zgloszen"]())
+            ns["zapisz_wysylke"]()
+        ns["ss"] = {}
+        self.assertIn("chwilowo wstrzymana", ns["limit_zgloszen"]())
+        self.teraz += 3601  # po godzinie znów można
+        self.assertIsNone(ns["limit_zgloszen"]())
 
 
 class KartaZPolozenia(ZSerwerem):

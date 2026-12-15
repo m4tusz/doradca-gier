@@ -1014,6 +1014,34 @@ def sprawdz_odpowiedz(tekst, kandydaci, stan, wymagaj_propozycji):
     return bledy
 
 
+TYGODNIE = re.compile(r"tydzie|tygod", re.IGNORECASE)
+_TYG = r"(?:tydzie\w*|tygod\w*)"
+
+
+def usun_zmyslone_tygodnie(tekst, stan):
+    """UX-10, US_007: długość gry przeliczamy na tygodnie tylko wtedy, gdy rozmówca sam podał, ile gra w tygodniu.
+    Model z promptem A3 dopisywał przeliczenie także bez tej informacji (pomiar 9.12.2026: 15 z 49 rozmów, np.
+    „czyli przy jednej godzinie gry w tygodniu około 14 tygodni”). Kod usuwa takie wtrącenia bez dodatkowego zapytania
+    do modelu: nawiasy, wtrącenia po przecinku albo średniku, zwroty „przy … tygodniowo” i „ok. 10 tygodni”,
+    a na końcu zdania bez tytułu gry, w których nadal jest mowa o tygodniach."""
+    if stan["sloty"]["tygodniowo_h"] or not TYGODNIE.search(tekst):
+        return tekst
+    t = re.sub(r"\s*\([^()]*" + _TYG + r"[^()]*\)", "", tekst, flags=re.IGNORECASE)
+    w = r"(?:[^,;.!?–—()«»]|\b(?:ok|np|min|tys)\.)*"  # fragment wtrącenia; skróty z kropką go nie przerywają
+    t = re.sub(r"\s*(?:[,;]|\s[–—-])\s*" + w + _TYG + w, "", t, flags=re.IGNORECASE)
+    t = re.sub(r"\bprzy\s+[^,;.!?()«»]{0,40}?(?:tygodniowo|w tygodniu|na tydzień|tygodniu)\s*,?\s*", "", t, flags=re.IGNORECASE)
+    t = re.sub(r"\s*(?:to\s+|zajmie\s+(?:ci\s+)?|wystarczy\s+na\s+)?(?:około\s+|ok\.\s+|~\s?|≈\s?)?\d+(?:[,.]\d+)?(?:\s?[–-]\s?\d+)?\s+"
+               + _TYG, "", t, flags=re.IGNORECASE)
+    # zdania dzielimy tylko przed wielką literą albo «, nie po skrótach; odstępy między zdaniami zostają bez zmian
+    czesci = re.split(r"((?<!\bok\.)(?<!\bnp\.)(?<=[.!?])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ«]))", t)
+    zdania, odstepy = czesci[0::2], czesci[1::2] + [""]
+    t = "".join(z + o for z, o in zip(zdania, odstepy) if not (TYGODNIE.search(z) and "«" not in z))
+    t = re.sub(r"[ \t]+([,.;!?])", r"\1", t)
+    t = re.sub(r"[,;]\s*([.!?])", r"\1", t)
+    t = re.sub(r"(^|(?<!\bok)(?<!\bnp)[.!?]\s+)([a-ząćęłńóśźż])", lambda m: m.group(1) + m.group(2).upper(), t)
+    return re.sub(r"[ \t]{2,}", " ", t).strip()
+
+
 def odpowiedz_awaryjna(kandydaci, stan):
     """Odpowiedź bez modelu: dwie najlepsze gry z katalogu, gdy model dwa razy odpowie źle."""
     a = kandydaci[:2]
@@ -1122,8 +1150,8 @@ def _model(stan, wiadomosc, ust, informacje, kandydaci, wymagaj_propozycji):
         bledy = sprawdz_odpowiedz(tekst, kandydaci, stan, wymagaj_propozycji)
         if bledy:
             return (odpowiedz_awaryjna(kandydaci, stan) if kandydaci else T["awaria"]), "awaryjna"
-        return tekst, "poprawiona"
-    return tekst, "ok"
+        return usun_zmyslone_tygodnie(tekst, stan), "poprawiona"
+    return usun_zmyslone_tygodnie(tekst, stan), "ok"
 
 
 def odpowiedz(stan, wiadomosc, ust):

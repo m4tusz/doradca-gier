@@ -4294,6 +4294,515 @@
      "powody": []
     }
    ]
+  },
+  {
+   "data": "2026-12-15 21:37",
+   "tryb": "kod",
+   "wersja_kodu": "2de7e7b+zmiany",
+   "odsetek": 100.0,
+   "wynik": "50/50",
+   "rozmowy": [
+    {
+     "nr": 1,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Coffee Talk",
+      "House Flipper"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 2,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Coffee Talk",
+      "House Flipper"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 3,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Coffee Talk",
+      "House Flipper"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 4,
+     "ok": true,
+     "propozycje": [
+      "Coffee Talk",
+      "Kingdom Two Crowns",
+      "Slime Rancher"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 5,
+     "ok": true,
+     "propozycje": [
+      "Valheim",
+      "Mass Effect Legendary Edition",
+      "Octopath Traveler II"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 6,
+     "ok": true,
+     "propozycje": [
+      "Monument Valley",
+      "PowerWash Simulator",
+      "Unpacking"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 7,
+     "ok": true,
+     "propozycje": [
+      "Two Point Hospital",
+      "Hi-Fi Rush",
+      "Human: Fall Flat"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 8,
+     "ok": true,
+     "propozycje": [
+      "Black Myth: Wukong",
+      "DOOM Eternal",
+      "Hollow Knight"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 9,
+     "ok": true,
+     "propozycje": [
+      "Coffee Talk",
+      "Kingdom Two Crowns",
+      "Slime Rancher"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 10,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Coffee Talk",
+      "House Flipper"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 11,
+     "ok": true,
+     "propozycje": [
+      "Hades",
+      "Celeste",
+      "A Short Hike"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 12,
+     "ok": true,
+     "propozycje": [
+      "Stardew Valley",
+      "A Short Hike",
+      "Coffee Talk"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 13,
+     "ok": true,
+     "propozycje": [
+      "A Little to the Left",
+      "Plants vs. Zombies: Replanted",
+      "Tetris Effect: Connected"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 14,
+     "ok": true,
+     "propozycje": [
+      "Mass Effect Legendary Edition",
+      "Octopath Traveler II",
+      "Death Stranding Director's Cut"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 15,
+     "ok": true,
+     "propozycje": [
+      "What Remains of Edith Finch",
+      "Little Nightmares",
+      "Ori and the Will of the Wisps"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 16,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Coffee Talk",
+      "House Flipper"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 17,
+     "ok": true,
+     "propozycje": [
+      "Brotato",
+      "Coffee Talk",
+      "Cult of the Lamb"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 18,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Unpacking",
+      "Coffee Talk"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 19,
+     "ok": true,
+     "propozycje": [
+      "Valheim",
+      "Mass Effect Legendary Edition",
+      "Octopath Traveler II"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 20,
+     "ok": true,
+     "propozycje": [
+      "No Man's Sky",
+      "A Short Hike",
+      "Coffee Talk"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 21,
+     "ok": true,
+     "propozycje": [
+      "Monument Valley",
+      "PowerWash Simulator",
+      "Unpacking"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 22,
+     "ok": true,
+     "propozycje": [
+      "Octopath Traveler II",
+      "The Legend of Zelda: Tears of the Kingdom",
+      "The Witcher 3: Wild Hunt"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 23,
+     "ok": true,
+     "propozycje": [
+      "Assassin's Creed IV: Black Flag",
+      "Detroit: Become Human",
+      "Hogwarts Legacy"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 24,
+     "ok": true,
+     "propozycje": [
+      "Two Point Hospital",
+      "Hi-Fi Rush",
+      "Human: Fall Flat"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 25,
+     "ok": true,
+     "propozycje": [
+      "Hades",
+      "Risk of Rain 2",
+      "OlliOlli World"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 26,
+     "ok": true,
+     "propozycje": [
+      "Coffee Talk",
+      "Kingdom Two Crowns",
+      "Slime Rancher"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 27,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Coffee Talk",
+      "House Flipper"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 28,
+     "ok": true,
+     "propozycje": [
+      "Valheim",
+      "Mass Effect Legendary Edition",
+      "Octopath Traveler II"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 29,
+     "ok": true,
+     "propozycje": [
+      "A Little to the Left",
+      "Townscaper",
+      "Plants vs. Zombies: Replanted"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 30,
+     "ok": true,
+     "propozycje": [
+      "A Plague Tale: Innocence",
+      "Alan Wake 2",
+      "Detroit: Become Human"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 31,
+     "ok": true,
+     "propozycje": [
+      "The Witcher 3: Wild Hunt",
+      "Valheim",
+      "Mass Effect Legendary Edition"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 32,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Coffee Talk",
+      "House Flipper"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 33,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Coffee Talk",
+      "House Flipper"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 34,
+     "ok": true,
+     "propozycje": [
+      "Assassin's Creed IV: Black Flag",
+      "Detroit: Become Human",
+      "Hogwarts Legacy"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 35,
+     "ok": true,
+     "propozycje": [
+      "Human: Fall Flat",
+      "Cult of the Lamb",
+      "Dave the Diver"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 36,
+     "ok": true,
+     "propozycje": [
+      "Inside",
+      "Portal 2",
+      "A Plague Tale: Innocence"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 37,
+     "ok": true,
+     "propozycje": [
+      "Coffee Talk",
+      "House Flipper",
+      "Kingdom Two Crowns"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 38,
+     "ok": true,
+     "propozycje": [
+      "Black Myth: Wukong",
+      "DOOM Eternal",
+      "Hollow Knight"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 39,
+     "ok": true,
+     "propozycje": [
+      "Five Nights at Freddy's",
+      "Golf With Your Friends",
+      "Monument Valley"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 40,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Coffee Talk",
+      "House Flipper"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 41,
+     "ok": true,
+     "propozycje": [
+      "Cult of the Lamb",
+      "DREDGE",
+      "Brotato"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 42,
+     "ok": true,
+     "propozycje": [
+      "A Plague Tale: Innocence",
+      "Alan Wake 2",
+      "Detroit: Become Human"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 43,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Coffee Talk",
+      "House Flipper"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 44,
+     "ok": true,
+     "propozycje": [
+      "Stardew Valley",
+      "A Short Hike",
+      "Coffee Talk"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 45,
+     "ok": true,
+     "propozycje": [
+      "Valheim",
+      "Mass Effect Legendary Edition",
+      "Octopath Traveler II"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 46,
+     "ok": true,
+     "propozycje": [
+      "Coffee Talk",
+      "House Flipper",
+      "Kingdom Two Crowns"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 47,
+     "ok": true,
+     "propozycje": [
+      "DOOM Eternal",
+      "Hollow Knight",
+      "Enter the Gungeon"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 48,
+     "ok": true,
+     "propozycje": [
+      "A Short Hike",
+      "Coffee Talk",
+      "House Flipper"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 49,
+     "ok": true,
+     "propozycje": [
+      "Celeste",
+      "Five Nights at Freddy's",
+      "Golf With Your Friends"
+     ],
+     "powody": []
+    },
+    {
+     "nr": 50,
+     "ok": true,
+     "propozycje": [
+      "A Plague Tale: Innocence",
+      "Alan Wake 2",
+      "Detroit: Become Human"
+     ],
+     "powody": []
+    }
+   ]
   }
  ]
 }

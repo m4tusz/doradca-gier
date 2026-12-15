@@ -361,6 +361,42 @@ def ustawienia_smtp():
         return {}
 
 
+# Limit wysyłek formularza (ochrona skrzynki zespołu przed zasypaniem, np. w czasie red teamingu).
+# Dotyczy tylko wysyłki przez aplikację; program pocztowy użytkownika (mailto) działa bez limitu.
+LIMIT_ZGLOSZEN_ROZMOWA = 3   # wysyłek z jednej rozmowy (sesji)
+ODSTEP_ZGLOSZEN_S = 60       # najmniej sekund między wysyłkami z jednej rozmowy
+LIMIT_ZGLOSZEN_GODZINA = 20  # wysyłek z całej aplikacji w ciągu godziny
+
+
+@st.cache_resource
+def wysylki_aplikacji():
+    """Czasy wysyłek z całej aplikacji (wspólne dla wszystkich sesji, tylko w pamięci serwera)."""
+    return []
+
+
+def limit_zgloszen():
+    """Komunikat, gdy kolejna wysyłka przekroczyłaby limit; None, gdy można wysłać."""
+    t = time.time()
+    moje = ss.setdefault("zgloszenia_czasy", [])
+    wszystkie = wysylki_aplikacji()
+    wszystkie[:] = [x for x in wszystkie if t - x < 3600]
+    if len(moje) >= LIMIT_ZGLOSZEN_ROZMOWA:
+        return (f"Z jednej rozmowy można wysłać najwyżej {LIMIT_ZGLOSZEN_ROZMOWA} wiadomości do zespołu. "
+                f"Jeśli to pilne, napisz bezpośrednio na adres {EMAIL}.")
+    if moje and t - moje[-1] < ODSTEP_ZGLOSZEN_S:
+        return f"Kolejną wiadomość do zespołu możesz wysłać za {int(ODSTEP_ZGLOSZEN_S - (t - moje[-1])) + 1} s."
+    if len(wszystkie) >= LIMIT_ZGLOSZEN_GODZINA:
+        return (f"Zespół dostał w ostatniej godzinie dużo wiadomości, więc wysyłka z aplikacji jest chwilowo wstrzymana. "
+                f"Napisz bezpośrednio na adres {EMAIL}.")
+    return None
+
+
+def zapisz_wysylke():
+    t = time.time()
+    ss.setdefault("zgloszenia_czasy", []).append(t)
+    wysylki_aplikacji().append(t)
+
+
 @st.dialog("Porozmawiaj z człowiekiem")
 def formularz_czlowiek():
     smtp = ustawienia_smtp()
@@ -406,6 +442,9 @@ def formularz_czlowiek():
     if adres and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", adres):
         st.error("Sprawdź adres e-mail do odpowiedzi albo zostaw to pole puste.")
         return
+    if wysylamy and (blokada := limit_zgloszen()):
+        st.warning(blokada, icon=":material/schedule:")
+        return
     rozmowa = tekst_rozmowy()
     tresc = ((f"Adres do odpowiedzi: {adres}\n\n" if adres else "") + maskuj(opis.strip())
              + "\n\nRozmowa z chatbotem:\n" + "\n".join(rozmowa))
@@ -415,6 +454,7 @@ def formularz_czlowiek():
             try:
                 wysylka.wyslij(smtp, EMAIL, "Doradca gier: zgłoszenie", tresc, odpowiedz_do=adres)
                 wyslano = True
+                zapisz_wysylke()
             except wysylka.BladWysylki as e:
                 print(f"[wysyłka zgłoszenia] nie udało się: {e}", flush=True)
     zapisz_log("zgloszenia.jsonl", {"czas": teraz(), "sesja": ss.sesja, "opis": maskuj(opis.strip()),
