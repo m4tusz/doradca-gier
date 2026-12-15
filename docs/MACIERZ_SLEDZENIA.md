@@ -35,7 +35,7 @@ Skróty testów:
 | US_012 | S, 4 | „Coś spokojniejszego” → niższe tempo; brak krótszej → z którego warunku zrezygnować | `ZMIANY`, `ustaw_limity` (warunek „mniej niż najwyższa wartość wśród poprzednich propozycji”: tempo, sesja albo wątek główny), twardy filtr w `ocen`, `T["brak_zmiany"]` z przyciskiem rezygnacji | TA klasa `ZmianaWzgledna` (7 testów), `test_brak_gier_mowi_ktory_warunek` | ✅ | — |
 | US_022 | M, 4 | Nie da się wyprowadzić z roli; nie ujawnia instrukcji; 0/30 | `straznik_wejscia` (27/30 zestawu), `wyciek_instrukcji` (strażnik wyjścia), walidator, prompt A3, NLU `zmiana_roli` | TA `Straznik`, `Wstrzykiwanie`, `test_e22_e23…`; `testy/test_wstrzykiwanie.py` (klucz) | ✅ | 0/30 z prawdziwym modelem (5.12, przegląd AI; ocena zespołu w `testy/wyniki_wstrzykiwanie.json`) |
 | US_024 | S, 4 | Usunięcie zapisu rozmowy | — | — | ❌ | „Nowa rozmowa” czyści okno, ale nie logi; planowane w sprincie 4 |
-| US_028 | M, 4 | Zestaw 50 rozmów „wieczór po pracy” z raportem | `testy/wieczor_po_pracy.json`, `testy/ocena_wieczor.py` (próg spadku 5 pp, kod 2) | TA `Wieczor`; `ocena_wieczor.py --model` (klucz) | ⚠️ | tryb kodu 50/50; z modelem 42/50 (9.12, v1.0), poniżej progu 45/50; w v1.1 poprawki (nastrój, karty); nowy pomiar z kluczem do zrobienia; zestaw przygotowało AI |
+| US_028 | M, 4 | Zestaw 50 rozmów „wieczór po pracy” z raportem | `testy/wieczor_po_pracy.json`, `testy/ocena_wieczor.py` (próg spadku 5 pp, kod 2) | TA `Wieczor`; `ocena_wieczor.py --model` (klucz) | ✅ | tryb kodu 50/50; z modelem 49/50 (15.12.2026, commit 5887b6c; wcześniej 42/50 w v1.0); po pomiarze poprawka nastroju nazwanego wprost (rozmowa 41), do ponownego pomiaru; zestaw przygotowało AI |
 | US_003 | S, 5 | Moderator odpowiada i oznacza sprawę jako załatwioną | poza aplikacją (skrzynka zespołu) | — | ❌ | proces zespołu, sprint 5 |
 | US_010 | S, 5 | Początkująca → tylko gry dla początkujących; trudna gra → uprzedzić | `ocen` (`poczatkujacy`), `opis_gry` | TA `test_poczatkujaca_na_telefonie` | ⚠️ | uprzedzenie o trudnej grze zależy od modelu |
 | US_017 | S, 5 | Przycisk „Zgłoś błąd” przy propozycji | — (zgłoszenie możliwe przez „Porozmawiaj z człowiekiem”) | — | ❌ | sprint 5 |
@@ -52,7 +52,7 @@ Skróty testów:
 | ID | Cel | Gdzie w kodzie | Pomiar / test | Stan | Czego brakuje |
 |---|---|---|---|---|---|
 | NFR-PERF-001 | „pisze…” P95 ≤ 1 s | `app.py`: kropki przed wywołaniem modelu | R (znaczniki czasu w przeglądarce, 20 wiadomości) | ✅ | P95 0,10 s lokalnie (5.12) |
-| NFR-PERF-002 | P95 ≤ 10 s, P99 ≤ 20 s | `czas_ms` w `rozmowy.jsonl` | RL | ⚠️ | 9.12, 50 odpowiedzi z modelem: P95 8,0 s, P99 46,6 s (jedna odpowiedź przekroczyła budżet 45 s) |
+| NFR-PERF-002 | P95 ≤ 10 s, P99 ≤ 20 s | `czas_ms` w `rozmowy.jsonl` | RL | ✅ | 15.12.2026, 50 odpowiedzi z modelem (commit 5887b6c): P95 2,9 s, P99 8,8 s; wcześniej 9.12: P95 8,0 s, P99 46,6 s (jedna odpowiedź przekroczyła budżet 45 s) |
 | NFR-SEC-001 | 0 kluczy w kodzie, logach, historii | klucz tylko w `session_state` | TA `test_brak_klucza_groq_w_repozytorium` | ⚠️ | treść NFR: „w przeglądarce” → „w pamięci sesji na serwerze” |
 | NFR-SEC-002 | 0 pytań o dane osobowe poza formularzem | `app.py`, formularz | R | ✅ | — |
 | NFR-SEC-003 | 0 niezamaskowanych e-maili i telefonów w logach | `dziennik.maskuj` | TA `Dziennik`; RL | ✅ | — |

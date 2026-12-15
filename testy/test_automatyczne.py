@@ -449,7 +449,7 @@ class ZmyslonyCzasWTygodniu(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         dane = json.loads((KATALOG / "wyniki_wieczor.json").read_text(encoding="utf-8"))["uruchomienia"]
-        model = [u for u in dane if u["tryb"] != "kod"][-1]
+        model = [u for u in dane if u["tryb"] != "kod" and u["data"].startswith("2026-12-09")][-1]  # przed poprawką
         cls.odpowiedzi = [r["odpowiedz"] for r in model["rozmowy"] if chatbot.TYGODNIE.search(r.get("odpowiedz") or "")]
 
     def test_prawdziwe_odpowiedzi_bez_tygodni_i_z_tymi_samymi_tytulami(self):
@@ -1827,6 +1827,21 @@ class Katalog150(ZSerwerem):
         self.assertIn("Mini Metro", w["propozycje"])
         for t in w["propozycje"]:
             self.assertTrue(chatbot.pasujace_gatunki(G(t), ["logiczna"]), t)
+
+    def test_nastroj_ze_slow_gdy_nlu_go_pominie(self):  # pomiar 15.12.2026, rozmowa 41 zestawu „wieczór po pracy”
+        w = self.z_nlu("pół godziny, switch, chcę się trochę wciągnąć", nlu_wynik(czas_min=30, platformy=["Switch"]))
+        self.assertEqual(self.stan["sloty"]["nastroj"], ["wciagniecie"])
+        self.assertNotIn("Enter the Gungeon", w["propozycje"])
+        for t in w["propozycje"]:
+            self.assertIn("wciagniecie", G(t)["nastroj"], t)
+
+    def test_nastroj_ze_slow_bez_zaprzeczen(self):
+        n = chatbot.nastroj_ze_slow
+        self.assertEqual(n("wciągająca gra po pracy"), ["wciagniecie"])
+        self.assertEqual(n("coś na luzie dla początkujących"), ["odprezenie"])
+        self.assertEqual(n("chcę się pośmiać"), ["smiech"])
+        for w in ("nie chcę się wciągać na długo", "bez relaksu, chcę akcji", "nic wymagającego", "mam godzinę na PC"):
+            self.assertEqual(n(w), [], w)
 
     def test_gry_tylko_na_telefon(self):
         self.assertIn("Alto's Odyssey", tytuly(chatbot.dobierz(stan_z(platformy=["Mobile"], czas_min=15, nastroj=["odprezenie"]))))

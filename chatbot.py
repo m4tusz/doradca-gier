@@ -453,6 +453,21 @@ def _dodaj(lista, wartosc):
 
 
 GLOWKOWANIE = r"pog[łl][óo]wk|pomy[śs]le[ćc]|ruszy[ćc] g[łl]ow|na my[śs]leni|[łl]amig[łl][óo]wk"
+# Wyraźne słowa o nastroju: uzupełniają nastrój, gdy NLU go pominie (pomiar 15.12.2026: „chcę się trochę wciągnąć”
+# bez nastroju → gry z wyzwaniem). Bez „wyzwania”: „nic wymagającego” łatwo odczytać odwrotnie.
+SLOWA_NASTROJU = {"wciagniecie": r"wci[ąa]g(?:n|a[ćcj])", "odprezenie": r"odpr[ęe][żz]|zrelaks|relaks|na luzie|wyluzow",
+                  "smiech": r"po[śs]mia|[śs]miesz", "emocje": r"wzrusz|emocjonaln"}
+
+
+def nastroj_ze_slow(wiadomosc):
+    """Nastroje nazwane wprost w wiadomości, z pominięciem zaprzeczonych („nie chcę się wciągać”, „bez relaksu”)."""
+    t, wynik = wiadomosc.lower(), []
+    for nastroj, wzor in SLOWA_NASTROJU.items():
+        for m in re.finditer(wzor, t):
+            if not re.search(r"\b(?:nie|bez|nic)\b[^,.;!?]{0,15}$", t[max(0, m.start() - 20):m.start()]):
+                wynik.append(nastroj)
+                break
+    return wynik
 
 
 def scal_sloty(stan, nlu, intencja):
@@ -1259,6 +1274,9 @@ def odpowiedz(stan, wiadomosc, ust):
                 and re.search(GLOWKOWANIE, wiadomosc.lower())):
             # R1-1: „pogłówkować” to gra, przy której się myśli (logiczna), a nie każda wymagająca, np. na refleks
             stan["sloty"]["gatunki"] = ["logiczna"]
+        if (intencja in ("polec_gre", "popraw_propozycje") and not (nlu.get("sloty") or {}).get("nastroj")
+                and (ze_slow := nastroj_ze_slow(wiadomosc))):
+            stan["sloty"]["nastroj"] = ze_slow  # NLU pominęło nastrój nazwany wprost
         nowe_nieznane = stan["nieznane_gry"][ile_nieznanych:]
 
         if intencja == "poza_zakresem":
