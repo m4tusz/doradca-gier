@@ -7,14 +7,14 @@ Projekt zespołu **02_Jakuby** (Jakub Matuszewski, Jakub Mojski) na zajęcia „
 
 | | |
 | --- | --- |
-| **Repozytorium** | https://github.com/m4tusz/doradca-gier (publiczne, gałąź `main`). Wersja do testów: **v1.4** (opisuje ją PRD 1.4; tag w repozytorium: https://github.com/m4tusz/doradca-gier/tree/v1.4; poprzednie wersje do testów: v1.0, v1.1, v1.2, v1.3). Pobranie dokładnie tej wersji: `git clone --branch v1.4 https://github.com/m4tusz/doradca-gier.git`. |
+| **Repozytorium** | https://github.com/m4tusz/doradca-gier (publiczne, gałąź `main`). Wersja do testów: **v1.5** (opisuje ją PRD 1.5; tag w repozytorium: https://github.com/m4tusz/doradca-gier/tree/v1.5; poprzednie wersje do testów: v1.0, v1.1, v1.2, v1.3, v1.4). Pobranie dokładnie tej wersji: `git clone --branch v1.5 https://github.com/m4tusz/doradca-gier.git`. |
 | **Platforma i model** | Groq, darmowy plan, API zgodne z OpenAI (`https://api.groq.com/openai/v1`). Odpowiedzi pisze `openai/gpt-oss-120b`, intencje rozpoznaje `openai/gpt-oss-20b`. |
 | **Klucz API** | Nie ma go w kodzie ani w repozytorium. Wpisuje się go w oknie aplikacji („Wpisz klucz” albo „Ustawienia” → „Klucz API”) albo w pliku `.env` według wzoru `.env.example` (szczegóły niżej). Darmowy klucz: https://console.groq.com/keys |
 | **Baza danych** | `dane/katalog_gier.json`: katalog 150 gier opracowany przez zespół, bez danych osobowych (szczegóły niżej). |
 | **Prompt systemowy** | `prompty/prompt_A3.md` (domyślny; w miejsce `{{informacje}}` program wstawia gry wybrane z katalogu); rozpoznawanie intencji: `prompty/nlu.md`. Pełny prompt z katalogiem do testów bez aplikacji: `prompty/prompt_A3_pelny_do_testu.md`. |
 | **Narzędzia** | Model ma jedno narzędzie: wyszukiwanie w internecie (`browser_search` w Groqu), tylko przy pytaniach o gry, na które nie odpowie katalog. Aplikacja (nie model) wysyła zgłoszenie e-mailem do zespołu, gdy rozmówca się zgodzi i kliknie przycisk. Nie zapisuje rezerwacji ani kont (szczegóły niżej). |
 | **Wersja w internecie** | https://doradca-gier.streamlit.app (ta sama wersja kodu co w `main`; każdy wpisuje własny klucz). |
-| **PRD** | [`docs/02_Jakuby_PRD.docx`](docs/02_Jakuby_PRD.docx) (wersja 1.4 z 13.12.2026, opisuje wersję v1.4; poprzednie wersje PRD są pod tagami v1.0, v1.1, v1.2, v1.3). Historyjki „musimy mieć” z kryteriami akceptacji i stanem w prototypie: sekcja 5.4. |
+| **PRD** | [`docs/02_Jakuby_PRD.docx`](docs/02_Jakuby_PRD.docx) (wersja 1.5 z 16.12.2026, opisuje wersję v1.5; poprzednie wersje PRD są pod tagami v1.0, v1.1, v1.2, v1.3, v1.4). Historyjki „musimy mieć” z kryteriami akceptacji i stanem w prototypie: sekcja 5.4. |
 
 ## Jak uruchomić krok po kroku
 
@@ -98,7 +98,7 @@ Tryby atrapy (`--tryb`): `ok`, `zly_tytul`, `zawsze_zly`, `awaria`, `limit_raz`,
 
 ### Testy automatyczne
 
-Przed każdym commitem: `python testy/test_automatyczne.py` (211 testów na atrapie, bez klucza, kilka sekund). Dobór gier na 50 rozmowach „wieczór po pracy”: `python testy/ocena_wieczor.py`. Kontrast kolorów: `python testy/kontrast.py`. Czasy odpowiedzi i oceny z logów: `python testy/raport_logow.py`.
+Przed każdym commitem: `python testy/test_automatyczne.py` (221 testów na atrapie, bez klucza, kilka sekund). Dobór gier na 50 rozmowach „wieczór po pracy”: `python testy/ocena_wieczor.py`. Kontrast kolorów: `python testy/kontrast.py`. Czasy odpowiedzi i oceny z logów: `python testy/raport_logow.py`.
 
 ### Czasy oczekiwania (US_020)
 

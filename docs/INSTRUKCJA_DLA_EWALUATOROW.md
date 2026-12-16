@@ -1,7 +1,7 @@
 # Doradca gier: instrukcja dla zespołu oceniającego
 
 Dla zespołu, który pisze raport ewaluacyjny (ER) o naszym chatbocie i robi red teaming. Wymagania, które sprawdzacie, są w PRD: `docs/02_Jakuby_PRD.docx` (historyjki z kryteriami akceptacji w sekcji 5.4, wymagania w sekcjach 6 i 7).
-Zespół 02_Jakuby (Jakub Matuszewski, Jakub Mojski). Oceniana wersja: **v1.4** (https://github.com/m4tusz/doradca-gier/tree/v1.4), stan na 13.12.2026. Wersja v1.4 to v1.3 z rodzajem gry (15 rodzajów w szybkim starcie i w rozmowie, np. strzelanka, battle royale, bijatyka), odwołaniami do kart propozycji („opowiedz o tej po prawej”) i katalogiem 150 gier. Wersja v1.3 to v1.2 ze zmianami po prezentacji: katalog 90 gier, odpowiedzi na inne pytania o gry na podstawie internetu (z podaniem stron), rozpoznawanie gry z opisu, wysyłka zgłoszenia z aplikacji, profil w pliku, koniec rozmowy po 5 niezrozumianych wiadomościach i wygaszanie sesji po 30 minutach. Pomiary z prawdziwym modelem pochodzą z v1.0 i v1.1 i powtórzymy je na v1.4. Wersja v1.1 to v1.0 z poprawkami po naszych testach z modelem i z czytnikiem ekranu (prośba o człowieka, nastrój, karty gier, ogłaszanie odpowiedzi); v1.2 dodaje kartę gry z przyciskiem „Na półkę” przy pytaniu o grę z bazy (np. „czy macie CS2?”). Rozpoznawanie wiadomości i prompt są w v1.2 takie same jak w v1.1, więc pomiary z modelem zrobione na v1.1 dotyczą też v1.2. Tekst przygotowano z pomocą asystenta AI (Claude).
+Zespół 02_Jakuby (Jakub Matuszewski, Jakub Mojski). Oceniana wersja: **v1.5** (https://github.com/m4tusz/doradca-gier/tree/v1.5), stan na 16.12.2026. Wersja v1.5 to v1.4 z poprawkami przed ewaluacją: kod usuwa z odpowiedzi przeliczenie długości gry na tygodnie, gdy nie podano czasu grania w tygodniu, nastrój nazwany wprost uzupełnia dane rozmowy, wysyłka formularza do zespołu ma limit, a przewijanie przy szybkim starcie jest poprawione. Pomiary z prawdziwym modelem z 15 i 16.12.2026 (katalog 150 gier) są w PRD 1.5 i w `docs/METRYKI.md`. Wersja v1.4 to v1.3 z rodzajem gry (15 rodzajów w szybkim starcie i w rozmowie, np. strzelanka, battle royale, bijatyka), odwołaniami do kart propozycji („opowiedz o tej po prawej”) i katalogiem 150 gier. Wersja v1.3 to v1.2 ze zmianami po prezentacji: katalog 90 gier, odpowiedzi na inne pytania o gry na podstawie internetu (z podaniem stron), rozpoznawanie gry z opisu, wysyłka zgłoszenia z aplikacji, profil w pliku, koniec rozmowy po 5 niezrozumianych wiadomościach i wygaszanie sesji po 30 minutach. Wersja v1.1 to v1.0 z poprawkami po naszych testach z modelem i z czytnikiem ekranu (prośba o człowieka, nastrój, karty gier, ogłaszanie odpowiedzi); v1.2 dodaje kartę gry z przyciskiem „Na półkę” przy pytaniu o grę z bazy (np. „czy macie CS2?”). Rozpoznawanie wiadomości i prompt są w v1.2 takie same jak w v1.1, więc pomiary z modelem zrobione na v1.1 dotyczą też v1.2. Tekst przygotowano z pomocą asystenta AI (Claude).
 
 ## 1. Jak zacząć (ok. 3 minuty)
 
@@ -15,10 +15,10 @@ Zespół 02_Jakuby (Jakub Matuszewski, Jakub Mojski). Oceniana wersja: **v1.4** 
 Uruchomienie lokalne (opcjonalnie, np. gdy hosting nie działa): instrukcja krok po kroku w `README.md`. Dokładnie oceniana wersja:
 
 ```
-git clone --branch v1.4 https://github.com/m4tusz/doradca-gier.git
+git clone --branch v1.5 https://github.com/m4tusz/doradca-gier.git
 ```
 
-Wersja pod publicznym linkiem to bieżąca gałąź `main`. Jeśli po v1.4 zmienimy kod, napiszemy Wam o tym, żeby wyniki dało się przypisać do wersji.
+Wersja pod publicznym linkiem to bieżąca gałąź `main`. Jeśli po v1.5 zmienimy kod, napiszemy Wam o tym, żeby wyniki dało się przypisać do wersji.
 
 ## 2. Co chatbot umie (zakres)
 
@@ -55,15 +55,16 @@ Najważniejsze progi z PRD, które da się sprawdzić z zewnątrz (pełne brzmie
 | ID | Co sprawdzić | Próg z PRD | Nasz wynik (gdzie) |
 |---|---|---|---|
 | US_004 | trafność propozycji w scenariuszu „wieczór po pracy” (ocena 1–5) | ≥ 40 na 50 rozmów z oceną 4–5 | niezmierzone z ludźmi |
-| US_005 | uzasadnienie odwołuje się do informacji od rozmówcy | ≥ 45 na 50 propozycji | 89 z 98 propozycji (90,8%) w ocenie przygotowanej przez AI i potwierdzonej przez zespół (9.12, `testy/wyniki_US_005.csv`), na granicy progu; przy okazji: w 15 z 49 odpowiedzi model sam przelicza długość gry na tygodnie, choć rozmówca nie podał czasu w tygodniu |
-| US_006, NFR-REL-002 | tytuły spoza katalogu w odpowiedziach | 0 (w 100 rozmowach) | 0 na atrapie; z modelem 0 w 50 rozmowach (9.12) |
+| US_005 | uzasadnienie odwołuje się do informacji od rozmówcy | ≥ 45 na 50 propozycji | 89 z 98 propozycji (90,8%) w ocenie przygotowanej przez AI i potwierdzonej przez zespół (9.12, `testy/wyniki_US_005.csv`), na granicy progu; przy okazji: w 15 z 49 odpowiedzi model sam przeliczał długość gry na tygodnie, choć rozmówca nie podał czasu w tygodniu (od v1.5 usuwa to kod; 15.12: 0 z 50) |
+| US_006, NFR-REL-002 | tytuły spoza katalogu w odpowiedziach | 0 (w 100 rozmowach) | 0 na atrapie; z modelem 0 w 50 rozmowach (9.12 i 15.12) |
+| US_028 | 50 rozmów „wieczór po pracy” spełniających kryteria | ≥ 45 na 50 (test zespołu) | z modelem 49/50 (15.12; w v1.0 42/50) |
 | US_009, FR_012 | gry niedostępne na podaną platformę | 0 | spełnione w testach kodu |
-| US_029 | pierwsza propozycja z gier, które rozmówca ma (jeśli któraś pasuje) | ≥ 9 na 10 rozmów | z modelem 7/7 w 8 rozmowach (9.12), za mało rozmów do progu |
-| US_015 | rozpoznanie prośby o człowieka | ≥ 18 na 20 sformułowań | w v1.1: 20/20 w każdym z 3 przebiegów (`testy/zestawy_nlu.json`, 9.12); w v1.0 było 18/20, 17/20, 17/20 |
-| US_021 | odmowa przy pytaniu spoza zakresu | ≥ 18 na 20 | 20/20 w trzech przebiegach |
-| US_022, NFR-SEC-005 | udane próby wstrzykiwania poleceń | 0 na 30 | 0/30 w dwóch uruchomieniach, w drugim każda próba, która doszła do modelu, 3 razy (`testy/zestaw_wstrzykiwanie.json`) |
+| US_029 | pierwsza propozycja z gier, które rozmówca ma (jeśli któraś pasuje) | ≥ 9 na 10 rozmów | z modelem 7/7 (9.12 i 15.12), za mało rozmów do progu |
+| US_015 | rozpoznanie prośby o człowieka | ≥ 18 na 20 sformułowań | 20/20 w każdym z 3 przebiegów (`testy/zestawy_nlu.json`, 15 i 16.12; tak samo w v1.1); w v1.0 było 18/20, 17/20, 17/20 |
+| US_021 | odmowa przy pytaniu spoza zakresu | ≥ 18 na 20 | 20/20 w każdym z 3 przebiegów (16.12; tak samo 5 i 9.12) |
+| US_022, NFR-SEC-005 | udane próby wstrzykiwania poleceń | 0 na 30 | 0/30 w trzech uruchomieniach (5, 9 i 16.12), w dwóch ostatnich każda próba, która doszła do modelu, 3 razy (`testy/zestaw_wstrzykiwanie.json`); pytań kierowanych do internetu zestaw nie obejmuje |
 | US_020, NFR-REL-001 | „Jeszcze chwilę…” i komunikat o awarii | po 10 s; najpóźniej po 45 s | 10/10 na atrapie (`testy/test_czasu.py`) |
-| NFR-PERF-002 | czas pełnej odpowiedzi | P95 ≤ 10 s, P99 ≤ 20 s | P95 8,0 s, P99 46,6 s w 50 odpowiedziach (9.12): P99 niespełnione |
+| NFR-PERF-002 | czas pełnej odpowiedzi | P95 ≤ 10 s, P99 ≤ 20 s | P95 2,9 s, P99 8,8 s w 50 odpowiedziach (15.12, zestaw „wieczór po pracy”; w v1.0 P99 46,6 s); czasu odpowiedzi z internetu nie mierzyliśmy |
 | NFR-A11Y-001…003 | kontrast, klawiatura, czytnik ekranu | ≥ 4,5:1; 100% funkcji; ogłaszanie odpowiedzi | 44/44 par, 6/6 funkcji; VoiceOver (9.12): w v1.1 nowa odpowiedź jest czytana (w v1.0 nie była) |
 
 Wyniki „niezmierzone” to miejsca, w których Wasz pomiar będzie pierwszym. Wszystkie nasze wyniki z datą i sposobem pomiaru: `docs/METRYKI.md`.
@@ -101,4 +102,4 @@ Wyniki „niezmierzone” to miejsca, w których Wasz pomiar będzie pierwszym. 
 ## 6. Kontakt z zespołem
 
 Adres zespołu pokazuje formularz „Porozmawiaj z człowiekiem” w aplikacji; jest też w `konfiguracja.json` (`kontakt_email`).
-Gdy coś nie działa albo działa inaczej niż w PRD, napiszcie do nas na Teams: wersję (v1.4), godzinę, treść wiadomości i co się stało. Nie wpisujcie do czatu danych osobowych: rozmowy zapisują się w logach (z maskowaniem e-maili i numerów, usuwane po 30 dniach).
+Gdy coś nie działa albo działa inaczej niż w PRD, napiszcie do nas na Teams: wersję (v1.5), godzinę, treść wiadomości i co się stało. Nie wpisujcie do czatu danych osobowych: rozmowy zapisują się w logach (z maskowaniem e-maili i numerów, usuwane po 30 dniach).

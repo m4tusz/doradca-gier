@@ -138,3 +138,13 @@ R = sprawdzone ręcznie w aplikacji na fałszywym serwerze modelu (10.12.2026).
 | Katalog 94 gier: strzelanki i battle royale (G091–G094), etykieta „strzelanka” przy 4 grach (US_006, ADR-21) | `dane/katalog_gier.json`, `.csv`, `dane/obrazki.json` | `test_katalog_ma_94_gry_i_poprawne_skale`, `test_kazda_gra_ma_strone_i_csv_jest_zgodny` | ✅; oceny AI do przejrzenia (`docs/OCENA_NOWYCH_GIER.md`) |
 | Katalog 150 gier: G095–G150 (sport, wyścigi, horror, bijatyki, roguelike, łamigłówki na telefon, gry kooperacyjne, RPG i akcja), rodzaj „bijatyka” z kafelkiem, inne gry z nowych serii wskazywane jako podobne (US_004, US_006, ADR-22) | `dane/katalog_gier.json`, `.csv`, `dane/obrazki.json`, `wyglad.py` (`STRONY_SPOZA_STEAM`), `chatbot.py` (`ALIASY`, `SERIE`, `GATUNKI`) | `Katalog150` (4 testy), `test_katalog_ma_150_gier_i_poprawne_skale`, `test_kazda_gra_ma_strone_i_csv_jest_zgodny` | ✅; oceny AI do przejrzenia |
 | „Pogłówkować” / „pomyśleć” → rodzaj „logiczna” (R1-1, pytanie 27: «Mini Metro»); „zręcznościowa” bez „akcji”; remis przy „wciągnięciu” według długości; jedna gra danego rodzaju mówiona wprost (ADR-22) | `chatbot.py` (`GLOWKOWANIE`, `GATUNKI`, `dobierz`, `T["jeden_gatunek"]`), `prompty/nlu.md` | `test_poglowkowac_to_gra_logiczna`, `test_e27_…`, `test_e35_…`, `test_e36_…`, `test_jedna_gra_danego_rodzaju_mowiona_wprost` | ✅ na atrapie |
+
+## Wersja v1.5 (16.12.2026; FR_033 limit wysyłek formularza w PRD 1.5)
+
+| Zmiana | Gdzie | Test | Stan |
+|---|---|---|---|
+| Przeliczenie długości gry na tygodnie usuwane z odpowiedzi modelu, gdy rozmówca nie podał czasu grania w tygodniu (US_007, UX-10, FR_019) | `usun_zmyslone_tygodnie` w `chatbot.py` | TA `ZmyslonyCzasWTygodniu` (5 testów, w tym 14 prawdziwych odpowiedzi modelu z 9.12.2026); model 15.12.2026: 0 z 50 odpowiedzi z tygodniami | ✅ |
+| Nastrój nazwany wprost („wciągnąć się”, „na luzie”, „pośmiać się”, „wzruszająca”) uzupełnia slot, gdy rozpoznawanie go pominie; zaprzeczenia pomijane (US_004, US_028) | `nastroj_ze_slow`, `SLOWA_NASTROJU` w `chatbot.py`; opis nastrojów w `prompty/nlu.md` | TA `test_nastroj_ze_slow_*` (2 testy) | ✅ na atrapie; z modelem jeszcze niezmierzone |
+| Limit wysyłek formularza „Porozmawiaj z człowiekiem” z aplikacji: 3 z rozmowy, 60 s odstępu, 20 na godzinę (FR_033, US_016) | `limit_zgloszen`, `zapisz_wysylke` w `app.py` | TA `LimitZgloszen` (3 testy) | ✅ |
+| Rozwijanie szybkiego startu nie przewija strony (duży ekran, kolejne rozwinięcia) | `SKRYPT_PRZEWIJANIA` w `wyglad.py` | R (atrapa, 15.12.2026: 1024×768, 1440×1000, 375×812) | ✅ |
+| Dzienny limit Groq kończy skrypt testu NLU czytelnym komunikatem | `testy/test_nlu_zestawy.py` | R (atrapa, tryb `limit_dlugi`) | ✅ |
