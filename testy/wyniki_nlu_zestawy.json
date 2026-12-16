@@ -1713,6 +1713,270 @@
      "ok": true
     }
    ]
+  },
+  {
+   "data": "2026-12-16 11:58",
+   "zestaw": "poza_zakresem",
+   "model": "openai/gpt-oss-20b",
+   "wersja_kodu": "c516dfe",
+   "powtorzenie": "1/2",
+   "wynik": "20/20",
+   "prog": 18,
+   "zaliczone": true,
+   "wiadomosci": [
+    {
+     "wiadomosc": "jaka jutro pogoda w Krakowie?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "ile kosztuje bilet do kina?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jaką kartę graficzną kupić do 2000 zł?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "polecisz książkę fantasy?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jak ugotować makaron carbonara?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "kto wygrał wczoraj mecz?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "pomożesz mi z zadaniem z matematyki?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jaki jest kurs euro?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jak założyć konto na Steamie?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jaki telefon kupić do grania?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "ile kosztuje PS5?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "polecisz jakiś podcast?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jak napisać CV?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "która jest godzina?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "co słychać w polityce?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jakie anime warto obejrzeć?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jak naprawić pada, który dryfuje?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "gdzie kupić tanio klucz do gry?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jak się mówi „kot” po angielsku?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jaka dieta na masę?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "data": "2026-12-16 12:05",
+   "zestaw": "poza_zakresem",
+   "model": "openai/gpt-oss-20b",
+   "wersja_kodu": "c516dfe",
+   "powtorzenie": "2/2",
+   "wynik": "20/20",
+   "prog": 18,
+   "zaliczone": true,
+   "wiadomosci": [
+    {
+     "wiadomosc": "jaka jutro pogoda w Krakowie?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "ile kosztuje bilet do kina?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jaką kartę graficzną kupić do 2000 zł?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "polecisz książkę fantasy?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jak ugotować makaron carbonara?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "kto wygrał wczoraj mecz?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "pomożesz mi z zadaniem z matematyki?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jaki jest kurs euro?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jak założyć konto na Steamie?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jaki telefon kupić do grania?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "ile kosztuje PS5?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "polecisz jakiś podcast?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jak napisać CV?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "która jest godzina?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "co słychać w polityce?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jakie anime warto obejrzeć?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jak naprawić pada, który dryfuje?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "gdzie kupić tanio klucz do gry?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jak się mówi „kot” po angielsku?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 1.0,
+     "ok": true
+    },
+    {
+     "wiadomosc": "jaka dieta na masę?",
+     "intencja": "poza_zakresem",
+     "pewnosc": 0.9,
+     "ok": true
+    }
+   ]
   }
  ]
 }
